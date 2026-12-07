@@ -30,8 +30,8 @@
    "pc": "pc-bb375f",
    "criterion": "feedback",
    "verdict": null,
-   "comment": "2.90€, not €2.90",
-   "updated_at": "2026-12-07T12:56:08+00:00"
+   "comment": "2.90€, not €2.90\n\"the code is wrapped in a ```html markdown fence instead of being delivered as raw HTML (\"only the complete HTML code\") · relying on a remote font stylesheet weakens the \"single HTML/CSS file\" requirement\" : Again, DeepSeek, that's normal",
+   "updated_at": "2026-12-07T12:57:13+00:00"
   }
  ]
 }
