@@ -22,6 +22,16 @@
    "verdict": null,
    "comment": "n°1 has 4/5 in \"Right audience\" while n°2 has 2/5 but it's the same reason for both of them",
    "updated_at": "2026-12-07T12:48:08+00:00"
+  },
+  {
+   "prompt_id": "mkt-flyer",
+   "model": "gemma-4-26b-a4b-it",
+   "harness": "direct",
+   "pc": "pc-bb375f",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "2.90€, not €2.90",
+   "updated_at": "2026-12-07T12:56:08+00:00"
   }
  ]
 }
