@@ -25,6 +25,7 @@ from .api import (
     compare,
     criteria,
     ollama,
+    leaderboard,
     runs,
     system,
     team,
@@ -79,7 +80,7 @@ async def local_only(request, call_next):
 
 
 # ---------- HTTP routes ----------
-for area in (ollama, catalog, campaigns, team, compare, criteria, archive, runs, usage, system):
+for area in (ollama, catalog, campaigns, team, compare, leaderboard, criteria, archive, runs, usage, system):
     app.include_router(area.router)
 
 # Measuring proxy between a harness and the model (counts tokens and time of every request).

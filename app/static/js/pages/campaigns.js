@@ -2,6 +2,7 @@
 import { state } from "../state.js";
 import { $, $$, ST, api, cname, drawerFocus, drawerRestore, esc, f, mname, note, pill, staleBadge } from "../core.js";
 import { loadCompare } from "./compare.js";
+import { loadBoard } from "./leaderboard.js";
 import { bindDeleteCampaign, loadResults } from "./history.js";
 import { plan } from "./new-run.js";
 import { answer, filesView } from "../render.js";
@@ -274,7 +275,8 @@ export async function tick() {
   }
   if (state.curTab === "compare" && run.length && Date.now() - lastResults > 15000) {
     lastResults = Date.now();
-    loadCompare(true);
+    loadCompare();
+    loadBoard();
   }
 }
 function notifyDone(c) {

@@ -8,9 +8,5 @@ export const state = {
   detailDismissed: false, // the user closed that drawer by hand
   hist: [], // durations of past runs on this PC (/api/durations), for time estimates
   scRep: {}, // Compare › Answers: try shown for each answer column
-  crit: null, // comparison criteria (/api/criteria)
-  vRuns: [], // Compare › results x criteria: runs shown
-  vRev: null, // Compare › results x criteria: reviews
-  vCtx: [], // Compare › results x criteria: columns
-  vCur: null, // Compare › results x criteria: review being edited
+  crit: null, // department labels (/api/criteria)
 };

@@ -1,11 +1,11 @@
 // Compare tab: the 4 tabs (Answers, Leaderboard, Analysis, Criteria) and the Answers view (one instruction,
-// the chosen models side by side, LMArena style). Leaderboard / Analysis / Criteria reuse the views of compare.js
-// and criteria.js (sub-views #sub-*).
+// the chosen models side by side, LMArena style). Leaderboard and the judge analyses: leaderboard.js; Hardware and
+// Failures: compare.js; Criteria: criteria.js.
 import { state } from "../state.js";
 import { $, $$, api, cname, esc } from "../core.js";
-import { DSHORT, loadCompare, renderFailures, renderHardware, renderHarnessView, sum } from "./compare.js";
-import { loadCompareResponses, loadDetail, loadDuel } from "./compare-runs.js";
-import { loadCriteria, loadVerdicts } from "./criteria.js";
+import { DSHORT, loadCompare, renderFailures, renderHardware, sum } from "./compare.js";
+import { loadCriteria } from "./criteria.js";
+import { loadBoard } from "./leaderboard.js";
 import { answer, filesView } from "../render.js";
 import { JUDGE_VERDICT, judgmentView } from "./campaigns.js";
 
@@ -267,23 +267,19 @@ function renderSimple() {
   );
 }
 // ---------- The 4 tabs of Compare ----------
-// Leaderboard = sub-view "sum"; Analysis and Criteria each have their own row of sub-tabs (#nav-analysis, #nav-criteria).
-const CTAB_SUBS = {
-  board: ["sum"],
-  analysis: ["harn", "hw", "fail", "duel", "det"],
-  criteria: ["res", "crit"],
-};
-const ctabOf = s => Object.keys(CTAB_SUBS).find(t => CTAB_SUBS[t].includes(s));
-export let cTab = "answers",
-  cLoaded = false;
-const lastSub = { board: "sum", analysis: "harn", criteria: "res" };
+// Analysis has its own row of sub-tabs (#nav-analysis). Hardware and Failures also show the run filters (#c-adv).
+const SUBS = ["judges", "doms", "crits", "hard", "value", "hw", "fail"];
+export let cTab = "answers";
+let loaded = false,
+  advLoaded = false,
+  lastSub = "judges";
 function setCtab(t) {
   cTab = t;
   $$(".compare [data-ctab]").forEach(b => b.setAttribute("aria-selected", b.dataset.ctab === t ? "true" : "false"));
   $("#c-answers").classList.toggle("hide", t !== "answers");
-  $("#c-adv").classList.toggle("hide", t === "answers");
-  $("#nav-analysis").classList.toggle("hide", t !== "analysis");
-  $("#nav-criteria").classList.toggle("hide", t !== "criteria");
+  $("#c-board").classList.toggle("hide", t !== "board");
+  $("#c-analysis").classList.toggle("hide", t !== "analysis");
+  $("#c-criteria").classList.toggle("hide", t !== "criteria");
 }
 export function showCompareTab(t) {
   setCtab(t);
@@ -291,39 +287,31 @@ export function showCompareTab(t) {
     loadSimple();
     return;
   }
-  if (!cLoaded) {
-    cLoaded = true;
-    loadCompare();
-    loadCriteria();
+  if (!loaded) {
+    loaded = true;
+    loadCriteria().then(loadBoard); // department labels first
   }
-  showSub(lastSub[t]);
+  if (t === "analysis") showSub(lastSub);
 }
 export function showSub(s) {
-  const t = ctabOf(s);
-  if (t) {
-    lastSub[t] = s;
-    if (cTab !== t) setCtab(t);
-  }
-  $$(".subnav [data-sub]").forEach(b => {
+  lastSub = s;
+  $$("#nav-analysis [data-sub]").forEach(b => {
     const on = b.dataset.sub === s;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
   });
-  ["sum", "harn", "hw", "fail", "duel", "det", "res", "crit"].forEach(x =>
-    $("#sub-" + x).classList.toggle("hide", x !== s)
-  );
-  if (sum && s === "harn") renderHarnessView();
-  if (sum && s === "hw") renderHardware();
-  if (sum && s === "fail") renderFailures();
-  if (s === "res") {
-    loadVerdicts();
-    loadCompareResponses();
-  }
-  if (s === "duel") loadDuel();
-  if (s === "det") loadDetail();
+  SUBS.forEach(x => $("#sub-" + x).classList.toggle("hide", x !== s));
+  const adv = s === "hw" || s === "fail";
+  $("#c-adv").classList.toggle("hide", !adv);
+  if (adv && !advLoaded) {
+    advLoaded = true;
+    loadCompare();
+  } else if (sum && s === "hw") renderHardware();
+  else if (sum && s === "fail") renderFailures();
 }
 
 // Runs once, from main.js, when every module is loaded: event bindings of this file.
 export function initCompareSimple() {
   $$(".compare [data-ctab]").forEach(b => (b.onclick = () => showCompareTab(b.dataset.ctab)));
+  $$("#nav-analysis [data-sub]").forEach(b => (b.onclick = () => showSub(b.dataset.sub)));
 }

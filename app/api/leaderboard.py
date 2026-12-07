@@ -1,0 +1,219 @@
+"""Compare > Leaderboard and Analysis: every model ranked on the AI judge grades, on one common base.
+
+The base is always the same, with no "test conditions" to pick: the answers made with the current benchmark prompts,
+on every machine and every context window, from this PC and the team, minus the runs "to redo" (old OpenCode) and
+the campaigns archived by hand. A campaign shared several times counts once.
+
+How a score is computed (so that a model tested on many easy prompts does not beat one tested on hard ones):
+  1. score of one answer = mean of its criterion scores (1-5) in the latest grade of the chosen judge;
+     with "all judges", the mean of the latest grade of each judge that graded it;
+  2. score of one prompt = mean of the answers of that prompt (repetitions, machines);
+  3. score of a model = mean of its prompt scores. The margin (±) is the 95 % interval of that mean
+     (1.96 × standard deviation ÷ √prompts): two models whose intervals overlap are not really apart.
+"""
+from __future__ import annotations
+
+import math
+import re
+from statistics import mean, median, pstdev
+
+from fastapi import APIRouter
+
+from ..config import load_evaluation, load_prompts
+from ..judge import load_judges
+from ..state import settings
+from .archive import _archive_merged
+from .compare import _compare_runs, model_meta
+
+router = APIRouter()
+
+ALL = "all"
+VERDICTS = ("pass", "partial", "fail")
+# A model graded on fewer prompts than this share of the benchmark is shown as "provisional".
+PROVISIONAL_SHARE = 0.5
+
+
+def _base_runs() -> list[dict]:
+    """Answers of the common base (see the module docstring), with their grades."""
+    version = load_prompts(settings)["version"]
+    runs = [r for r in _compare_runs() if r["version"] == version and not r["stale"]]
+    # Same campaign shared several times (<date>_<pc>_c<id>.json): keep the most recent share only.
+    latest: dict[tuple, str] = {}
+    for r in runs:
+        k = r.get("campaign_key") or ""
+        m = re.search(r"_c(\d+)\.json$", k)
+        ident = (r["pc"], m.group(1)) if m else (k,)
+        if ident not in latest or k > latest[ident]:
+            latest[ident] = k
+    keep = set(latest.values())
+    arch = _archive_merged()
+    return [r for r in runs if (r.get("campaign_key") or "") in keep
+            and not (arch.get(r.get("arch_key") or "") or {}).get("archived")]
+
+
+def _grade(r: dict, judge: str) -> dict | None:
+    """{score, verdict(s), scores by criterion} of one answer for one judge, or merged over every judge (ALL)."""
+    gs = r.get("grades") or {}
+    picked = list(gs.values()) if judge == ALL else ([gs[judge]] if judge in gs else [])
+    picked = [g for g in picked if g.get("score") is not None]
+    if not picked:
+        return None
+    crit: dict[str, list[float]] = {}
+    for g in picked:
+        for cid, v in g["scores"].items():
+            crit.setdefault(cid, []).append(v)
+    return {"score": mean(g["score"] for g in picked), "verdicts": [g["verdict"] for g in picked],
+            "judges": [g["label"] for g in picked],
+            "scores": {cid: mean(vs) for cid, vs in crit.items()}}
+
+
+def _margin(xs: list[float]) -> float | None:
+    return round(1.96 * pstdev(xs) / math.sqrt(len(xs)), 2) if len(xs) >= 2 else None
+
+
+def _r2(x):
+    return round(x, 2) if x is not None else None
+
+
+def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[str] | None = None) -> list[dict]:
+    """One row per model × harness, ranked on the judge score (see the module docstring)."""
+    domain_of = {p["id"]: p["domain"] for p in prompts}
+    common = [c["id"] for c in _common_criteria()]
+    groups: dict[tuple, list[dict]] = {}
+    for r in runs:
+        groups.setdefault((r["model"], r["harness"]), []).append(r)
+    out = []
+    for (model, harness), rs in groups.items():
+        graded = [(r, g) for r in rs if (g := _grade(r, judge)) and (common_ids is None or r["prompt_id"] in common_ids)]
+        by_prompt: dict[str, list[float]] = {}
+        for r, g in graded:
+            by_prompt.setdefault(r["prompt_id"], []).append(g["score"])
+        pscores = {pid: mean(xs) for pid, xs in by_prompt.items()}
+        verdicts = [v for _, g in graded for v in g["verdicts"]]
+        crit = {}
+        for cid in common:
+            xs = [g["scores"][cid] for _, g in graded if cid in g["scores"]]
+            crit[cid] = _r2(mean(xs)) if xs else None
+        spec = [v for _, g in graded for cid, v in g["scores"].items() if cid not in common]
+        doms: dict[str, list[float]] = {}
+        for pid, s in pscores.items():
+            doms.setdefault(domain_of.get(pid, "?"), []).append(s)
+        costs = [r["cost_usd"] for r in rs if r.get("cost_usd") is not None]
+        lats = [r["latency_s"] for r in rs if r.get("latency_s") is not None]
+        meta = model_meta(model)
+        out.append({
+            "model": model, "harness": harness, "answers": len(rs), "graded": len(graded),
+            "machines": sorted({r["machine"] or r["pc"] for r in rs}),
+            "score": _r2(mean(pscores.values())) if pscores else None,
+            "margin": _margin(list(pscores.values())),
+            "prompts": len(pscores), "prompts_answered": len({r["prompt_id"] for r in rs}),
+            "verdicts": {v: verdicts.count(v) for v in VERDICTS},
+            "judges": sorted({j for _, g in graded for j in g["judges"]}),
+            "criteria": crit, "specific": _r2(mean(spec)) if spec else None,
+            "domains": {d: _r2(mean(xs)) for d, xs in doms.items()},
+            "by_prompt": {pid: _r2(s) for pid, s in pscores.items()},
+            "latency_s": _r2(median(lats)) if lats else None,
+            "cost_usd": round(mean(costs), 5) if costs and any(costs) else None,
+            # Local = run by Ollama on a team PC (it reports the model's memory); else a paid API in the cloud,
+            # where the machine that sent the request does not matter and a cost of 0 means "price not known".
+            "local": ":" in model or any(r.get("vram_mb") is not None or r.get("ram_model_mb") is not None for r in rs),
+            "origin": meta.get("origin"), "maker": meta.get("maker"),
+        })
+    total = len(common_ids) if common_ids is not None else len(prompts)
+    for e in out:
+        e["provisional"] = e["score"] is not None and e["prompts"] < PROVISIONAL_SHARE * total
+    out.sort(key=lambda e: (e["score"] is None, e["provisional"], -(e["score"] or 0), e["model"]))
+    rank = 0
+    for e in out:
+        if e["score"] is not None:
+            rank += 1
+            e["rank"] = rank
+    return out
+
+
+def _common_criteria() -> list[dict]:
+    """The criteria applied to every prompt (prompts/evaluation.yaml, common_criteria)."""
+    for spec in load_evaluation(settings)["prompts"].values():
+        return [c for c in spec["criteria"] if c.get("scope") == "common"]
+    return []
+
+
+def _agreement(runs: list[dict], a: str, b: str) -> dict:
+    """How much two judges agree, on the answers graded by both."""
+    pairs = [(r["grades"][a], r["grades"][b]) for r in runs
+             if a in (r.get("grades") or {}) and b in r["grades"]
+             and r["grades"][a]["score"] is not None and r["grades"][b]["score"] is not None]
+    if not pairs:
+        return {"a": a, "b": b, "n": 0}
+    xs, ys = [p[0]["score"] for p in pairs], [p[1]["score"] for p in pairs]
+    sx, sy = pstdev(xs), pstdev(ys)
+    corr = (mean((x - mean(xs)) * (y - mean(ys)) for x, y in zip(xs, ys)) / (sx * sy)) if sx and sy else None
+    return {"a": a, "b": b, "n": len(pairs), "mean_diff": _r2(mean(x - y for x, y in zip(xs, ys))),
+            "corr": _r2(corr), "same_verdict": _r2(sum(p[0]["verdict"] == p[1]["verdict"] for p in pairs) / len(pairs))}
+
+
+@router.get("/api/leaderboard")
+def leaderboard(judge: str | None = None, common: int = 0):
+    """Ranking of every model × harness on the AI judge grades, and the analyses of the Compare tab.
+    Default judge: the one that graded the most answers. Judges are never mixed unless asked (judge=all): two judges
+    do not grade alike, and they rarely graded the same models."""
+    prompts = load_prompts(settings)["prompts"]
+    runs = _base_runs()
+    judges = {j["id"]: j.get("label", j["id"]) for j in load_judges(settings)["judges"]}
+    for r in runs:  # judges of shared grades that are no longer in config/judge.yaml
+        for jid, g in (r.get("grades") or {}).items():
+            judges.setdefault(jid, g["label"])
+    used = [j for j in judges if any(j in (r.get("grades") or {}) for r in runs)]
+    if judge != ALL and judge not in used:
+        judge = max(used, key=lambda j: sum(1 for r in runs if j in (r.get("grades") or {}))) if used else ALL
+    full = _entries(runs, judge, prompts)
+    common_ids = None
+    if common:
+        # Prompts graded for every model that is not provisional (a model with 2 prompts would leave none).
+        ranked = [e for e in full if e["score"] is not None and not e["provisional"]]
+        common_ids = set.intersection(*(set(e["by_prompt"]) for e in ranked)) if ranked else set()
+    entries = _entries(runs, judge, prompts, common_ids) if common else full
+    # Hardest prompts: mean score of every model on the prompt, and the best model on it.
+    hard = []
+    for p in prompts:
+        sc = [(e["by_prompt"][p["id"]], e) for e in full if p["id"] in e["by_prompt"]]
+        if sc:
+            best = max(sc, key=lambda x: x[0])
+            hard.append({"id": p["id"], "title": p.get("title", p["id"]), "domain": p["domain"],
+                         "score": _r2(mean(s for s, _ in sc)), "models": len(sc),
+                         "best": {"model": best[1]["model"], "harness": best[1]["harness"], "score": best[0]},
+                         "worst": min(s for s, _ in sc)})
+    hard.sort(key=lambda h: h["score"])
+    return {
+        "judge": judge, "common": bool(common), "common_prompts": len(common_ids) if common_ids is not None else None,
+        "prompts_version": load_prompts(settings)["version"], "prompts_total": len(prompts),
+        "answers": len(runs), "graded": sum(1 for r in runs if _grade(r, ALL)),
+        "judges": [{"id": j, "label": judges[j], "graded": sum(1 for r in runs if j in (r.get("grades") or {}))}
+                   for j in used],
+        "criteria": [{"id": c["id"], "label": c["label"]} for c in _common_criteria()],
+        "domains": list(dict.fromkeys(p["domain"] for p in prompts)),
+        "entries": entries,
+        # Analysis: the same ranking judge by judge, and how far the judges agree.
+        "by_judge": {j: _entries(runs, j, prompts) for j in used},
+        "agreement": [_agreement(runs, a, b) for i, a in enumerate(used) for b in used[i + 1:]],
+        "hardest": hard,
+    }
+
+
+@router.get("/api/judge-criteria")
+def judge_criteria():
+    """What the AI judges grade (prompts/evaluation.yaml) and who the judges are (config/judge.yaml)."""
+    ev = load_evaluation(settings)["prompts"]
+    cfg = load_judges(settings)
+    prompts = []
+    for p in load_prompts(settings)["prompts"]:
+        spec = ev.get(p["id"])
+        if spec:
+            prompts.append({"id": p["id"], "title": p.get("title", p["id"]), "domain": p["domain"],
+                            "harness": spec["harness"], "tools": spec["tools"],
+                            "criteria": [{k: c.get(k) for k in ("id", "label", "description")}
+                                         for c in spec["criteria"] if c.get("scope") == "specific"]})
+    return {"common": [{k: c.get(k) for k in ("id", "label", "description")} for c in _common_criteria()],
+            "prompts": prompts, "default": cfg.get("default"),
+            "judges": [{"id": j["id"], "label": j.get("label", j["id"]), "families": j.get("families") or []}
+                       for j in cfg["judges"]]}
