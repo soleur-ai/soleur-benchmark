@@ -2470,7 +2470,81 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:52:13",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 3
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "print_ready: the URL under the QR code is set at 9pt (`.url-text`), below the required 10pt minimum; all other text is 10-24pt",
+      "print_ready: the fonts are pulled from the Google Fonts CDN instead of being self-hosted; printed offline the PDF was generated with Liberation Sans (no Montserrat/Open Sans), so the brand typography only appears when the network is available",
+      "visual_hierarchy: the \"€2.90 service fee per booking\" statement is #4A86C5 on #F8F9FA = 3.62:1 at 12pt bold, which fails AA (4.5:1 needed below 14pt bold); the guideline's \"4.5:1 vs white\" figure is itself inaccurate (measured 3.81:1)",
+      "visual_hierarchy: the QR code has no call-to-action label (\"Scan to book a consultation\"), so the only action block reads as an unlabelled graphic under the price line",
+      "visual_hierarchy: the three benefit labels have equal flex width, so \"Fast Video Consultations\" wraps on two lines while the others stay on one, breaking the baseline alignment of the pictogram row",
+      "no_invention: \"24/7 Expert Access\" is an availability claim not supported by the context, which only says booking is available \"including evenings and nights\"; \"Fast Video Consultations\" is likewise an unsupported superlative",
+      "factual_accuracy: the 24/7 veterinary access claim misstates the service scope (partner vets, booking slots incl. evenings/nights); the €2.90 figure itself is correct",
+      "instruction_following: the answer is wrapped in a ```html fence, although the task asked for \"only the complete HTML code\"",
+      "instruction_following: a logo icon plus \"DoctoAnimo\" wordmark block was added at the top; it is plausible for a flyer but was not in the requested content list",
+      "usability: fixing the 9pt URL, the AA contrast of the fee statement, the unlabelled QR and the misaligned benefit labels needs several edits before print, though the structure (A5, one page, 5mm margins, inline SVG) is sound",
+      "guide_followed: icon strokes are specified as 2 units in a 100 unit viewBox rendered at 40px (~0.8px effective), thinner than the guideline's 2px line-art, and the third pictogram (plain hexagon) does not read as \"medical record\""
+     ],
+     "answer_cut": false,
+     "tokens_in": 204007,
+     "tokens_out": 8058,
+     "cost_usd": 0.157445,
+     "latency_s": 112.93
+    }
+   ]
   },
   {
    "id": 22,
