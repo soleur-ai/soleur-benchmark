@@ -16,7 +16,7 @@
   "id": 6,
   "name": "Lasts tests with Qwen",
   "created_at": "2026-12-07T09:28:32+00:00",
-  "finished_at": "2026-12-07T11:24:03+00:00",
+  "finished_at": "2026-12-07T11:24:57+00:00",
   "status": "done",
   "prompts_version": "c509da1bf681",
   "config": {
@@ -873,7 +873,73 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:32",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "factor_coverage",
+       "label": "Six factors",
+       "score": 5
+      },
+      {
+       "id": "item_specificity",
+       "label": "Specific to DoctoAnimo",
+       "score": 3
+      },
+      {
+       "id": "factor_placement",
+       "label": "Items in the right factor",
+       "score": 3
+      },
+      {
+       "id": "opportunity_threat",
+       "label": "One justified label",
+       "score": 4
+      },
+      {
+       "id": "uncertain_as_trend",
+       "label": "Uncertain facts as trends",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "item_specificity: several items are internal company features (SaaS pricing, HDS hosting, app simplicity, video infrastructure) rather than external PESTEL factors specific to DoctoAnimo's market",
+      "factor_placement: internal product/company items placed under Economic and Technological are not genuine external environment factors",
+      "opportunity_threat: 'HDS hosting increases costs' labelled Threat is defensible but borderline since HDS is a compliance requirement, not an external trend"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2031,
+     "tokens_out": 427,
+     "cost_usd": 0.006907,
+     "latency_s": 4.93
+    }
+   ]
   },
   {
    "id": 135,
@@ -917,7 +983,73 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:36",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "factor_coverage",
+       "label": "Six factors",
+       "score": 5
+      },
+      {
+       "id": "item_specificity",
+       "label": "Specific to DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "factor_placement",
+       "label": "Items in the right factor",
+       "score": 4
+      },
+      {
+       "id": "opportunity_threat",
+       "label": "One justified label",
+       "score": 5
+      },
+      {
+       "id": "uncertain_as_trend",
+       "label": "Uncertain facts as trends",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [
+      "item_specificity: a few items (aging population, state promotion of digital health) are only loosely tied to DoctoAnimo's specifics",
+      "factual_accuracy: 'Legal framework allows insurers to reimburse teleconsultations' is stated as fact though uncertain; should be phrased as a trend",
+      "factor_placement: HDS-certified hosting is partly a compliance/legal matter placed under Technological; defensible but debatable"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2044,
+     "tokens_out": 386,
+     "cost_usd": 0.006674,
+     "latency_s": 3.17
+    }
+   ]
   },
   {
    "id": 136,
@@ -976,7 +1108,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:38",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 4
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 4
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 4
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 4
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "competitor_table: Doctolib and Rover merged into a single row instead of 6 distinct competitors; Vestoria price correctly 'data not available'",
+      "addressable_market: uses the 12-month goal as the clinic market rather than a true TAM; national totals correctly flagged as unavailable",
+      "positioning: could cite HDS hosting or all-ages simplicity, but 0% commission differentiation is clear and in 2 sentences"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2148,
+     "tokens_out": 301,
+     "cost_usd": 0.006352,
+     "latency_s": 2.48
+    }
+   ]
   },
   {
    "id": 137,
@@ -1035,7 +1238,79 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:41",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 4
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 4
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 4
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 5
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "addressable_market: total French clinic count and total pet-owner market left as 'data not available' — acceptable per rules but the TAM analysis is thin; only current/target revenue shown",
+      "competitor_table: threat scores mostly coherent but Doctolib at 5/5 is arguably high given it is only a potential competitor; Vestoria at 2 despite being a direct competitor is debatable",
+      "segmentation: segments are reasonable but brief; no sizing or prioritization",
+      "instruction_following: word count (~330) well under 500, fine; all sections present; minor: 'Assumption' about churn is reasonable"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2185,
+     "tokens_out": 219,
+     "cost_usd": 0.005909,
+     "latency_s": 2.74
+    }
+   ]
   },
   {
    "id": 138,
@@ -1094,7 +1369,77 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:44",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 4
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 4
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 4
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 5
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "factual_accuracy: cash burn claim 'runway depletion within 12 months' is wrong — at €60,000 cash and €3,400 net monthly loss, runway is ~17 months",
+      "addressable_market: pet-owner TAM is not really computed (no bookings × fee market sizing), only current fees shown"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2208,
+     "tokens_out": 260,
+     "cost_usd": 0.006216,
+     "latency_s": 2.39
+    }
+   ]
   },
   {
    "id": 139,
@@ -1148,7 +1493,73 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:47",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 5
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 5
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 4
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "factual_accuracy: « garantissant une sécurité absolue » est une promesse excessive non autorisée (aucune sécurité n'est absolue)",
+      "language_quality: « Cher Confrère » avec majuscule en milieu de phrase est maladroit ; « dossiers patients » pour des animaux est discutable",
+      "audience_fit: « vos patients bénéficient d'un suivi sécurisé » glisse vers le client final plutôt que le gestionnaire de cabinet"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2272,
+     "tokens_out": 296,
+     "cost_usd": 0.006577,
+     "latency_s": 3.0
+    }
+   ]
   },
   {
    "id": 140,
@@ -1202,7 +1613,72 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:51",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 5
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 3
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 5
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "goal_demo: D+3 asks for a 'brief call' to review budget instead of the 20-minute demo, weakening the demo goal",
+      "factual_accuracy: D+7 says 'patient confidentiality' — for a veterinary audience, 'animal/client data' would be more accurate"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2093,
+     "tokens_out": 394,
+     "cost_usd": 0.006827,
+     "latency_s": 3.67
+    }
+   ]
   },
   {
    "id": 141,
@@ -1256,7 +1732,72 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:55",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 4
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 3
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 4
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "goal_demo: D+3 call to action is a 'brief call', not the 20-minute demo required in every email",
+      "factual_accuracy: 'HDS-certified platform' is imprecise — the HDS certification applies to the hosting partner, not the platform itself"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2078,
+     "tokens_out": 389,
+     "cost_usd": 0.006764,
+     "latency_s": 3.96
+    }
+   ]
   },
   {
    "id": 142,
@@ -1310,7 +1851,69 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:24:57",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 5
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 2123,
+     "tokens_out": 106,
+     "cost_usd": 0.005066,
+     "latency_s": 1.72
+    }
+   ]
   },
   {
    "id": 143,
