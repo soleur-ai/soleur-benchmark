@@ -24,7 +24,7 @@ export async function loadCampaigns(list) {
           `${esc(c.name)}${staleBadge(c.stale_runs)}</td><td>` +
           `${esc(c.created_at.slice(0, 16).replace("T", " "))}</td>
    <td class="ws-nowrap">` +
-          `${campaignPill(c)}${c.status === "running" ? stopBtn(c.id) : T` <button class="del" data-delc="${c.id}" data-name="${esc(c.name)}">Supprimer</button>`}` +
+          `${campaignPill(c)}${c.status === "running" ? stopBtn(c.id) : resumeBtn(c) + T` <button class="del" data-delc="${c.id}" data-name="${esc(c.name)}">Supprimer</button>`}` +
           `</td><td>${bar(c.counts, c.total, c.judge)}</td>
    <td class="n">` +
           `${(c.counts.success || 0) + (c.counts.error || 0)}/${c.total}</td><td class="n">` +
@@ -52,6 +52,7 @@ export async function loadCampaigns(list) {
       })
   );
   bindStop("#ctable");
+  bindResume("#ctable");
   bindDeleteCampaign("#ctable");
   if (state.openCamp != null && $("#detail").classList.contains("hide")) openDetail(state.openCamp, true);
 }
@@ -91,6 +92,30 @@ function bindStop(scope) {
           note(T("Arrêt impossible"), err.message);
         }
         tick();
+      })
+  );
+}
+// "Continue" button of a stopped campaign: runs again the stopped or failed answers (the run phase, then the AI judge
+// grades what is left), or only the AI judge when every run is over but some answers are not graded.
+function resumeBtn(c) {
+  const kind = (c.counts.error || 0) + (c.counts.cancelled || 0) ? "retry" : c.judge && c.judge.todo ? "judge" : "";
+  return kind
+    ? `<button type="button" class="sec btn-s" data-resume="${c.id}" data-kind="${kind}" title="${T("Resumes the campaign where it stopped: runs again the stopped or failed answers and grades what the AI judge has left; finished answers are kept")}">${T("Continue")}</button> `
+    : "";
+}
+function bindResume(scope) {
+  $$(scope + " [data-resume]").forEach(
+    b =>
+      (b.onclick = async e => {
+        e.stopPropagation();
+        b.disabled = true;
+        try {
+          await api(`/api/campaigns/${b.dataset.resume}/${b.dataset.kind}`, { method: "POST" });
+          tick();
+        } catch (err) {
+          b.disabled = false;
+          note(T("Cannot continue"), err.message);
+        }
       })
   );
 }
