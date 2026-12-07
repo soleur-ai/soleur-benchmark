@@ -50,6 +50,10 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   distinct prompts graded (`SHRINK_PROMPTS`). Empirical-Bayes shrinkage, the same idea as a ridge regression: with few
   prompts the estimate is pulled to the average, so a model graded on 5 prompts cannot top one graded on 24.
   (3) `score = mean grade of everybody + adjusted gap`, clamped to 1-5.
+- **Where it is used:** the Overview and Compare > Leaderboard / Analysis rank on this score. Compare computes it for
+  the judge chosen there (`app/api/leaderboard.py` calls `strengths.compute`), the Overview with the latest judge of
+  each answer. The raw mean of the prompt scores (and its 95 % margin) stays in the model details. The Analysis
+  heatmaps show the gaps vs the other models; a cell with fewer than `MIN_RUNS` graded answers is `n/e` (not evaluated).
 - **Models are pooled across PCs and across harness runs of the same model × harness:** the quality of an answer does
   not depend on the machine (speed does, and is not part of this score).
 - **Limits:** `SHRINK_PROMPTS = 6` is a judgement call, not fitted. The judge itself has a bias (one judge per

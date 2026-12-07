@@ -27,16 +27,16 @@ def test_score_is_mean_of_prompt_means(L):
     # p1 answered twice (5 and 3 -> 4), p2 once (2): score = (4 + 2) / 2 = 3, not (5 + 3 + 2) / 3.
     runs = [run("m", "p1", {"a": grade(5)}), run("m", "p1", {"a": grade(3)}), run("m", "p2", {"a": grade(2)})]
     e = L._entries(runs, "a", PROMPTS)[0]
-    assert e["score"] == 3
+    assert e["raw_score"] == 3  # the ranking score is the adjusted one (app/strengths.py)
     assert e["prompts"] == 2 and e["graded"] == 3
     assert e["provisional"] is False  # 2 of 4 prompts: not under half
 
 
 def test_judges_kept_apart_unless_all(L):
     runs = [run("m", "p1", {"a": grade(4), "b": grade(2, label="Judge B")})]
-    assert L._entries(runs, "a", PROMPTS)[0]["score"] == 4
-    assert L._entries(runs, "b", PROMPTS)[0]["score"] == 2
-    assert L._entries(runs, L.ALL, PROMPTS)[0]["score"] == 3
+    assert L._entries(runs, "a", PROMPTS)[0]["raw_score"] == 4
+    assert L._entries(runs, "b", PROMPTS)[0]["raw_score"] == 2
+    assert L._entries(runs, L.ALL, PROMPTS)[0]["raw_score"] == 3
     assert L._entries(runs, "c", PROMPTS)[0]["score"] is None  # not graded by this judge: no rank
 
 
@@ -60,3 +60,13 @@ def test_agreement_between_two_judges(L):
             run("m", "p3", {"a": grade(5)})]  # graded by one judge only: not counted
     ag = L._agreement(runs, "a", "b")
     assert ag["n"] == 2 and ag["mean_diff"] == 1 and ag["corr"] == 1 and ag["same_verdict"] == 0.5
+
+
+def test_entries_carry_the_adjusted_score_and_the_coverage(L):
+    runs = [run("m", "p1", {"a": grade(4)}), run("o", "p1", {"a": grade(2)})]
+    es = L._entries(runs, "a", PROMPTS)
+    assert [e["model"] for e in es] == ["m", "o"]  # same order as the raw scores here
+    for e in es:
+        assert 1 <= e["score"] <= 5 and e["raw_score"] in (4, 2)
+        assert isinstance(e["tags"], list) and isinstance(e["domain_gaps"], dict)
+        assert {m["id"] for m in e["missing"]} >= {"support"}  # no answer graded in that department: "not evaluated"
