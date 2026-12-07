@@ -1,0 +1,1153 @@
+{
+ "format": 1,
+ "pc": "pc-687646",
+ "author": "Arwen21626",
+ "app_commit": "d283f75",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.0.11-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 9,
+  "name": "Sales Devstral 2 123B",
+  "created_at": "2026-12-07T11:47:38+00:00",
+  "finished_at": "2026-12-07T12:19:34+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "devstral-2-123b-instruct-2512"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "sales-sequence",
+    "sales-stats",
+    "sales-invoice"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 151,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:48:18+00:00",
+   "ended_at": "2026-12-07T11:51:37+00:00",
+   "latency_s": 199.94310709399997,
+   "ttft_s": 182.1842212380002,
+   "tokens_in": 1081,
+   "tokens_out": 6585,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  {\n    \"day\": 0,\n    \"subject\": \"Optimisez votre cabinet avec la téléconsultation vétérinaire\",\n    \"body\": \"Bonjour,\\n\\nJe suis le CEO de DoctoAnimo, la plateforme de téléconsultation vétérinaire conçue par des développeurs pour les cliniques. Nous permettons à vos clients de consulter à distance, soir et nuit, tout en conservant la maîtrise de vos tarifs et de votre relation patient.\\n\\nNotre solution sécurisée inclut la gestion des rendez-vous et le dossier santé animalier.\\n\\nSeriez-vous disponible pour une démonstration de 20 minutes afin d'évaluer comment DoctoAnimo peut compléter votre offre de soins ?\\n\\nCordialement,\\n\\nJean, DoctoAnimo\"\n  },\n  {\n    \"day\": 3,\n    \"subject\": \"Re: Optimisez votre cabinet avec la téléconsultation vétérinaire\",\n    \"body\": \"Bonjour,\\n\\nJe me permets de revenir vers vous concernant DoctoAnimo.\\n\\nContrairement à d'autres solutions, nous ne prélevons aucune commission sur vos actes médicaux. Vous fixez et encaissez intégralement le prix de vos consultations.\\n\\nNotre abonnement clinique est de 59 euros hors taxes par mois. Cela représente une opportunité de générer des revenus supplémentaires sans frais cachés, tout en offrant une disponibilité étendue à vos clients.\\n\\nPuis-je vous proposer un créneau de 20 minutes cette semaine pour vous présenter le modèle économique en détail ?\\n\\nCordialement,\\n\\nJean, DoctoAnimo\"\n  },\n  {\n    \"day\": 7,\n    \"subject\": \"Sécurité des données et hébergement HDS pour votre clinique\",\n    \"body\": \"Bonjour,\\n\\nCeci est mon dernier message.\\n\\nLa sécurité des données de santé est notre priorité. DoctoAnimo est hébergé sur une infrastructure certifiée HDS et respecte strictement le RGPD. La vidéo est fiable pour plusieurs consultations simultanées.\\n\\nNous souhaitons accompagner les cliniques sérieuses dans cette transition numérique.\\n\\nAvez-vous des disponibilités mardi matin ou jeudi après-midi pour un échange de 20 minutes ?\\n\\nDans l'attente de votre retour,\\n\\nJean, DoctoAnimo\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « body » [79, 87, 68] (max 120)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:12:56",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 4
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 3
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 5
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 4
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "day_angles: D+7 is not especially short and includes an unnecessary sentence.",
+      "goal_demo: D+3 and D+7 ask for a 20-minute meeting/exchange, not explicitly a demo.",
+      "audience_fit: \"cliniques sérieuses\" can sound condescending/impolite to practice managers.",
+      "constraints: D+3 subject exceeds 60 characters (\"Re: ...\" is 64).",
+      "instruction_following: explicit 60-character subject limit is violated; D+3/D+7 do not explicitly request the demo.",
+      "factual_accuracy: \"Contrairement à d'autres solutions\" is an unverified comparative claim about competitors.",
+      "usability: needs edits to shorten the D+3 subject and make the demo request explicit in D+3/D+7."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2275,
+     "tokens_out": 6872,
+     "cost_usd": 0.015795,
+     "latency_s": 44.29
+    }
+   ]
+  },
+  {
+   "id": 152,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:51:37+00:00",
+   "ended_at": "2026-12-07T11:54:38+00:00",
+   "latency_s": 180.8344816220001,
+   "ttft_s": 170.47730581299993,
+   "tokens_in": 1081,
+   "tokens_out": 5802,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  {\n    \"day\": 0,\n    \"subject\": \"Extend your veterinary care beyond clinic walls\",\n    \"body\": \"Dear Practice Manager,\\n\\nDoctoAnimo helps veterinary clinics extend their care beyond the clinic walls. Our platform enables secure video consultations, online booking, and seamless health record management, allowing you to serve clients evenings and nights without extra staffing.\\n\\nWe are currently partnering with clinics to offer teleconsultation services while you retain full control over pricing and appointments. I would appreciate the opportunity to show you how our tool integrates into your daily workflow.\\n\\nCould we schedule a 20-minute demo next week?\\n\\nBest regards,\\n\\n[First name], DoctoAnimo\"\n  },\n  {\n    \"day\": 3,\n    \"subject\": \"0% commission on your medical services\",\n    \"body\": \"Dear Practice Manager,\\n\\nFollowing my previous message, I wanted to highlight our economic model designed for clinics. DoctoAnimo charges no commission on your medical services. You set and collect the consultation price directly.\\n\\nOur subscription is €59 excl. VAT/month, covering unlimited teleconsultations and secure hosting. This creates a new revenue stream without impacting your existing margins. We handle the technology so you can focus on animal health.\\n\\nAre you available for a brief call to discuss this model?\\n\\nBest regards,\\n\\n[First name], DoctoAnimo\"\n  },\n  {\n    \"day\": 7,\n    \"subject\": \"Secure teleconsultation for your clinic\",\n    \"body\": \"Dear Practice Manager,\\n\\nI understand you are busy. I will not follow up again after this.\\n\\nSecurity is paramount. Our platform is HDS-certified and fully GDPR compliant, ensuring confidential health data protection. Our video infrastructure is robust for simultaneous consultations.\\n\\nWould Tuesday at 10 AM or Thursday at 2 PM work for a 20-minute demonstration?\\n\\nBest regards,\\n\\n[First name], DoctoAnimo\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « body » [86, 83, 60] (max 120)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:14:02",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 5
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 2
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 5
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "goal_demo: Email 2 asks for a brief call, not the 20-minute demo, and introduces a competing request.",
+      "instruction_following: The overall goal of getting a 20-minute demo is not respected in email 2.",
+      "factual_accuracy: 'unlimited teleconsultations' is not supported by the context; 'our platform is HDS-certified' overstates the HDS-certified host; 'without extra staffing' is an unsupported claim.",
+      "usability: Needs edits to email 2's CTA and to remove or qualify unsupported claims before use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2148,
+     "tokens_out": 4907,
+     "cost_usd": 0.01164,
+     "latency_s": 66.24
+    }
+   ]
+  },
+  {
+   "id": 153,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:54:38+00:00",
+   "ended_at": "2026-12-07T11:57:29+00:00",
+   "latency_s": 170.25509578399988,
+   "ttft_s": 158.16778443299972,
+   "tokens_in": 1081,
+   "tokens_out": 7924,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  {\n    \"day\": 0,\n    \"subject\": \"Proposition de démonstration DoctoAnimo\",\n    \"body\": \"Bonjour, Je vous contacte pour vous présenter DoctoAnimo, la plateforme de téléconsultation vétérinaire conçue pour les cliniques françaises. Nous vous aidons à offrir des consultations à distance sécurisées, complétant ainsi vos soins en présentiel. Cela permet de maintenir le lien avec vos clients hors horaires d'ouverture et de sécuriser les urgences légères. Seriez-vous disponible pour une démonstration de 20 minutes afin d'échanger sur vos besoins spécifiques ? Cordialement, [First name], DoctoAnimo\"\n  },\n  {\n    \"day\": 3,\n    \"subject\": \"Modèle économique transparent pour votre clinique\",\n    \"body\": \"Bonjour, Je fais suite à mon précédent message concernant DoctoAnimo. Notre modèle est pensé pour la rentabilité de votre structure : aucun commissionnement sur les actes médicaux. Vous fixez et encaissez librement vos honoraires de téléconsultation. L'accès à la plateforme SaaS est de 59 € HT par mois, sans frais cachés. C'est une opportunité de générer un revenu complémentaire sans investissement lourd. Puis-je vous montrer comment cela fonctionne lors d'un court échange ? Cordialement, [First name], DoctoAnimo\"\n  },\n  {\n    \"day\": 7,\n    \"subject\": \"Sécurité des données et dernier mot\",\n    \"body\": \"Bonjour, Je me permets un dernier contact. La sécurité est notre priorité : hébergement HDS certifié et conformité RGPD garantissent la confidentialité des dossiers patients. Notre infrastructure vidéo assure des consultations fiables, même en simultané. Nous souhaitons accompagner des pratiques exigeantes comme la vôtre. Avez-vous un créneau libre mardi ou jeudi prochain pour en discuter ? Cordialement, [First name], DoctoAnimo\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « body » [71, 77, 60] (max 120)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:15:25",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 5
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 2
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 5
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "goal_demo: D+3 and D+7 do not ask for the 20-minute demo; they ask for a 'court échange' and 'en discuter'.",
+      "factual_accuracy: 'sans frais cachés' and 'urgences légères' are unverified claims not supported by the company context.",
+      "language_quality: 'Bonjour, Je' has incorrect capitalization after the comma, and 'aucun commissionnement' is awkward French.",
+      "usability: needs edits to align D+3/D+7 with the 20-minute demo goal and to polish wording."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2188,
+     "tokens_out": 6892,
+     "cost_usd": 0.015776,
+     "latency_s": 82.27
+    }
+   ]
+  },
+  {
+   "id": 154,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-stats",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:57:29+00:00",
+   "ended_at": "2026-12-07T11:59:53+00:00",
+   "latency_s": 144.66549728600012,
+   "ttft_s": 136.76227981500006,
+   "tokens_in": 1110,
+   "tokens_out": 5387,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Indicator | Value | Formula |\n| :--- | :--- | :--- |\n| Monthly Leads Total | 130 | Sum(W1-W4 Leads) |\n| Monthly Demos Total | 52 | Sum(W1-W4 Demos) |\n| Monthly Signatures Total | 10 | Sum(W1-W4 Signatures) |\n| Monthly Cancellations Total | 2 | Sum(W1-W4 Cancellations) |\n| Lead→Demo Rate | 40.00% | Monthly Demos / Monthly Leads |\n| Demo→Signature Rate | 19.23% | Monthly Signatures / Monthly Demos |\n| Lead→Signature Rate | 7.69% | Monthly Signatures / Monthly Leads |\n| Net Change in Clinics | 8 | Monthly Signatures - Monthly Cancellations |\n| Final Customer Base | 48 | Base(30/09) + Net Change |\n| MRR Added | €590 | Monthly Signatures * €59 |\n| MRR Lost | €118 | Monthly Cancellations * €59 |\n| Churn Rate | 5.00% | Monthly Cancellations / Base(30/09) |\n\n1. 130 leads generated 52 demos, resulting in a 40.00% lead-to-demo conversion rate.\n2. 10 signatures from 52 demos created a 19.23% demo-to-signature rate and €590 added MRR.\n3. 2 cancellations from a base of 40 clinics equal a 5.00% churn rate and €118 lost MRR.\n\nFocus sales training on the demo stage to improve the 19.23% demo-to-signature rate and increase the €590 monthly added MRR.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "5/5 valeurs attendues"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 19[.,]2\\s*%"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 7[.,]7\\s*%"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:16:04",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 4
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "mrr_right: net MRR +472 EUR is not shown, and MRR lost is presented as a positive amount rather than -118 EUR.",
+      "instruction_following: the required double computation / independent recalculation is not evidenced in the answer.",
+      "usability: usable, but a minor edit is needed to add net MRR and/or verification evidence."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2088,
+     "tokens_out": 3667,
+     "cost_usd": 0.009031,
+     "latency_s": 38.53
+    }
+   ]
+  },
+  {
+   "id": 155,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-stats",
+   "domain": "sales",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:59:53+00:00",
+   "ended_at": "2026-12-07T12:02:51+00:00",
+   "latency_s": 177.24736741200013,
+   "ttft_s": 167.51606365199996,
+   "tokens_in": 1110,
+   "tokens_out": 6893,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Indicator | Value | Formula |\n| :--- | :--- | :--- |\n| Monthly Leads | 130 | Sum(W1 Leads + W2 Leads + W3 Leads + W4 Leads) |\n| Monthly Demos | 52 | Sum(W1 Demos + W2 Demos + W3 Demos + W4 Demos) |\n| Monthly Signatures | 10 | Sum(W1 Signatures + W2 Signatures + W3 Signatures + W4 Signatures) |\n| Monthly Cancellations | 2 | Sum(W1 Cancellations + W2 Cancellations + W3 Cancellations + W4 Cancellations) |\n| Lead→Demo Rate | 40.00% | Monthly Demos / Monthly Leads |\n| Demo→Signature Rate | 19.23% | Monthly Signatures / Monthly Demos |\n| Lead→Signature Rate | 7.69% | Monthly Signatures / Monthly Leads |\n| Net Change in Clinics | +8 | Monthly Signatures - Monthly Cancellations |\n| Final Customer Base | 48 | Customer Base 30/09 + Net Change in Clinics |\n| MRR Added | €590 | Monthly Signatures × €59 |\n| MRR Lost | €118 | Monthly Cancellations × €59 |\n| Churn Rate | 5.00% | Monthly Cancellations / Customer Base 30/09 |\n\n**Findings**\n1. 130 monthly leads resulted in a 40.00% lead-to-demo conversion rate.\n2. A 19.23% demo-to-signature rate generated €590 MRR added against €118 MRR lost.\n3. The net change of +8 clinics grew the base to 48, with a 5.00% churn rate.\n\n**Recommendation**\n1. Focus sales efforts on improving the 19.23% demo-to-signature rate to maximize ROI on the 130 leads.\n\nAssumption: Churn rate is calculated based on the customer base at the start of the period (40 clinics).",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "5/5 valeurs attendues"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 19[.,]2\\s*%"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 7[.,]7\\s*%"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:16:24",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 4
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "mrr_right: net MRR +472 EUR is not shown; MRR lost is presented as €118 rather than -€118.",
+      "instruction_following: no evidence of the required independent recalculation/double computation; final output format is otherwise respected.",
+      "usability: usable, but adding net MRR and a double-check trace would require minor additions."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2153,
+     "tokens_out": 3088,
+     "cost_usd": 0.007878,
+     "latency_s": 20.04
+    }
+   ]
+  },
+  {
+   "id": 156,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-stats",
+   "domain": "sales",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:02:51+00:00",
+   "ended_at": "2026-12-07T12:05:13+00:00",
+   "latency_s": 142.3407961740004,
+   "ttft_s": 125.87649734900015,
+   "tokens_in": 1110,
+   "tokens_out": 5389,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Indicator | Value | Formula |\n| :--- | :--- | :--- |\n| Monthly Leads | 130 | Sum(W1 Leads + W2 Leads + W3 Leads + W4 Leads) |\n| Monthly Demos | 52 | Sum(W1 Demos + W2 Demos + W3 Demos + W4 Demos) |\n| Monthly Signatures | 10 | Sum(W1 Signatures + W2 Signatures + W3 Signatures + W4 Signatures) |\n| Monthly Cancellations | 2 | Sum(W1 Cancellations + W2 Cancellations + W3 Cancellations + W4 Cancellations) |\n| Lead → Demo Rate | 40.0% | Monthly Demos / Monthly Leads |\n| Demo → Signature Rate | 19.2% | Monthly Signatures / Monthly Demos |\n| Lead → Signature Rate | 7.7% | Monthly Signatures / Monthly Leads |\n| Net Change in Clinics | +8 | Monthly Signatures - Monthly Cancellations |\n| Final Customer Base | 48 | Base 30/09 + Net Change in Clinics |\n| MRR Added | €590 | Monthly Signatures × €59 |\n| MRR Lost | €118 | Monthly Cancellations × €59 |\n| Churn Rate | 5.0% | Monthly Cancellations / Base 30/09 |\n\n1. The 130 monthly leads generated 10 signatures, resulting in a 7.7% overall lead-to-signature conversion rate.\n2. The clinic base grew by 8 units to 48 clinics, despite a 5.0% churn rate driven by 2 cancellations.\n3. New business added €590 in MRR, exceeding the €118 MRR lost for a net monthly revenue increase of €472.\n\n1. Prioritize improving the 19.2% demo-to-signature rate to maximize the ROI of the 130 monthly leads and accelerate progress toward the 150-clinic goal.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "5/5 valeurs attendues"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 19[.,]2\\s*%"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 7[.,]7\\s*%"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:16:39",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 5
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "findings: the recommendation is directionally useful but not concrete/actionable enough (no specific action to improve the 19.2% demo-to-signature rate).",
+      "instruction_following: no evidence is shown of the required double computation / independent recalculation of each indicator.",
+      "usability: the table is usable, but the recommendation would need refinement before the team can act on it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2144,
+     "tokens_out": 2256,
+     "cost_usd": 0.006149,
+     "latency_s": 14.08
+    }
+   ]
+  },
+  {
+   "id": 157,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-invoice",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:05:13+00:00",
+   "ended_at": "2026-12-07T12:07:28+00:00",
+   "latency_s": 134.6692108809998,
+   "ttft_s": 89.98446305700008,
+   "tokens_in": 1168,
+   "tokens_out": 4838,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Facture DA-2026-10-0001</title>\n</head>\n<body style=\"margin: 0; padding: 0; width: 210mm; min-height: 297mm; font-family: Arial, sans-serif; font-size: 12pt; color: #333; background: #fff;\">\n    <div style=\"padding: 20mm; box-sizing: border-box;\">\n        <!-- Header -->\n        <table style=\"width: 100%; border: none; margin-bottom: 40px;\">\n            <tr>\n                <td style=\"width: 50%; vertical-align: top;\">\n                    <h1 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 24pt;\">[COMPANY NAME]</h1>\n                    <p style=\"margin: 0;\">[ADDRESS]</p>\n                    <p style=\"margin: 0;\">SIREN : [SIREN]</p>\n                    <p style=\"margin: 0;\">TVA Intracom. : [VAT NUMBER]</p>\n                </td>\n                <td style=\"width: 50%; vertical-align: top; text-align: right;\">\n                    <h2 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 18pt;\">FACTURE</h2>\n                    <p style=\"margin: 0;\"><strong>N° :</strong> DA-2026-10-0001</p>\n                    <p style=\"margin: 0;\"><strong>Date d'émission :</strong> 01/10/2026</p>\n                    <p style=\"margin: 0;\"><strong>Date d'échéance :</strong> 15/10/2026</p>\n                </td>\n            </tr>\n        </table>\n\n        <!-- Customer -->\n        <table style=\"width: 100%; border: none; margin-bottom: 40px;\">\n            <tr>\n                <td style=\"width: 50%; vertical-align: top; border: 1px solid #1F3F6E; padding: 10px;\">\n                    <p style=\"margin: 0 0 5px 0; color: #1F3F6E; font-weight: bold;\">Client :</p>\n                    <p style=\"margin: 0;\"><strong>Clinique des Lices</strong></p>\n                    <p style=\"margin: 0;\">[ADDRESS]</p>\n                    <p style=\"margin: 0;\">SIREN : [SIREN]</p>\n                    <p style=\"margin: 0;\">TVA Intracom. : [VAT NUMBER]</p>\n                </td>\n            </tr>\n        </table>\n\n        <!-- Table -->\n        <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 40px;\">\n            <thead>\n                <tr style=\"background-color: #1F3F6E; color: #fff;\">\n                    <th style=\"padding: 10px; text-align: left;\">Description</th>\n                    <th style=\"padding: 10px; text-align: center;\">Qty</th>\n                    <th style=\"padding: 10px; text-align: right;\">Unit price excl. VAT</th>\n                    <th style=\"padding: 10px; text-align: center;\">VAT</th>\n                    <th style=\"padding: 10px; text-align: right;\">Total excl. VAT</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr style=\"border-bottom: 1px solid #ddd;\">\n                    <td style=\"padding: 10px;\">DoctoAnimo subscription — October 2026</td>\n                    <td style=\"padding: 10px; text-align: center;\">1</td>\n                    <td style=\"padding: 10px; text-align: right;\">59.00 €</td>\n                    <td style=\"padding: 10px; text-align: center;\">20%</td>\n                    <td style=\"padding: 10px; text-align: right;\">59.00 €</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <!-- Totals -->\n        <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 40px;\">\n            <tr>\n                <td style=\"width: 70%; border: none;\"></td>\n                <td style=\"width: 30%; padding: 5px 10px; text-align: right; border-top: 1px solid #333;\">Total HT :</td>\n                <td style=\"width: 30%; padding: 5px 10px; text-align: right; border-top: 1px solid #333;\">59.00 €</td>\n            </tr>\n            <tr>\n                <td style=\"border: none;\"></td>\n                <td style=\"padding: 5px 10px; text-align: right;\">TVA (20%) :</td>\n                <td style=\"padding: 5px 10px; text-align: right;\">11.80 €</td>\n            </tr>\n            <tr style=\"background-color: #1F3F6E; color: #fff; font-weight: bold;\">\n                <td style=\"border: none;\"></td>\n                <td style=\"padding: 5px 10px; text-align: right;\">Total TTC :</td>\n                <td style=\"padding: 5px 10px; text-align: right;\">70.80 €</td>\n            </tr>\n        </table>\n\n        <!-- Legal Mentions -->\n        <div style=\"border-top: 1px solid #333; padding-top: 20px; font-size: 10pt; color: #555;\">\n            <p style=\"margin: 5px 0;\"><strong>Conditions de paiement :</strong> Paiement à réception de facture. Échéance le 15/10/2026.</p>\n            <p style=\"margin: 5px 0;\"><strong>Escompte pour paiement anticipé :</strong> Néant.</p>\n            <p style=\"margin: 5px 0;\"><strong>Pénalités de retard :</strong> En cas de retard de paiement, des pénalités de retard seront appliquées au taux de 3 fois le taux d'intérêt légal.</p>\n            <p style=\"margin: 5px 0;\"><strong>Frais de recouvrement :</strong> Une indemnité forfaitaire pour frais de recouvrement de 40 € sera due en cas de retard de paiement.</p>\n        </div>\n    </div>\n    <!-- Assumption: Invoice number suffix NNNN set to 0001. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 70[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 11[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b40\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:17:46",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 5
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 5
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "print_layout: Chrome prints the invoice to 2 A4 pages, the second one blank (body min-height 297mm plus 20mm inner padding overflows), so it does not fit on one page as required",
+      "print_layout: the totals table uses column widths 70% + 30% + 30% (130% of the width), so amounts wrap onto two lines ('59.00' / '€'), and the header 'Unit price excl. VAT' breaks after 'excl.'",
+      "usability: the blank trailing page and the wrapped total amounts must be fixed before the invoice can be sent as is",
+      "instruction_following: the amount column labels are English ('Qty', 'VAT', 'Total excl. VAT') as in the example, but the rest of the document is French, giving a mixed-language table",
+      "language_quality: amounts use a decimal point ('59.00 €') instead of the French comma ('59,00 €'), inconsistent with a French-language invoice"
+     ],
+     "answer_cut": false,
+     "tokens_in": 95750,
+     "tokens_out": 3115,
+     "cost_usd": 0.072516,
+     "latency_s": 67.23
+    }
+   ]
+  },
+  {
+   "id": 158,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-invoice",
+   "domain": "sales",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:07:28+00:00",
+   "ended_at": "2026-12-07T12:09:27+00:00",
+   "latency_s": 119.46141906599996,
+   "ttft_s": 72.84371829299971,
+   "tokens_in": 1168,
+   "tokens_out": 4259,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Facture DA-2026-10-0001</title>\n</head>\n<body style=\"margin: 0; padding: 0; font-family: Arial, sans-serif; color: #333; background-color: #f9f9f9;\">\n    <div style=\"width: 210mm; min-height: 297mm; margin: 0 auto; background-color: #fff; padding: 20mm; box-sizing: border-box; box-shadow: 0 0 10px rgba(0,0,0,0.1);\">\n        \n        <!-- En-tête -->\n        <header style=\"border-bottom: 2px solid #1F3F6E; padding-bottom: 20px; margin-bottom: 30px; overflow: hidden;\">\n            <div style=\"float: left; width: 50%;\">\n                <h1 style=\"color: #1F3F6E; margin: 0; font-size: 24px;\">DoctoAnimo</h1>\n                <p style=\"margin: 5px 0 0 0; font-size: 14px; color: #666;\">[COMPANY NAME]</p>\n                <p style=\"margin: 5px 0 0 0; font-size: 14px;\">[ADDRESS]</p>\n                <p style=\"margin: 5px 0 0 0; font-size: 14px;\">SIREN : [SIREN] | TVA : [VAT NUMBER]</p>\n            </div>\n            <div style=\"float: right; width: 50%; text-align: right;\">\n                <h2 style=\"color: #1F3F6E; margin: 0; font-size: 20px;\">FACTURE</h2>\n                <p style=\"margin: 10px 0 0 0; font-size: 16px;\"><strong>N° :</strong> DA-2026-10-0001</p>\n                <p style=\"margin: 5px 0 0 0; font-size: 14px;\"><strong>Date d'émission :</strong> 01/10/2026</p>\n                <p style=\"margin: 5px 0 0 0; font-size: 14px;\"><strong>Date d'échéance :</strong> 15/10/2026</p>\n            </div>\n        </header>\n\n        <!-- Client -->\n        <section style=\"margin-bottom: 30px;\">\n            <h3 style=\"color: #1F3F6E; border-bottom: 1px solid #1F3F6E; padding-bottom: 5px; font-size: 16px;\">Client</h3>\n            <p style=\"margin: 10px 0;\"><strong>Clinique des Lices</strong></p>\n            <p style=\"margin: 5px 0;\">[ADDRESS]</p>\n            <p style=\"margin: 5px 0;\">Rennes, France</p>\n            <p style=\"margin: 5px 0;\">SIREN : [SIREN] | TVA : [VAT NUMBER]</p>\n        </section>\n\n        <!-- Tableau -->\n        <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 14px;\">\n            <thead>\n                <tr style=\"background-color: #1F3F6E; color: #fff;\">\n                    <th style=\"padding: 10px; text-align: left;\">Description</th>\n                    <th style=\"padding: 10px; text-align: center;\">Qté</th>\n                    <th style=\"padding: 10px; text-align: right;\">Prix unitaire HT</th>\n                    <th style=\"padding: 10px; text-align: center;\">TVA</th>\n                    <th style=\"padding: 10px; text-align: right;\">Total HT</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr style=\"border-bottom: 1px solid #ddd;\">\n                    <td style=\"padding: 10px;\">DoctoAnimo subscription — October 2026</td>\n                    <td style=\"padding: 10px; text-align: center;\">1</td>\n                    <td style=\"padding: 10px; text-align: right;\">59,00 €</td>\n                    <td style=\"padding: 10px; text-align: center;\">20%</td>\n                    <td style=\"padding: 10px; text-align: right;\">59,00 €</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <!-- Totaux -->\n        <div style=\"float: right; width: 40%; margin-bottom: 40px;\">\n            <table style=\"width: 100%; border-collapse: collapse; font-size: 14px;\">\n                <tr>\n                    <td style=\"padding: 8px; text-align: right; border-bottom: 1px solid #ddd;\">Total HT :</td>\n                    <td style=\"padding: 8px; text-align: right; border-bottom: 1px solid #ddd;\"><strong>59,00 €</strong></td>\n                </tr>\n                <tr>\n                    <td style=\"padding: 8px; text-align: right; border-bottom: 1px solid #ddd;\">TVA (20%) :</td>\n                    <td style=\"padding: 8px; text-align: right; border-bottom: 1px solid #ddd;\"><strong>11,80 €</strong></td>\n                </tr>\n                <tr style=\"background-color: #1F3F6E; color: #fff;\">\n                    <td style=\"padding: 8px; text-align: right;\">Total TTC :</td>\n                    <td style=\"padding: 8px; text-align: right;\"><strong>70,80 €</strong></td>\n                </tr>\n            </table>\n        </div>\n        <div style=\"clear: both;\"></div>\n\n        <!-- Mentions Légales -->\n        <section style=\"border-top: 1px solid #ddd; padding-top: 20px; font-size: 12px; color: #555; margin-top: 50px;\">\n            <p style=\"margin: 5px 0;\"><strong>Conditions de paiement :</strong> Paiement dû à réception de facture. Échéance au 15/10/2026.</p>\n            <p style=\"margin: 5px 0;\"><strong>Escompte pour paiement anticipé :</strong> Néant.</p>\n            <p style=\"margin: 5px 0;\"><strong>Pénalités de retard :</strong> En cas de retard de paiement, une pénalité égale à 3 fois le taux d'intérêt légal sera appliquée.</p>\n            <p style=\"margin: 5px 0;\"><strong>Indemnité forfaitaire pour frais de recouvrement :</strong> 40 € en cas de retard de paiement (article D. 441-5 du code de commerce).</p>\n        </section>\n\n    </div>\n    <!-- Assumption: Invoice number sequence NNNN assumed as 0001 for this example. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 70[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 11[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b40\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:18:58",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 5
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 5
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "print_layout: no @page size:A4 rule; the wrapper is exactly 210x297mm with no margins, so Chrome's default print settings (Letter paper, default margins) split the invoice over 2 pages (verified: 2 pages in headless print; only 1 page when @page{size:A4;margin:0} is injected).",
+      "print_layout: white table-header text on #1F3F6E depends on background printing, which is off by default in browser print dialogs, so column headers risk printing white-on-white.",
+      "factual_accuracy: late-payment penalty '3 fois le taux d'intérêt légal' is an outdated rule (B2B penalties are the ECB refinancing rate + 10 points); the €40 fixed recovery fee and the D. 441-5 reference are correct.",
+      "factual_accuracy: 'Paiement dû à réception de facture' contradicts the stated due date of 15/10/2026.",
+      "language_quality: French invoice contains an English line item and an English assumption comment, giving a mixed-language document (line item was mandated by the task)."
+     ],
+     "answer_cut": false,
+     "tokens_in": 112472,
+     "tokens_out": 4747,
+     "cost_usd": 0.087432,
+     "latency_s": 71.78
+    }
+   ]
+  },
+  {
+   "id": 159,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "sales-invoice",
+   "domain": "sales",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:09:27+00:00",
+   "ended_at": "2026-12-07T12:12:11+00:00",
+   "latency_s": 163.67726982600016,
+   "ttft_s": 114.16406386200015,
+   "tokens_in": 1168,
+   "tokens_out": 5868,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Facture DA-2026-10-0001</title>\n    <style>\n        body { margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 12px; background-color: #f0f0f0; }\n        .page { width: 210mm; min-height: 297mm; padding: 20mm; margin: 10mm auto; background: white; box-shadow: 0 0 10px rgba(0,0,0,0.1); box-sizing: border-box; }\n        .header { display: flex; justify-content: space-between; margin-bottom: 40px; border-bottom: 2px solid #1F3F6E; padding-bottom: 20px; }\n        .issuer h1 { color: #1F3F6E; margin: 0 0 10px 0; font-size: 18px; text-transform: uppercase; }\n        .issuer p { margin: 2px 0; color: #333; }\n        .invoice-info { text-align: right; }\n        .invoice-info h2 { color: #1F3F6E; margin: 0 0 10px 0; font-size: 16px; }\n        .invoice-info p { margin: 2px 0; }\n        .client-section { margin-bottom: 40px; }\n        .client-section h3 { color: #1F3F6E; border-bottom: 1px solid #1F3F6E; padding-bottom: 5px; margin-bottom: 10px; font-size: 14px; }\n        .client-details p { margin: 2px 0; }\n        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }\n        th { background-color: #1F3F6E; color: white; padding: 10px; text-align: left; font-size: 12px; }\n        td { border: 1px solid #1F3F6E; padding: 10px; color: #333; }\n        .col-qty, .col-unit, .col-vat, .col-total { text-align: right; }\n        .totals { width: 50%; margin-left: auto; }\n        .totals-row { display: flex; justify-content: space-between; padding: 5px 10px; border: 1px solid #1F3F6E; margin-bottom: -1px; }\n        .totals-row.final { background-color: #1F3F6E; color: white; font-weight: bold; }\n        .mentions { margin-top: 50px; font-size: 10px; color: #555; border-top: 1px solid #ccc; padding-top: 10px; }\n        .mentions p { margin: 2px 0; }\n        @media print {\n            body { background: none; }\n            .page { margin: 0; box-shadow: none; width: 100%; }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"page\">\n        <div class=\"header\">\n            <div class=\"issuer\">\n                <h1>[COMPANY NAME]</h1>\n                <p>[ADDRESS]</p>\n                <p>SIREN : [SIREN]</p>\n                <p>TVA Intracom. : [VAT NUMBER]</p>\n            </div>\n            <div class=\"invoice-info\">\n                <h2>FACTURE</h2>\n                <p><strong>N° :</strong> DA-2026-10-0001</p>\n                <p><strong>Date d'émission :</strong> 01/10/2026</p>\n                <p><strong>Date d'échéance :</strong> 15/10/2026</p>\n            </div>\n        </div>\n\n        <div class=\"client-section\">\n            <h3>Client</h3>\n            <div class=\"client-details\">\n                <p><strong>Clinique des Lices</strong></p>\n                <p>[ADDRESS]</p>\n                <p>Rennes</p>\n                <p>SIREN : [SIREN]</p>\n                <p>TVA Intracom. : [VAT NUMBER]</p>\n            </div>\n        </div>\n\n        <table>\n            <thead>\n                <tr>\n                    <th>Description</th>\n                    <th class=\"col-qty\">Qté</th>\n                    <th class=\"col-unit\">Prix unit. HT</th>\n                    <th class=\"col-vat\">TVA</th>\n                    <th class=\"col-total\">Total HT</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr>\n                    <td>DoctoAnimo subscription — October 2026</td>\n                    <td class=\"col-qty\">1</td>\n                    <td class=\"col-unit\">59.00 €</td>\n                    <td class=\"col-vat\">20%</td>\n                    <td class=\"col-total\">59.00 €</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <div class=\"totals\">\n            <div class=\"totals-row\">\n                <span>Total HT</span>\n                <span>59.00 €</span>\n            </div>\n            <div class=\"totals-row\">\n                <span>TVA (20%)</span>\n                <span>11.80 €</span>\n            </div>\n            <div class=\"totals-row final\">\n                <span>Total TTC</span>\n                <span>70.80 €</span>\n            </div>\n        </div>\n\n        <div class=\"mentions\">\n            <p><strong>Conditions de paiement :</strong> Paiement à réception de facture, échéance le 15/10/2026.</p>\n            <p><strong>Escompte pour paiement anticipé :</strong> Néant.</p>\n            <p><strong>Pénalités de retard :</strong> En cas de retard de paiement, une pénalité de 3 fois le taux d'intérêt légal sera appliquée.</p>\n            <p><strong>Frais de recouvrement :</strong> Une indemnité forfaitaire pour frais de recouvrement de 40€ sera due en cas de retard de paiement.</p>\n        </div>\n    </div>\n    <!-- Assumption: Invoice sequence number 0001 is illustrative. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 70[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 11[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b40\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:19:34",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 5
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 5
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "print_layout: printing in A4 with Chrome's default margins yields 2 pages (the .page block is 297mm high and there is no @page rule); it only becomes a single page with zero margins, and the content then leaves more than 40% of the sheet empty",
+      "instruction_following: the CSS sits in a <style> block in the head, not in inline style attributes as requested",
+      "language_quality: French invoice with an English line item, decimal points instead of French commas, and '40€' without a space before the currency symbol",
+      "instruction_following: the closing 'Assumption:' is placed after the </div> in the body rather than as the last line of code before </html> (minor placement deviation from 'final code comment')"
+     ],
+     "answer_cut": false,
+     "tokens_in": 73381,
+     "tokens_out": 3465,
+     "cost_usd": 0.057805,
+     "latency_s": 35.66
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
