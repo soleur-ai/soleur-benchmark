@@ -2,7 +2,8 @@
 // the chosen models side by side, LMArena style). Leaderboard and the judge analyses: leaderboard.js; Hardware and
 // Failures: compare.js; Criteria: criteria.js.
 import { state } from "../state.js";
-import { $, $$, api, cname, esc } from "../core.js";
+import { $, $$, JSON_POST, api, cname, esc } from "../core.js";
+import { toast } from "../ui/toast.js";
 import { DSHORT, loadCompare, renderFailures, renderHardware, sum } from "./compare.js";
 import { loadCriteria } from "./criteria.js";
 import { loadBoard } from "./leaderboard.js";
@@ -12,7 +13,12 @@ import { JUDGE_VERDICT, judgmentView } from "./campaigns.js";
 // ---------- Compare: Answers tab (one instruction, answers side by side) ----------
 // ---------- Comparer (vue simple) ----------
 let scRuns = [],
-  scBench = null;
+  scBench = null,
+  scFb = [], // team feedback on the answers of this instruction (/api/reviews, criterion "feedback")
+  scWant = null; // {prompt, model, harness} asked by openAnswers() (Leaderboard details)
+// Team feedback = a manual review with no verdict, shared with the team like the other reviews (avis/ on the
+// resultats branch): one comment per person for each instruction × model × harness × machine.
+export const FEEDBACK = "feedback";
 const scKey = r => `${r.model}|${r.harness}|${r.pc}`;
 export const scModel = id => {
   const m = (state.cat.models || []).find(x => x.id === id);
@@ -43,6 +49,10 @@ async function loadSimple() {
       loadPrompt();
     };
   }
+  if (scWant && [...$("#sc-prompt").options].some(o => o.value === scWant.prompt)) {
+    $("#sc-prompt").value = scWant.prompt;
+    $("#sc-pc").value = $("#sc-harn").value = "";
+  }
   try {
     scCamps = await api("/api/compare/campaigns");
   } catch {
@@ -59,7 +69,12 @@ async function loadPrompt() {
   $("#sc-ptext").textContent = pr ? pr.prompt.trim() : "";
   let rs;
   try {
-    rs = await api("/api/compare/responses?prompt_id=" + encodeURIComponent(pid));
+    [rs, scFb] = await Promise.all([
+      api("/api/compare/responses?prompt_id=" + encodeURIComponent(pid)),
+      api("/api/reviews?prompt_id=" + encodeURIComponent(pid))
+        .then(d => d.reviews.filter(x => x.criterion === FEEDBACK && x.comment))
+        .catch(() => []),
+    ]);
   } catch (e) {
     $("#sc-msg").textContent = e.message;
     return;
@@ -111,6 +126,13 @@ async function loadPrompt() {
   );
   const keys = combos.map(scKey);
   // Keep the previous selection if these models answered; else 3 different models, without harness first.
+  // Opened from the Leaderboard details: that model (every machine where it answered) first.
+  if (scWant) {
+    const w = scWant;
+    scWant = null;
+    const pick = keys.filter(k => k.startsWith(w.model + "|" + w.harness + "|"));
+    if (pick.length) scSel = [...pick, ...scSel.filter(k => keys.includes(k) && !pick.includes(k))].slice(0, 3);
+  }
   scSel = scSel.filter(k => keys.includes(k));
   if (!scSel.length) {
     // By default: the machine with the most answers (fair comparison), then different models.
@@ -245,6 +267,7 @@ function renderSimple() {
           (grades.length
             ? `<footer class="ac-foot ac-judge"><p>${T("AI judge")}</p>${grades.map(judgmentView).join("")}</footer>`
             : "") +
+          feedbackBox(r, key) +
           `</article>`
         );
       })
@@ -265,6 +288,71 @@ function renderSimple() {
         renderSimple();
       })
   );
+  $$("#sc-cols [data-fbsave]").forEach(b => (b.onclick = () => saveFeedback(b.dataset.fbsave)));
+}
+
+// ---------- Team feedback, under the AI judge's reasons ----------
+const fbOf = r => scFb.filter(x => x.model === r.model && x.harness === r.harness && x.pc === r.pc);
+function feedbackBox(r, key) {
+  const fb = fbOf(r),
+    mine = fb.find(x => x.mine),
+    others = fb.filter(x => !x.mine);
+  const when = at => (at ? new Date(at).toLocaleDateString(undefined, { dateStyle: "medium" }) : "");
+  return (
+    `<footer class="ac-foot ac-fb"><p>${T("Team feedback")}${fb.length ? ` · ${fb.length}` : ""}</p>` +
+    others
+      .map(
+        x =>
+          `<div class="fb-item"><div class="fb-who"><b>${esc(x.author)}</b><span>${esc(when(x.updated_at))}</span></div>` +
+          `<p>${esc(x.comment)}</p></div>`
+      )
+      .join("") +
+    `<label class="fb-label" for="fb-${esc(key)}">${mine ? T("Your feedback") : T("Add your feedback")}</label>` +
+    `<textarea id="fb-${esc(key)}" class="fb-text" rows="3" maxlength="2000" data-fb="${esc(key)}" ` +
+    `placeholder="${T("What is good or wrong in this answer, do you agree with the judge? Everyone in the team sees it.")}">` +
+    `${esc(mine?.comment || "")}</textarea>` +
+    `<div class="fb-acts"><button type="button" class="sec btn-s" data-fbsave="${esc(key)}">${T("Save")}</button>` +
+    `<span class="mut">${T("Shared with the team on GitHub. Empty it to delete it.")}</span></div></footer>`
+  );
+}
+async function saveFeedback(key) {
+  const r = scRuns.find(x => scKey(x) === key),
+    box = document.getElementById("fb-" + key);
+  if (!r || !box) return;
+  try {
+    const d = await api(
+      "/api/reviews",
+      JSON_POST({
+        prompt_id: r.prompt_id,
+        model: r.model,
+        harness: r.harness,
+        pc: r.pc,
+        criterion: FEEDBACK,
+        verdict: null,
+        comment: box.value.trim(),
+      })
+    );
+    scFb = d.reviews.filter(x => x.criterion === FEEDBACK && x.comment);
+    // Sharing turned off or GitHub not ready: saved on this PC only, say so (it is sent at the next share).
+    const off = d.share && d.share.available;
+    toast(
+      off
+        ? T("Saved on this PC only (not shared: ") + off + ")"
+        : box.value.trim()
+          ? T("Feedback saved, shared with the team")
+          : T("Feedback deleted"),
+      off ? "" : "ok"
+    );
+    renderSimple();
+  } catch (e) {
+    toast(T("Feedback not saved: ") + e.message, "ko");
+  }
+}
+
+// Leaderboard details > "Answers": this instruction, with this model's answers first.
+export function openAnswers(prompt, model, harness) {
+  scWant = { prompt, model, harness };
+  showCompareTab("answers");
 }
 // ---------- The 4 tabs of Compare ----------
 // Analysis has its own row of sub-tabs (#nav-analysis). Hardware and Failures also show the run filters (#c-adv).

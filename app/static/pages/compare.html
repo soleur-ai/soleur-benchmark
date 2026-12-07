@@ -48,6 +48,7 @@
         </div>
       </div>
       <p class="hint warn hide" id="lb-mixed"></p>
+      <div class="podium" id="lb-podium" aria-label="Top 3"></div>
       <div class="tw">
         <table id="lb-table" class="data lbt"></table>
       </div>
@@ -59,8 +60,8 @@
   <div id="c-analysis" class="hide">
     <div class="subnav" id="nav-analysis" role="tablist" aria-label="Analysis">
       <button role="tab" data-sub="judges" aria-selected="false">Per judge</button>
-      <button role="tab" data-sub="doms" aria-selected="false">Departments</button>
-      <button role="tab" data-sub="crits" aria-selected="false">Criteria</button>
+      <button role="tab" data-sub="doms" aria-selected="false">By department</button>
+      <button role="tab" data-sub="crits" aria-selected="false">By criterion</button>
       <button role="tab" data-sub="hard" aria-selected="false">Hardest prompts</button>
       <button role="tab" data-sub="value" aria-selected="false">Quality vs cost</button>
       <button role="tab" data-sub="hw" aria-selected="false">Hardware</button>
@@ -82,7 +83,7 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2>Strengths by department</h2>
+            <h2>By department: which kind of task each model does well</h2>
             <p class="panel-sub" id="an-doms-sub"></p>
           </div>
         </div>
@@ -95,14 +96,15 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2>Score by criterion</h2>
+            <h2>By criterion: which kind of mistake each model makes</h2>
             <p class="panel-sub" id="an-crits-sub"></p>
           </div>
         </div>
         <div class="tw">
           <table id="an-crits" class="data heat"></table>
         </div>
-        <p class="hint">The 4 criteria every prompt is graded on, then the mean of the criteria specific to each prompt (see the Criteria tab).</p>
+        <p class="hint">The 4 criteria every prompt is graded on, then the mean of the criteria specific to each prompt (see the Criteria tab).
+        "By department" cuts the same grades by task (marketing, legal, development…); this table cuts them by quality (instructions, facts, language, usability), whatever the task.</p>
       </div>
     </div>
     <div id="sub-hard" class="hide">
@@ -212,5 +214,13 @@
       </div>
       <div id="jc-prompts"></div>
     </div>
+  </div>
+  <div class="drawer-backdrop" id="lb-bd"></div>
+  <div class="card hide drawer" id="lb-drawer" role="region" aria-labelledby="lb-d-title">
+    <div class="drawer-head">
+      <h2 id="lb-d-title"></h2>
+      <button class="icon-btn" id="lb-d-close" type="button" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="lb-d-body"></div>
   </div>
 </section>

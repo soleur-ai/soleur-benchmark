@@ -31,7 +31,7 @@ export const keepSel = (id, opts, first) => {
 
 export async function loadCompare() {
   const q = new URLSearchParams();
-  if ($("#c-pc").value) q.set("pc", $("#c-pc").value); // empty on first opening: the server picks (this PC, else the machine with the most runs)
+  q.set("pc", $("#c-pc").value || ALL); // every machine by default: the team's runs too, not only this PC's
   if ($("#c-harn").value) q.set("harness", $("#c-harn").value);
   if ($("#c-dom").value) q.set("domain", $("#c-dom").value);
   if ($("#c-stale").checked) q.set("stale", "1");

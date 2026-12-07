@@ -1,5 +1,14 @@
-"""Compare > Leaderboard (app/api/leaderboard.py): how a model's score is computed from the AI judge grades."""
-from app.api import leaderboard as L
+"""Compare > Leaderboard (app/api/leaderboard.py): how a model's score is computed from the AI judge grades.
+The app is imported inside the tests, not at collection: importing it creates its settings and database, which the
+end-to-end tests must set up first (their own DATA_DIR)."""
+import importlib
+
+import pytest
+
+
+@pytest.fixture
+def L():
+    return importlib.import_module("app.api.leaderboard")
 
 PROMPTS = [{"id": "p1", "domain": "marketing"}, {"id": "p2", "domain": "marketing"}, {"id": "p3", "domain": "support"},
            {"id": "p4", "domain": "support"}]
@@ -14,7 +23,7 @@ def run(model, pid, grades, harness="direct", cost=0.001):
             "cost_usd": cost, "latency_s": 10.0, "vram_mb": None, "ram_model_mb": None}
 
 
-def test_score_is_mean_of_prompt_means():
+def test_score_is_mean_of_prompt_means(L):
     # p1 answered twice (5 and 3 -> 4), p2 once (2): score = (4 + 2) / 2 = 3, not (5 + 3 + 2) / 3.
     runs = [run("m", "p1", {"a": grade(5)}), run("m", "p1", {"a": grade(3)}), run("m", "p2", {"a": grade(2)})]
     e = L._entries(runs, "a", PROMPTS)[0]
@@ -23,7 +32,7 @@ def test_score_is_mean_of_prompt_means():
     assert e["provisional"] is False  # 2 of 4 prompts: not under half
 
 
-def test_judges_kept_apart_unless_all():
+def test_judges_kept_apart_unless_all(L):
     runs = [run("m", "p1", {"a": grade(4), "b": grade(2, label="Judge B")})]
     assert L._entries(runs, "a", PROMPTS)[0]["score"] == 4
     assert L._entries(runs, "b", PROMPTS)[0]["score"] == 2
@@ -31,21 +40,21 @@ def test_judges_kept_apart_unless_all():
     assert L._entries(runs, "c", PROMPTS)[0]["score"] is None  # not graded by this judge: no rank
 
 
-def test_ranking_puts_provisional_after_complete_models():
+def test_ranking_puts_provisional_after_complete_models(L):
     runs = [run("small", "p1", {"a": grade(5)})]  # 1 prompt of 4: provisional, even with the best score
     runs += [run("big", p, {"a": grade(3)}) for p in ("p1", "p2", "p3")]
     es = L._entries(runs, "a", PROMPTS)
     assert [(e["model"], e["rank"], e["provisional"]) for e in es] == [("big", 1, False), ("small", 2, True)]
 
 
-def test_departments_and_verdicts():
+def test_departments_and_verdicts(L):
     runs = [run("m", "p1", {"a": grade(4, "pass")}), run("m", "p3", {"a": grade(2, "fail")})]
     e = L._entries(runs, "a", PROMPTS)[0]
     assert e["domains"] == {"marketing": 4, "support": 2}
     assert e["verdicts"] == {"pass": 1, "partial": 0, "fail": 1}
 
 
-def test_agreement_between_two_judges():
+def test_agreement_between_two_judges(L):
     runs = [run("m", "p1", {"a": grade(4, "pass"), "b": grade(3, label="B")}),
             run("m", "p2", {"a": grade(2, "fail"), "b": grade(1, "fail", label="B")}),
             run("m", "p3", {"a": grade(5)})]  # graded by one judge only: not counted

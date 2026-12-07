@@ -1,8 +1,10 @@
 // Compare tab: the Leaderboard (every model ranked on the AI judge grades, one common base) and the judge
 // analyses of the Analysis tab (per judge, departments, criteria, hardest prompts, quality vs cost).
 // The numbers come from /api/leaderboard (app/api/leaderboard.py explains how a score is computed).
-import { $, $$, api, esc, mname, nf } from "../core.js";
+import { state } from "../state.js";
+import { $, $$, api, drawerFocus, drawerRestore, esc, mname, nf } from "../core.js";
 import { brandLogo, familyLogo } from "../ui/logos.js";
+import { FEEDBACK, openAnswers } from "./compare-simple.js";
 import { DEP } from "./criteria.js";
 
 let lb = null, // last answer of /api/leaderboard
@@ -107,7 +109,7 @@ function renderBoard() {
         const v = e.verdicts,
           n = v.pass + v.partial + v.fail || 1;
         return (
-          `<tr class="${e.score == null ? "lb-none" : ""}"><td class="num lb-rank">${e.rank ?? "–"}</td><td>${modelCell(e)}</td>` +
+          `<tr class="click${e.score == null ? " lb-none" : ""}" tabindex="0" data-i="${es.indexOf(e)}" title="${T("Open the details")}"><td class="num lb-rank">${e.rank ?? "–"}</td><td>${modelCell(e)}</td>` +
           (e.score == null
             ? `<td colspan="2" class="mut">${T("not graded by this judge")}</td>`
             : `<td class="lb-score"><b>${nf(e.score, 2)}</b>${e.margin != null ? `<span class="dim"> ±${nf(e.margin, 2)}</span>` : ""}${scoreBar(e.score)}</td>` +
@@ -122,6 +124,14 @@ function renderBoard() {
       .join("") +
     "</tbody>";
   sizeBars("#lb-table");
+  $$("#lb-table tr[data-i]").forEach(tr => {
+    const go = () => openDetails(lb.entries[+tr.dataset.i]);
+    tr.onclick = go;
+    tr.onkeydown = ev => {
+      if (ev.key === "Enter") go();
+    };
+  });
+  renderPodium(rs);
 }
 
 // ---------- Exports ----------
@@ -156,13 +166,17 @@ function exportMd() {
 function renderAnalysis() {
   renderJudges();
   renderHeat("#an-doms", lb.domains.map(d => ({ id: d, label: DEP(d) })), e => e.domains);
-  $("#an-doms-sub").textContent = T("Mean score of each model in each department. The best of each column is outlined.");
+  $("#an-doms-sub").textContent = T(
+    "One cell = the mean score of the model on the prompts of that department (all criteria mixed). Use it to pick a model for a team. The best of each column is outlined."
+  );
   renderHeat(
     "#an-crits",
     [...lb.criteria.map(c => ({ id: c.id, label: critShort(c), title: c.label })), { id: "_spec", label: T("Prompt-specific") }],
     e => ({ ...e.criteria, _spec: e.specific })
   );
-  $("#an-crits-sub").textContent = T("Where each model loses points. The best of each column is outlined.");
+  $("#an-crits-sub").textContent = T(
+    "One cell = the mean score the judge gave the model on that criterion, over every prompt. Use it to see where a model loses points. The best of each column is outlined."
+  );
   renderHard();
   renderValue();
 }
@@ -282,9 +296,106 @@ function renderValue() {
   sizeBars("#an-value");
 }
 
+// ---------- Podium: the 3 best models that are not provisional ----------
+function renderPodium(rs) {
+  const top = rs.filter(e => !e.provisional).slice(0, 3);
+  $("#lb-podium").classList.toggle("hide", top.length < 2);
+  if (top.length < 2) return;
+  const bestDom = e => {
+    const d = Object.entries(e.domains).sort((a, b) => b[1] - a[1])[0];
+    // The department label is a config text: alone in its element, so that the translator matches it.
+    return d ? `${T("Best at")} <span>${esc(DEP(d[0]))}</span> · ${nf(d[1], 2)}` : "";
+  };
+  const order = top.length === 3 ? [top[1], top[0], top[2]] : [top[1], top[0]];
+  $("#lb-podium").innerHTML = order
+    .map(
+      e =>
+        `<button type="button" class="pod pod-${e.rank}" data-i="${lb.entries.indexOf(e)}" title="${T("Open the details")}">` +
+        `<span class="pod-rank">${e.rank}</span>${brandLogo(e.maker || mname(e.model), familyLogo(e.model))}` +
+        `<b class="pod-name">${esc(mname(e.model))}</b>` +
+        (e.harness !== "direct" ? `<span class="itag">${esc(e.harness)}</span>` : "") +
+        `<span class="pod-score">${nf(e.score, 2)}<small> /5</small></span>` +
+        `<span class="dim">${bestDom(e)}</span><span class="pod-step"></span></button>`
+    )
+    .join("");
+  $$("#lb-podium [data-i]").forEach(b => (b.onclick = () => openDetails(lb.entries[+b.dataset.i])));
+}
+
+// ---------- Details of one model (drawer): criteria, departments, every prompt, team feedback ----------
+let detailOpen = false;
+async function openDetails(e) {
+  if (!detailOpen) drawerFocus("#lb-d-close");
+  detailOpen = true;
+  $("#lb-drawer").classList.remove("hide");
+  $("#lb-d-title").textContent = mname(e.model) + (e.harness !== "direct" ? " + " + e.harness : "");
+  const v = e.verdicts,
+    prompts = state.cat?.prompts || [];
+  let fb = [];
+  try {
+    fb = (await api("/api/reviews")).reviews.filter(
+      x => x.criterion === FEEDBACK && x.comment && x.model === e.model && x.harness === e.harness
+    );
+  } catch {}
+  const fbN = pid => fb.filter(x => x.prompt_id === pid).length;
+  const rows = prompts
+    .map(p => ({ p, s: e.by_prompt[p.id] }))
+    .sort((a, b) => (a.s == null) - (b.s == null) || (a.s ?? 0) - (b.s ?? 0));
+  const kpi = (k, val, sub) => `<div class="kpi"><div class="k">${k}</div><div class="v">${val}</div><div class="s">${sub || ""}</div></div>`;
+  $("#lb-d-body").innerHTML =
+    `<p class="panel-sub">${esc(e.local ? e.machines.join(", ") : T("Cloud API"))} · ${T`graded by ${e.judges.map(judgeShort).join(", ") || "–"}`}</p>` +
+    `<div class="kpis mt-16">` +
+    kpi(T("Rank"), e.rank ?? "–", e.provisional ? T("provisional") : "") +
+    kpi(T("Score /5"), e.score == null ? "–" : nf(e.score, 2), e.margin != null ? `± ${nf(e.margin, 2)}` : "") +
+    kpi(T("Verdicts"), `${v.pass} · ${v.partial} · ${v.fail}`, T("pass · partial · fail")) +
+    kpi(T("Prompts graded"), `${e.prompts}/${lb.prompts_total}`, T`${e.graded} answers`) +
+    `</div>` +
+    `<h3 class="jc-h">${T("By criterion")}</h3><table class="data heat"><thead><tr>` +
+    lb.criteria.map(c => `<th class="num" title="${esc(c.label)}">${esc(critShort(c))}</th>`).join("") +
+    `<th class="num">${T("Prompt-specific")}</th></tr></thead><tbody><tr>` +
+    lb.criteria.map(c => heatCell(e.criteria[c.id])).join("") +
+    heatCell(e.specific) +
+    `</tr></tbody></table>` +
+    `<h3 class="jc-h">${T("By department")}</h3><div class="tw"><table class="data heat"><thead><tr>` +
+    lb.domains.map(d => `<th class="num">${esc(DEP(d))}</th>`).join("") +
+    `</tr></thead><tbody><tr>${lb.domains.map(d => heatCell(e.domains[d])).join("")}</tr></tbody></table></div>` +
+    `<h3 class="jc-h">${T("Every prompt, weakest first")}</h3><div class="tw"><table class="data"><thead><tr>` +
+    `<th>${T("Prompt")}</th><th>${T("Department")}</th><th>${T("Score /5")}</th><th class="num">${T("Team feedback")}</th><th></th></tr></thead><tbody>` +
+    rows
+      .map(
+        ({ p, s }) =>
+          `<tr><td><b>${esc(p.title || p.id)}</b></td><td>${esc(DEP(p.domain))}</td>` +
+          (s == null
+            ? `<td class="mut">${T("not graded")}</td>`
+            : `<td class="lb-score"><b>${nf(s, 2)}</b>${scoreBar(s)}</td>`) +
+          `<td class="num">${fbN(p.id) || "–"}</td>` +
+          `<td class="num"><button type="button" class="link-btn" data-ans="${esc(p.id)}">${T("Answers →")}</button></td></tr>`
+      )
+      .join("") +
+    `</tbody></table></div>`;
+  sizeBars("#lb-d-body");
+  $$("#lb-d-body [data-ans]").forEach(
+    b =>
+      (b.onclick = () => {
+        closeDetails();
+        openAnswers(b.dataset.ans, e.model, e.harness);
+      })
+  );
+}
+function closeDetails() {
+  if (!detailOpen) return;
+  detailOpen = false;
+  $("#lb-drawer").classList.add("hide");
+  drawerRestore();
+}
+
 // Runs once, from main.js, when every module is loaded: event bindings of this file.
 export function initLeaderboard() {
   $("#lb-common").onchange = loadBoard;
   $("#lb-csv").onclick = exportCsv;
   $("#lb-md").onclick = exportMd;
+  $("#lb-d-close").onclick = closeDetails;
+  $("#lb-bd").onclick = closeDetails;
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "Escape" && detailOpen && !document.querySelector("dialog[open]")) closeDetails();
+  });
 }
