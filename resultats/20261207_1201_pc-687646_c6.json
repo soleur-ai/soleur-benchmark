@@ -1,0 +1,736 @@
+{
+ "format": 1,
+ "pc": "pc-687646",
+ "author": "Arwen21626",
+ "app_commit": "d283f75",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.0.11-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 6,
+  "name": "Finance Devstral 2 123B",
+  "created_at": "2026-12-07T11:46:08+00:00",
+  "finished_at": "2026-12-07T12:01:19+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "devstral-2-123b-instruct-2512"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "fin-treasury",
+    "fin-business-model"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 127,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:46:08+00:00",
+   "ended_at": "2026-12-07T11:47:29+00:00",
+   "latency_s": 80.70227625100006,
+   "ttft_s": 73.00691517799987,
+   "tokens_in": 1153,
+   "tokens_out": 2890,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Month | Revenue | Expenses | Net flow | End-of-month cash |\n| :--- | :--- | :--- | :--- | :--- |\n| October 2026 | 4,862 | 7,500 | -2,638 | 57,362 |\n| November 2026 | 5,624 | 7,500 | -1,876 | 55,486 |\n| December 2026 | 6,386 | 10,500 | -4,114 | 51,372 |\n| January 2027 | 7,148 | 7,500 | -352 | 51,020 |\n| February 2027 | 7,910 | 7,500 | 410 | 51,430 |\n| March 2027 | 8,672 | 7,500 | 1,172 | 52,602 |\n| **Total** | **40,602** | **48,000** | **-7,398** | **52,602** |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:58:17",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 5
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 5
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 33664,
+     "tokens_out": 979,
+     "cost_usd": 0.025255,
+     "latency_s": 20.23
+    }
+   ]
+  },
+  {
+   "id": 128,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:47:29+00:00",
+   "ended_at": "2026-12-07T11:49:26+00:00",
+   "latency_s": 117.37797967799997,
+   "ttft_s": 108.19285769999988,
+   "tokens_in": 1153,
+   "tokens_out": 3943,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Month | Revenue | Expenses | Net flow | End-of-month cash |\n| :--- | :--- | :--- | :--- | :--- |\n| October 2026 | 4,862 | 7,500 | -2,638 | 57,362 |\n| November 2026 | 5,624 | 7,500 | -1,876 | 55,486 |\n| December 2026 | 6,386 | 10,500 | -4,114 | 51,372 |\n| January 2027 | 7,148 | 7,500 | -352 | 51,020 |\n| February 2027 | 7,910 | 7,500 | 410 | 51,430 |\n| March 2027 | 8,672 | 7,500 | 1,172 | 52,602 |\n| Total | 40,602 | 48,000 | -7,398 | 52,602 |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:58:46",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 5
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 5
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 25379,
+     "tokens_out": 953,
+     "cost_usd": 0.019484,
+     "latency_s": 27.86
+    }
+   ]
+  },
+  {
+   "id": 129,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:49:26+00:00",
+   "ended_at": "2026-12-07T11:52:02+00:00",
+   "latency_s": 156.29192225399993,
+   "ttft_s": 147.24881495299996,
+   "tokens_in": 1153,
+   "tokens_out": 5263,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Month | Revenue | Expenses | Net flow | End-of-month cash |\n| :--- | :--- | :--- | :--- | :--- |\n| October 2026 | 4,862 | 7,500 | -2,638 | 57,362 |\n| November 2026 | 5,624 | 7,500 | -1,876 | 55,486 |\n| December 2026 | 6,386 | 10,500 | -4,114 | 51,372 |\n| January 2027 | 7,148 | 7,500 | -352 | 51,020 |\n| February 2027 | 7,910 | 7,500 | 410 | 51,430 |\n| March 2027 | 8,672 | 7,500 | 1,172 | 52,602 |\n| Total | 40,602 | 48,000 | -7,398 | 52,602 |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:59:07",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 5
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 5
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 34963,
+     "tokens_out": 1313,
+     "cost_usd": 0.026842,
+     "latency_s": 21.27
+    }
+   ]
+  },
+  {
+   "id": 130,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "fin-business-model",
+   "domain": "finance",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:52:02+00:00",
+   "ended_at": "2026-12-07T11:54:35+00:00",
+   "latency_s": 152.54058854100003,
+   "ttft_s": 139.02141602999973,
+   "tokens_in": 1091,
+   "tokens_out": 5247,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Variant | Revenue (12m) | Acceptability | Regulatory | Scalability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Current) | 3 | 5 | 5 | 4 | 17 |\n| B (Tiered) | 4 | 3 | 5 | 3 | 15 |\n| C (Commission) | 5 | 2 | 2 | 2 | 11 |\n\n| Block | Content |\n| :--- | :--- |\n| Key Partners | - HDS-certified Cloud Host<br>- French National Order of Veterinarians<br>- Pet health insurers (medium term) |\n| Key Activities | - Platform development & maintenance<br>- Clinic prospecting & onboarding<br>- Customer support & moderation |\n| Key Resources | - Developer team (4 partners)<br>- HDS-certified Infrastructure<br>- Network of licensed veterinarians |\n| Value Propositions | - Secure remote veterinary consultation<br>- Extended hours (evenings and nights)<br>- Secure pet health record storage |\n| Customer Relationships | - Automated clinic onboarding<br>- Dedicated support channel<br>- Institutional trust (Order partnership) |\n| Channels | - Direct prospecting (phone/site)<br>- Professional conventions (AFVAC, France Vet)<br>- Social media (pet owners) |\n| Customer Segments | - Veterinary clinics and practices<br>- Pet owners (individuals) |\n| Cost Structure | - Server and hosting costs<br>- Founder salaries & operational costs<br>- Marketing and trade show expenses |\n| Revenue Streams | - SaaS subscription (€59 excl. VAT/mo)<br>- Service fee per booking (€2.90) |\n\n**1. Average revenue per clinic**\nFormula: Total Monthly Revenue / Number of Clinics\nCalculation: €4,100 / 40 = €102.50\n\n**2. Break-even point in number of clinics**\nFormula: Monthly Expenses / Average Revenue per Clinic\nCalculation: €7,500 / €102.50 ≈ 74 clinics\n\n**3. 12-month runway**\nFormula: Available Cash / (Monthly Expenses - Monthly Revenue)\nCalculation: €60,000 / (€7,500 - €4,100) ≈ 17.6 months\n\nAssumption: For break-even and runway calculations, it is assumed that average revenue per clinic and monthly expenses remain constant over the period.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 102[.,]5"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b7[34]\\b"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:00:07",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 4
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 3
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 4
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 5
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "variants_scoring: A is highest and the canvas implies A, but the retained variant is not explicitly stated; axis labels are slightly imprecise.",
+      "regulatory_awareness: C is penalized on regulatory/acceptability, but the Order risk and contradiction with the 0% commission promise are not stated.",
+      "canvas_complete: The 9 blocks are present and mostly consistent, but 'automated' onboarding and 'moderation' are not supported by the context.",
+      "assumptions_clear: Only constant average revenue and expenses are stated; VAT treatment, service-fee scaling and identical clinic behavior are not clarified.",
+      "instruction_following: The required sections are present, but the scoring axis omits 'per clinic' and the chosen variant is not explicitly named.",
+      "factual_accuracy: Figures are consistent, but the canvas adds unsupported features such as automated onboarding and moderation.",
+      "usability: Usable with minor edits, but it needs an explicit retained variant and fuller assumptions before team use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2254,
+     "tokens_out": 3333,
+     "cost_usd": 0.008455,
+     "latency_s": 59.68
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "fin-business-model",
+   "domain": "finance",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:54:35+00:00",
+   "ended_at": "2026-12-07T11:56:22+00:00",
+   "latency_s": 106.96429142099987,
+   "ttft_s": 97.2841483090001,
+   "tokens_in": 1091,
+   "tokens_out": 5018,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Variant | Revenue (12m) | Acceptability | Regulatory | Scalability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Current) | 3 | 5 | 5 | 4 | **17** |\n| B (Tiered) | 4 | 3 | 5 | 3 | 15 |\n| C (Commission) | 4 | 2 | 2 | 4 | 12 |\n\n| Block | Content |\n| :--- | :--- |\n| Key Partners | - HDS-certified cloud host<br>- French National Order of Veterinarians<br>- Pet health insurers (future) |\n| Key Activities | - Platform development & maintenance<br>- Clinic prospecting & sales<br>- Customer support & onboarding |\n| Key Resources | - 4-founder technical team<br>- HDS-compliant infrastructure<br>- Network of licensed veterinarians |\n| Value Propositions | - Clinics: Extra revenue, patient fidelity, simple SaaS<br>- Owners: 24/7 access, secure health record, fast booking |\n| Customer Relationships | - Automated self-service platform<br>- Dedicated onboarding for clinics<br>- Support via app and web |\n| Channels | - Direct prospecting (phone/site)<br>- Professional conventions (AFVAC)<br>- Social media for pet owners |\n| Customer Segments | - Veterinary clinics and practices<br>- Pet owners (individuals) |\n| Cost Structure | - Cloud hosting & infrastructure<br>- Founder salaries & operational costs<br>- Marketing & travel expenses |\n| Revenue Streams | - SaaS subscription: €59 excl. VAT/month<br>- Booking fee: €2.90 per consultation<br>- 0% commission on medical acts |\n\n**Indicators**\n\n1.  **Average Revenue per Clinic**\n    *   Formula: `Total Monthly Revenue / Number of Clinics`\n    *   Calculation: `€4,100 / 40 = €102.50`\n2.  **Break-even Point (clinics)**\n    *   Formula: `Monthly Expenses / Average Revenue per Clinic`\n    *   Calculation: `€7,500 / €102.50 = 73.17 → 74 clinics`\n3.  **Runway (months)**\n    *   Formula: `Available Cash / (Monthly Expenses - Monthly Revenue)`\n    *   Calculation: `€60,000 / (€7,500 - €4,100) = 17.6 months`\n\nAssumption: For Break-even and Runway calculations, revenue per clinic and monthly expenses are assumed to remain constant during the projection period.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 102[.,]5"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b7[34]\\b"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:00:47",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 4
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 3
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 4
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 5
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "variants_scoring: The canvas implies variant A was chosen, but the answer never explicitly states the selected variant.",
+      "regulatory_awareness: Variant C is scored low on regulatory/acceptability, but the answer does not explicitly link this to the Order of Veterinarians or the contradiction with the 0% commission promise.",
+      "canvas_complete: All 9 blocks are present with at most 3 bullets, but '24/7 access' overstates the context and 'patient fidelity' is vague.",
+      "assumptions_clear: Only constant revenue per clinic and constant monthly expenses are stated; assumptions on VAT, constant booking volume, and service-fee stability are missing.",
+      "instruction_following: The selected variant is not explicitly named, and the runway is not labelled as the requested '12-month runway'.",
+      "factual_accuracy: '24/7 access' is not supported by the context, and the €2.90 fee is described as per consultation rather than per booking.",
+      "usability: The team would need edits to state the chosen variant, correct the 24/7 overclaim, and document the missing assumptions."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2301,
+     "tokens_out": 4602,
+     "cost_usd": 0.011114,
+     "latency_s": 39.98
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "fin-business-model",
+   "domain": "finance",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:56:22+00:00",
+   "ended_at": "2026-12-07T11:57:57+00:00",
+   "latency_s": 94.67769450700007,
+   "ttft_s": 80.71519727999976,
+   "tokens_in": 1091,
+   "tokens_out": 4232,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Variant | Revenue (12m) | Acceptability | Regulatory Risk | Scalability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Current) | 3 | 5 | 5 | 4 | 17 |\n| B (Tiered) | 4 | 3 | 4 | 3 | 14 |\n| C (Commission) | 5 | 2 | 2 | 3 | 12 |\n\n| Block | Content |\n| :--- | :--- |\n| Key Partners | - HDS-certified cloud host<br>- French National Order of Veterinarians<br>- Pet health insurers (future) |\n| Key Activities | - Platform development & maintenance<br>- Clinic prospecting & onboarding<br>- Customer support & moderation |\n| Key Resources | - 4 founder-developers<br>- HDS infrastructure<br>- Veterinarian network |\n| Value Propositions | - Secure teleconsultation (video/audio/chat)<br>- Extended hours (evenings/nights)<br>- 0% commission on medical fees |\n| Customer Relationships | - Automated onboarding for clinics<br>- In-app support for pet owners<br>- Partnership management for insurers |\n| Channels | - Direct sales (phone/site visits)<br>- Professional conventions (AFVAC)<br>- Social media (pet owners) |\n| Customer Segments | - Veterinary clinics & practices<br>- Pet owners (individuals) |\n| Cost Structure | - Team salaries (4 partners)<br>- HDS hosting & infrastructure<br>- Marketing & travel expenses |\n| Revenue Streams | - SaaS subscription: €59 excl. VAT/clinic/month<br>- Booking fee: €2.90 per consultation<br>- 0% commission on medical acts |\n\n1. Average revenue per clinic: €102.50. Formula: €4,100 / 40 clinics.\n2. Break-even point in number of clinics: 74 clinics. Formula: €7,500 / €102.50.\n3. 12-month runway: 17.6 months. Formula: €60,000 / (€7,500 - €4,100).\n\nAssumption: Expenses and revenue per clinic remain constant for break-even and runway calculations.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 102[.,]5"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b7[34]\\b"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:01:19",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 4
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 3
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 4
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 5
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "variants_scoring: A is not explicitly stated as the selected variant; it is only implied by the canvas.",
+      "regulatory_awareness: C is scored low on regulatory risk/acceptability, but the answer does not explicitly explain the Order risk or the contradiction with the 0% commission promise.",
+      "canvas_complete: '0% commission on medical acts' is listed as a revenue stream, and 'moderation'/'automated onboarding' are not clearly supported by the context.",
+      "assumptions_clear: Only constancy of expenses and revenue per clinic is stated; VAT treatment, constant consultations per clinic, and no-growth assumptions are not explicit.",
+      "instruction_following: The chosen best variant is not explicitly named, although the canvas uses variant A.",
+      "factual_accuracy: 'Automated onboarding' and 'moderation' appear invented relative to the context; 0% commission is not a revenue stream.",
+      "usability: Needs small edits to state the selected variant explicitly and clarify assumptions."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2220,
+     "tokens_out": 3354,
+     "cost_usd": 0.008475,
+     "latency_s": 31.31
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
