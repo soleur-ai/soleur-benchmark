@@ -1,18 +1,24 @@
 // Compare tab: the 4 tabs (Answers, Leaderboard, Analysis, Criteria) and the Answers view (one instruction,
-// the chosen models side by side, LMArena style). Leaderboard / Analysis / Criteria reuse the views of compare.js
-// and criteria.js (sub-views #sub-*).
+// the chosen models side by side, LMArena style). Leaderboard and the judge analyses: leaderboard.js; Hardware and
+// Failures: compare.js; Criteria: criteria.js.
 import { state } from "../state.js";
-import { $, $$, api, cname, esc } from "../core.js";
-import { DSHORT, loadCompare, renderFailures, renderHardware, renderHarnessView, sum } from "./compare.js";
-import { loadCompareResponses, loadDetail, loadDuel } from "./compare-runs.js";
-import { loadCriteria, loadVerdicts } from "./criteria.js";
+import { $, $$, JSON_POST, api, cname, esc } from "../core.js";
+import { toast } from "../ui/toast.js";
+import { DSHORT, loadCompare, renderFailures, renderHardware, sum } from "./compare.js";
+import { loadCriteria } from "./criteria.js";
+import { loadBoard } from "./leaderboard.js";
 import { answer, filesView } from "../render.js";
 import { JUDGE_VERDICT, judgmentView } from "./campaigns.js";
 
 // ---------- Compare: Answers tab (one instruction, answers side by side) ----------
 // ---------- Comparer (vue simple) ----------
 let scRuns = [],
-  scBench = null;
+  scBench = null,
+  scFb = [], // team feedback on the answers of this instruction (/api/reviews, criterion "feedback")
+  scWant = null; // {prompt, model, harness} asked by openAnswers() (Leaderboard details)
+// Team feedback = a manual review with no verdict, shared with the team like the other reviews (avis/ on the
+// resultats branch): one comment per person for each instruction × model × harness × machine.
+export const FEEDBACK = "feedback";
 const scKey = r => `${r.model}|${r.harness}|${r.pc}`;
 export const scModel = id => {
   const m = (state.cat.models || []).find(x => x.id === id);
@@ -43,6 +49,10 @@ async function loadSimple() {
       loadPrompt();
     };
   }
+  if (scWant && [...$("#sc-prompt").options].some(o => o.value === scWant.prompt)) {
+    $("#sc-prompt").value = scWant.prompt;
+    $("#sc-pc").value = $("#sc-harn").value = "";
+  }
   try {
     scCamps = await api("/api/compare/campaigns");
   } catch {
@@ -59,7 +69,12 @@ async function loadPrompt() {
   $("#sc-ptext").textContent = pr ? pr.prompt.trim() : "";
   let rs;
   try {
-    rs = await api("/api/compare/responses?prompt_id=" + encodeURIComponent(pid));
+    [rs, scFb] = await Promise.all([
+      api("/api/compare/responses?prompt_id=" + encodeURIComponent(pid)),
+      api("/api/reviews?prompt_id=" + encodeURIComponent(pid))
+        .then(d => d.reviews.filter(x => x.criterion === FEEDBACK && x.comment))
+        .catch(() => []),
+    ]);
   } catch (e) {
     $("#sc-msg").textContent = e.message;
     return;
@@ -111,6 +126,13 @@ async function loadPrompt() {
   );
   const keys = combos.map(scKey);
   // Keep the previous selection if these models answered; else 3 different models, without harness first.
+  // Opened from the Leaderboard details: that model (every machine where it answered) first.
+  if (scWant) {
+    const w = scWant;
+    scWant = null;
+    const pick = keys.filter(k => k.startsWith(w.model + "|" + w.harness + "|"));
+    if (pick.length) scSel = [...pick, ...scSel.filter(k => keys.includes(k) && !pick.includes(k))].slice(0, 3);
+  }
   scSel = scSel.filter(k => keys.includes(k));
   if (!scSel.length) {
     // By default: the machine with the most answers (fair comparison), then different models.
@@ -245,6 +267,7 @@ function renderSimple() {
           (grades.length
             ? `<footer class="ac-foot ac-judge"><p>${T("AI judge")}</p>${grades.map(judgmentView).join("")}</footer>`
             : "") +
+          feedbackBox(r, key) +
           `</article>`
         );
       })
@@ -265,25 +288,86 @@ function renderSimple() {
         renderSimple();
       })
   );
+  $$("#sc-cols [data-fbsave]").forEach(b => (b.onclick = () => saveFeedback(b.dataset.fbsave)));
+}
+
+// ---------- Team feedback, under the AI judge's reasons ----------
+const fbOf = r => scFb.filter(x => x.model === r.model && x.harness === r.harness && x.pc === r.pc);
+function feedbackBox(r, key) {
+  const fb = fbOf(r),
+    mine = fb.find(x => x.mine),
+    others = fb.filter(x => !x.mine);
+  const when = at => (at ? new Date(at).toLocaleDateString(undefined, { dateStyle: "medium" }) : "");
+  return (
+    `<footer class="ac-foot ac-fb"><p>${T("Team feedback")}${fb.length ? ` · ${fb.length}` : ""}</p>` +
+    others
+      .map(
+        x =>
+          `<div class="fb-item"><div class="fb-who"><b>${esc(x.author)}</b><span>${esc(when(x.updated_at))}</span></div>` +
+          `<p>${esc(x.comment)}</p></div>`
+      )
+      .join("") +
+    `<label class="fb-label" for="fb-${esc(key)}">${mine ? T("Your feedback") : T("Add your feedback")}</label>` +
+    `<textarea id="fb-${esc(key)}" class="fb-text" rows="3" maxlength="2000" data-fb="${esc(key)}" ` +
+    `placeholder="${T("What is good or wrong in this answer, do you agree with the judge? Everyone in the team sees it.")}">` +
+    `${esc(mine?.comment || "")}</textarea>` +
+    `<div class="fb-acts"><button type="button" class="sec btn-s" data-fbsave="${esc(key)}">${T("Save")}</button>` +
+    `<span class="mut">${T("Shared with the team on GitHub. Empty it to delete it.")}</span></div></footer>`
+  );
+}
+async function saveFeedback(key) {
+  const r = scRuns.find(x => scKey(x) === key),
+    box = document.getElementById("fb-" + key);
+  if (!r || !box) return;
+  try {
+    const d = await api(
+      "/api/reviews",
+      JSON_POST({
+        prompt_id: r.prompt_id,
+        model: r.model,
+        harness: r.harness,
+        pc: r.pc,
+        criterion: FEEDBACK,
+        verdict: null,
+        comment: box.value.trim(),
+      })
+    );
+    scFb = d.reviews.filter(x => x.criterion === FEEDBACK && x.comment);
+    // Sharing turned off or GitHub not ready: saved on this PC only, say so (it is sent at the next share).
+    const off = d.share && d.share.available;
+    toast(
+      off
+        ? T("Saved on this PC only (not shared: ") + off + ")"
+        : box.value.trim()
+          ? T("Feedback saved, shared with the team")
+          : T("Feedback deleted"),
+      off ? "" : "ok"
+    );
+    renderSimple();
+  } catch (e) {
+    toast(T("Feedback not saved: ") + e.message, "ko");
+  }
+}
+
+// Leaderboard details > "Answers": this instruction, with this model's answers first.
+export function openAnswers(prompt, model, harness) {
+  scWant = { prompt, model, harness };
+  showCompareTab("answers");
 }
 // ---------- The 4 tabs of Compare ----------
-// Leaderboard = sub-view "sum"; Analysis and Criteria each have their own row of sub-tabs (#nav-analysis, #nav-criteria).
-const CTAB_SUBS = {
-  board: ["sum"],
-  analysis: ["harn", "hw", "fail", "duel", "det"],
-  criteria: ["res", "crit"],
-};
-const ctabOf = s => Object.keys(CTAB_SUBS).find(t => CTAB_SUBS[t].includes(s));
-export let cTab = "answers",
-  cLoaded = false;
-const lastSub = { board: "sum", analysis: "harn", criteria: "res" };
+// Analysis has its own row of sub-tabs (#nav-analysis). Hardware and Failures also show the run filters (#c-adv).
+const SUBS = ["judges", "doms", "crits", "hard", "value", "hw", "fail"];
+export let cTab = "answers";
+let loaded = false,
+  advLoaded = false,
+  lastSub = "judges";
 function setCtab(t) {
   cTab = t;
   $$(".compare [data-ctab]").forEach(b => b.setAttribute("aria-selected", b.dataset.ctab === t ? "true" : "false"));
   $("#c-answers").classList.toggle("hide", t !== "answers");
-  $("#c-adv").classList.toggle("hide", t === "answers");
-  $("#nav-analysis").classList.toggle("hide", t !== "analysis");
-  $("#nav-criteria").classList.toggle("hide", t !== "criteria");
+  $("#c-board").classList.toggle("hide", t !== "board");
+  $("#c-analysis").classList.toggle("hide", t !== "analysis");
+  $("#c-criteria").classList.toggle("hide", t !== "criteria");
 }
 export function showCompareTab(t) {
   setCtab(t);
@@ -291,39 +375,31 @@ export function showCompareTab(t) {
     loadSimple();
     return;
   }
-  if (!cLoaded) {
-    cLoaded = true;
-    loadCompare();
-    loadCriteria();
+  if (!loaded) {
+    loaded = true;
+    loadCriteria().then(loadBoard); // department labels first
   }
-  showSub(lastSub[t]);
+  if (t === "analysis") showSub(lastSub);
 }
 export function showSub(s) {
-  const t = ctabOf(s);
-  if (t) {
-    lastSub[t] = s;
-    if (cTab !== t) setCtab(t);
-  }
-  $$(".subnav [data-sub]").forEach(b => {
+  lastSub = s;
+  $$("#nav-analysis [data-sub]").forEach(b => {
     const on = b.dataset.sub === s;
     b.classList.toggle("on", on);
     b.setAttribute("aria-selected", on);
   });
-  ["sum", "harn", "hw", "fail", "duel", "det", "res", "crit"].forEach(x =>
-    $("#sub-" + x).classList.toggle("hide", x !== s)
-  );
-  if (sum && s === "harn") renderHarnessView();
-  if (sum && s === "hw") renderHardware();
-  if (sum && s === "fail") renderFailures();
-  if (s === "res") {
-    loadVerdicts();
-    loadCompareResponses();
-  }
-  if (s === "duel") loadDuel();
-  if (s === "det") loadDetail();
+  SUBS.forEach(x => $("#sub-" + x).classList.toggle("hide", x !== s));
+  const adv = s === "hw" || s === "fail";
+  $("#c-adv").classList.toggle("hide", !adv);
+  if (adv && !advLoaded) {
+    advLoaded = true;
+    loadCompare();
+  } else if (sum && s === "hw") renderHardware();
+  else if (sum && s === "fail") renderFailures();
 }
 
 // Runs once, from main.js, when every module is loaded: event bindings of this file.
 export function initCompareSimple() {
   $$(".compare [data-ctab]").forEach(b => (b.onclick = () => showCompareTab(b.dataset.ctab)));
+  $$("#nav-analysis [data-sub]").forEach(b => (b.onclick = () => showSub(b.dataset.sub)));
 }

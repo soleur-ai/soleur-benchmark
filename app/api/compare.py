@@ -40,7 +40,8 @@ def _compare_runs(with_text: bool = False) -> list[dict]:
             continue
         mach = json.loads(c["machine_json"]) if c["machine_json"] else cur
         out.append(_compare_row({**r, "judgments": grades.get(r["id"], [])}, me, None, c["name"], c["prompts_version"],
-                                mach, with_text, c["created_at"], f"{me}#{c['id']}"))
+                                mach, with_text, c["created_at"], f"{me}#{c['id']}",
+                                Path(c["share_file"]).name if c["share_file"] else f"pc:{me}:{c['id']}"))
     for c in camps.values():
         if c["share_file"]:
             shared.add(Path(c["share_file"]).name)
@@ -50,7 +51,7 @@ def _compare_runs(with_text: bool = False) -> list[dict]:
         camp = fl.get("campaign") if isinstance(fl.get("campaign"), dict) else {}
         for r in (x for x in fl.get("runs") or [] if isinstance(x, dict)):
             out.append(_compare_row(r, fl.get("pc", "?"), fl.get("author"), camp.get("name"), camp.get("prompts_version"),
-                                    fl.get("machine"), with_text, camp.get("created_at"), fl["file"]))
+                                    fl.get("machine"), with_text, camp.get("created_at"), fl["file"], fl["file"]))
     return out
 
 
@@ -130,10 +131,10 @@ def _failure_runs() -> list[dict]:
     return out
 
 
-def _compare_row(r, pc, who, camp_name, version, mach, with_text, date=None, camp_key=None):
+def _compare_row(r, pc, who, camp_name, version, mach, with_text, date=None, camp_key=None, arch_key=None):
     r = clean_run(r) if "checks_json" not in r else r
     row = {k: r.get(k) for k in COMPARE_COLS}
-    row.update(pc=pc, who=who or pc, campaign=camp_name, campaign_key=camp_key, version=version,
+    row.update(pc=pc, who=who or pc, campaign=camp_name, campaign_key=camp_key, arch_key=arch_key, version=version,
                machine=machine_info.label(mach),
                date=str(date)[:10] if date else None,
                stale=stale_harness(r),
@@ -143,6 +144,13 @@ def _compare_row(r, pc, who, camp_name, version, mach, with_text, date=None, cam
     row["judge"] = ({"judge": js[0]["judge"], "label": js[0]["judge_label"], "verdict": js[0]["verdict"],
                      "score": grade_score(js[0]),
                      "scores": {x["id"]: x["score"] for x in js[0].get("scores") or [] if isinstance(x, dict)}} if js else None)
+    # Latest grade of each judge (judgments are newest first): the leaderboard ranks on them, judge by judge.
+    row["grades"] = {}
+    for g in js:
+        if g["judge"] not in row["grades"]:
+            row["grades"][g["judge"]] = {"label": g["judge_label"], "verdict": g["verdict"], "score": grade_score(g),
+                                         "scores": {x["id"]: x["score"] for x in g.get("scores") or []
+                                                    if isinstance(x.get("score"), (int, float))}}
     if with_text:
         row["judgments"] = js
         row["response"] = r.get("response")
@@ -261,8 +269,13 @@ def summary(group: str | None = None, pc: str | None = None, harness: str | None
     from ..stats import spread
     runs, fails = _compare_runs(), _failure_runs()
     glist, sel = _select_group(runs + fails, group)
-    pool = [r for r in runs if r["group"] == sel]
-    fpool = [f for f in fails if f["group"] == sel]
+    if group:
+        pool = [r for r in runs if r["group"] == sel]
+        fpool = [f for f in fails if f["group"] == sel]
+    else:  # no "test conditions" to pick: every context window of the current prompts
+        current = load_prompts(settings)["version"]
+        pool = [r for r in runs if r["version"] == current]
+        fpool = [f for f in fails if f["version"] == current]
     by_pc: dict[str, dict] = {}
     for r in pool + fpool:
         p = by_pc.setdefault(r["pc"], {"pc": r["pc"], "who": r["who"], "machine": r["machine"], "runs": 0})

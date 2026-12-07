@@ -1,63 +1,20 @@
 /* Compare page: 4 tabs (Answers, Leaderboard, Analysis, Criteria). Colors come from tokens.css only. */
-/* ---- Compare: advanced views of the first version (heat map, duel, criteria, reviews), real token names ---- */
-.cmp{display:flex;gap:12px;margin-top:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity;align-items:flex-start}
-.cmp>.cmpc{flex:1 0 min(420px,85vw);scroll-snap-align:start}
-.cmpc{background:var(--bg);border-radius:8px;padding:12px;box-shadow:inset 0 0 0 1px var(--border);min-width:0}
-.cmpc h3{margin:0;font-size:14px;font-weight:510;color:var(--text-strong)}
-.cmpc .sub{font-size:12px;color:var(--text-2);margin:2px 0 8px}
-.cmpc .answ>pre{max-height:560px}
-.cmpc.is-stale{box-shadow:inset 0 0 0 1px var(--warning)}
+/* ---- Compare: sub-tabs, run filters and the Hardware / Failures tables ---- */
 .subnav{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border);overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
 .subnav button{background:transparent;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px;color:var(--text-2);
   font:510 14px var(--font);cursor:pointer;white-space:nowrap}
 .subnav button:hover{color:var(--text-strong)}.subnav button.on{color:var(--text-strong);border-bottom-color:var(--accent-text)}
 .cfbar{position:sticky;top:0;z-index:5;padding:12px 16px;background:color-mix(in srgb,var(--surface-1) 94%,transparent);backdrop-filter:blur(6px)}
 .cfbar label{font-size:13px;color:var(--text-2)}.cfbar select{margin-left:4px;max-width:340px}
-/* Results x criteria matrix and reviews */
-.vt th,.vt td{white-space:normal;vertical-align:top}
-.vt th.vcol{min-width:150px;max-width:220px;color:var(--text-1);font-size:13px}
-.vt th.vcol b{display:block;color:var(--text-strong);font-weight:510}.vt th.vcol span{display:block;font-size:12px}
-.vt td.vlab,.vt th.vlab{min-width:240px;max-width:320px;position:sticky;left:0;background:var(--surface-1);z-index:1;color:var(--text-1)}
-.vt tr.vsec td{background:var(--surface-2);color:var(--text-strong);font-weight:510;font-size:13px;padding-top:12px}
-.vc .vm{display:block}.vc .vs{display:block;font-size:12px;color:var(--text-2)}
-.vc.ok .vm{color:var(--success)}.vc.ko .vm{color:var(--danger)}.vc.doute .vm{color:var(--warning)}.vc.na .vm,.vc.nc .vm{color:var(--text-2)}
-button.vrev{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:4px;padding:4px 6px;margin:-4px -6px;
-  border:1px dashed var(--border-strong)}
-button.vrev:hover{background:var(--hover);border-color:var(--text-2)}
-button.vrev:focus-visible{outline:2px solid var(--text-2);outline-offset:2px}
-/* Heat map, best-of tables */
+/* Sortable tables (Hardware, Failures) */
 .st th,.st td{vertical-align:middle;padding:8px 9px}.st th{white-space:normal}
 .st th.sort{cursor:pointer;user-select:none}.st th.sort:hover,.st th.sort.on{color:var(--text-strong)}
 .st th.sort.on::after{content:" ▾"}.st th.sort.on.asc::after{content:" ▴"}
 .st tr.click td{transition:background .1s}
 .st tr.sel td{background:color-mix(in srgb,var(--accent-text) 7%,transparent)}
-.st td.hm,.hm{text-align:center;font-variant-numeric:tabular-nums;font-size:12.5px;min-width:56px}
-.st td.hm{border-left:3px solid var(--surface-1)}
-.hm small{display:block;font-size:11px;opacity:.75}
-.hm.g{background:color-mix(in srgb,var(--success) 18%,transparent);color:var(--success)}
-.hm.a{background:color-mix(in srgb,var(--warning) 16%,transparent);color:var(--warning)}
-.hm.r{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}
-.hm.u{color:var(--text-2)}.hm.x{color:var(--border-strong)}
-.hm.sw{display:inline-block;min-width:0;padding:0 6px;border-radius:4px}
 .rng{display:block;font-size:11px;color:var(--text-2)}.few{color:var(--border-field)}
-.wlab{display:inline-flex;align-items:center;gap:6px;font-size:13px}.wlab input{padding:0;width:110px;accent-color:var(--accent-text)}
-.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-@media (max-width:760px){.duel{grid-template-columns:1fr}}
-.win{color:var(--success);font-weight:510}
 .ck{font-size:12px;color:var(--danger);white-space:normal;max-width:360px}
-/* Criteria definitions */
-.cri{border-top:1px solid var(--border);padding:14px 0}.cri:first-child{border-top:0;padding-top:8px}
-.cri-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cri-h b{color:var(--text-strong);font-weight:510;font-size:15px}
-.cri-h .sec{margin-left:auto;padding:4px 10px;font-size:12px}
-.cri p{margin:6px 0;color:var(--text-1);max-width:920px;line-height:1.6}.cri p.mut{color:var(--text-2)}.cri .src{font-size:12.5px;color:var(--text-2)}
-.cri-m{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:12.5px;color:var(--text-2)}.cri-m b{color:var(--text-1);font-weight:400}
-.bench-ck{margin-top:8px;border-top:1px solid var(--border);padding-top:10px}.bench-ck summary{cursor:pointer;color:var(--text-1);font-size:13px}
-.bench-ck ul{margin:8px 0;padding-left:20px;font-size:13px;color:var(--text-1)}.bench-ck li{margin:3px 0}
-.bench-ck li b{color:var(--text-strong);font-weight:510}
-/* With / without harness, hardware and cost, failures */
-.hx{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:6px;font-size:13px;color:var(--text-2)}
-.hx b{font-size:18px;color:var(--text-strong);font-weight:510;margin-right:4px}
-table.hv td:first-child{color:var(--text-1)}table.hv{max-width:760px}
+/* Failure causes */
 button.fc{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(220px,1.4fr) 1fr 110px;gap:12px;align-items:center;width:100%;
   padding:8px 10px;border-radius:6px;cursor:pointer}
 button.fc:hover{background:var(--hover)}button.fc.on{box-shadow:inset 0 0 0 1px var(--accent-text)}
@@ -143,35 +100,10 @@ button.lnk:focus-visible{outline:2px solid var(--text-2)}
 .kpi .k{font-weight:500}
 .kpi .v{margin:6px 0 2px;font-size:24px;font-weight:600;letter-spacing:-.02em}
 .kpi.best{box-shadow:inset 0 0 0 1px var(--accent-line)}
-.compare .mx-panel{margin:var(--space-4) 0}
-.compare .mxt{width:100%;border-collapse:collapse}
-.compare .mxt th,.compare .mxt td{padding:10px var(--space-3);border-bottom:1px solid var(--border);white-space:nowrap;text-align:center}
-.compare .mxt th{font-weight:500;vertical-align:bottom}
-.compare .mxt .mx-col b{display:block;font-size:13px;font-weight:500;color:var(--text-strong)}
-.compare .mxt .mx-col span{font-size:11.5px;font-weight:400;color:var(--text-3)}
-.compare .mxt .mx-p{min-width:240px;padding-left:var(--space-5);text-align:left}
-.compare .mxt th.mx-p,.compare .mxt tfoot .mx-p{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
-.compare .mx-p b{display:block;font-size:13.5px;font-weight:500;color:var(--text-1)}
-.compare .mx-p span{font-size:12px;color:var(--text-3)}
-.compare .mx-cell{display:inline-block;min-width:64px;padding:3px 8px;border-radius:var(--radius-sm);font:500 12px var(--mono)}
-.compare .mx-cell.ok{background:var(--success-soft);color:var(--success)}
-.compare .mx-cell.ko{background:var(--danger-soft);color:var(--danger)}
-.compare .mx-cell.part{background:var(--warning-soft);color:var(--warning)}
-.compare .mx-cell.na{color:var(--text-3)}
-.compare .mxt tbody tr{cursor:pointer}
-.compare .mxt tbody tr:hover td{background:var(--hover)}
-.compare .mxt tfoot td{background:var(--surface-2);font-size:13px;color:var(--text-2)}
-.compare .mxt tfoot b{font:600 14px var(--mono);color:var(--text-strong)}
-.compare .mxt tfoot b.best{color:var(--success)}
-.compare .mxt tr:last-child td{border-bottom:0}
-.compare .mx-legend{margin:var(--space-3) var(--space-5) var(--space-4);font-size:12px;color:var(--text-3)}
 .compare .cfbar label{max-width:100%}.compare .cfbar select{min-width:0;max-width:100%}
 /* ---- Small helpers for the Analysis / Criteria sub-views (replace inline styles) ---- */
 .compare .cm-sub{margin:-6px 0 10px;font-size:13px}
-.compare .cm-sub2{margin:0 0 12px;font-size:13px}
-.compare .cm-between{justify-content:space-between;margin-bottom:8px}
 .compare .cm-top{margin:8px 0 0}
-.compare .cm-list{margin:0;padding-left:18px}
 /* AI judge grades under an answer (judgmentView of campaigns.js): title line and criteria table, small and readable */
 .compare .ac-judge .ptitle{margin:8px 0 6px;font-size:12.5px;font-weight:510;letter-spacing:normal;text-transform:none;color:var(--text)}
 .compare .ac-judge .ptitle .mut{font-size:11.5px}
@@ -179,3 +111,105 @@ button.lnk:focus-visible{outline:2px solid var(--text-2)}
 .compare .ac-judge table{font-size:12px}
 .compare .ac-judge td{white-space:normal;vertical-align:top}
 .compare .ac-judge ul{margin-top:6px;color:var(--text-2)}
+/* ---- Leaderboard and AI judge analyses (leaderboard.js) ---- */
+.lb-head{flex-wrap:wrap}
+.lb-panel .tw{margin:0 calc(-1 * var(--space-5))}
+.lb-panel table.data th:first-child,.lb-panel table.data td:first-child{padding-left:var(--space-5)}
+.lb-panel table.data th:last-child,.lb-panel table.data td:last-child{padding-right:var(--space-5)}
+.compare table.data th.num,.compare table.data td.num{text-align:right;font:400 12.5px var(--mono);color:var(--text-2);white-space:nowrap}
+.compare table.data th.num{font:500 12px var(--font);color:var(--text-3)}
+.lb-rank{color:var(--text-strong)!important;font-weight:600!important}
+.lb-model{display:flex;align-items:center;gap:10px;min-width:180px}
+.lb-model>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.lb-model b{color:var(--text-strong);font-weight:500}
+.lb-model .dim{flex-basis:100%}
+.compare .dim{display:block;font-size:11.5px;color:var(--text-3)}
+.compare td .dim{white-space:normal}
+.lb-score{min-width:130px;white-space:nowrap}
+.lb-score b{font:600 14px var(--mono);color:var(--text-strong)}
+.lb-score .dim{display:inline}
+.lb-bar{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--surface-3);overflow:hidden}
+.lb-bar i{display:block;height:100%;width:0;border-radius:2px;background:var(--accent-text);transition:width var(--dur-slow) var(--ease)}
+.lb-verd{min-width:120px}
+.vbar{display:flex;height:6px;margin-bottom:4px;border-radius:3px;overflow:hidden;background:var(--surface-3)}
+.vbar i{display:block;height:100%;width:0}
+.vbar i.ok{background:var(--success)}.vbar i.warn{background:var(--warning)}.vbar i.err{background:var(--danger)}
+tr.lb-none td{opacity:.6}
+/* Score heat cells: 1 to 5 */
+td.hc{min-width:64px}
+td.hc.s5{background:color-mix(in srgb,var(--success) 24%,transparent);color:var(--success)}
+td.hc.s4{background:color-mix(in srgb,var(--success) 12%,transparent);color:var(--success)}
+td.hc.s3{background:color-mix(in srgb,var(--warning) 12%,transparent);color:var(--warning)}
+td.hc.s2{background:color-mix(in srgb,var(--warning) 22%,transparent);color:var(--warning)}
+td.hc.s1{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+td.hc.x{color:var(--text-3)}
+td.hc.top{box-shadow:inset 0 0 0 1px currentColor;font-weight:600}
+.an-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:var(--space-4)}
+.an-grid .panel{margin-bottom:0}
+#sub-judges .an-grid{margin-bottom:var(--space-4)}
+/* Criteria tab: what the AI judges grade */
+.jc-scale{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-bottom:var(--space-3)}
+.jc-scale div{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--border);font-size:13px;color:var(--text-2)}
+.jc-scale b{font:600 16px var(--mono);color:var(--text-strong)}
+.jc-rule{margin:0 0 var(--space-4);font-size:13px;color:var(--text-2);line-height:1.8}
+.jc-h{margin:var(--space-4) 0 var(--space-2);font-size:13px;font-weight:600;color:var(--text-strong)}
+.jc-h .dim{display:inline;margin-left:4px}
+.jc-judges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:var(--space-3)}
+.jc-judge{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 14px;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--border)}
+.jc-judge b{color:var(--text-strong);font-weight:500}
+.jc-judge .dim{flex-basis:100%}
+.jc-crit{padding:12px 0;border-top:1px solid var(--border)}
+.jc-crit:first-child{border-top:0}
+.jc-crit b{color:var(--text-strong);font-weight:500;margin-right:8px}
+.jc-crit code{font:400 11.5px var(--mono);color:var(--text-3)}
+.jc-crit p{margin:4px 0 0;max-width:860px;font-size:13px;line-height:1.55;color:var(--text-2)}
+.jc-prompt{border-top:1px solid var(--border)}
+.jc-prompt summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:11px 0;cursor:pointer;list-style-position:inside}
+.jc-prompt summary b{color:var(--text-1);font-weight:500}
+.jc-prompt summary .dim{display:inline}
+.jc-prompt[open]{padding-bottom:var(--space-3)}
+.jc-prompt>.jc-crit{margin-left:18px}
+.jc-tools{margin:8px 0 0 18px;font-size:13px;color:var(--text-2)}
+.jc-tools b{color:var(--text-1);font-weight:500}
+.jc-tools ul{margin:6px 0 0;padding-left:18px}.jc-tools li{margin:3px 0;line-height:1.5}
+@media (max-width:700px){.lb-head .cat-filters{width:100%}.lb-panel .tw{margin:0 calc(-1 * var(--space-4))}}
+/* Leaderboard width: fits a 1180 px content area without scrolling */
+.lbt th,.lbt td{padding-left:10px;padding-right:10px}
+.lbt .lb-model{min-width:150px}
+.lbt .lb-score{min-width:104px}
+.lbt .lb-verd{min-width:96px}
+.lbt td.hc{min-width:0}
+/* Podium: top 3 of the leaderboard, 2 - 1 - 3 */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:var(--space-3);max-width:760px;margin:var(--space-2) auto var(--space-5)}
+.podium:has(> .pod:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;margin:0;padding:18px 14px 0;border:0;border-radius:var(--radius-md);
+  background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border);color:var(--text-1);text-align:center;cursor:pointer;overflow:hidden;
+  transition:box-shadow var(--dur-fast) var(--ease),transform var(--dur-fast) var(--ease)}
+.pod:hover{box-shadow:inset 0 0 0 1px var(--border-strong);transform:translateY(-2px)}
+.pod .mlogo{width:44px;height:44px;border-radius:11px}
+.pod .mlogo svg{width:24px;height:24px}
+.pod-1{padding-top:26px;box-shadow:inset 0 0 0 1px var(--accent-line)}
+.pod-1 .mlogo{width:56px;height:56px;border-radius:14px}
+.pod-1 .mlogo svg{width:30px;height:30px}
+.pod-rank{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-3);font:600 12px var(--mono);color:var(--text-2)}
+.pod-1 .pod-rank{color:var(--accent-text);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.pod-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--text-strong)}
+.pod-score{font:600 22px var(--mono);color:var(--text-strong)}
+.pod-1 .pod-score{font-size:28px}
+.pod-score small{font-size:12px;font-weight:400;color:var(--text-3)}
+.pod .dim{display:block;min-height:16px}
+.pod-step{display:block;align-self:stretch;margin:10px -14px 0;height:14px;background:var(--surface-3)}
+.pod-1 .pod-step{height:34px}.pod-2 .pod-step{height:22px}
+@media (max-width:700px){.podium{gap:var(--space-2)}.pod{padding:12px 6px 0}.pod-score{font-size:17px}.pod-1 .pod-score{font-size:20px}.pod .dim{display:none}}
+/* Leaderboard details (drawer) */
+#lb-drawer .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#lb-drawer table.data{width:100%}
+/* Team feedback under the AI judge (Answers) */
+.compare .ac-fb{background:var(--surface-1)}
+.compare .fb-item{padding:8px 0;border-bottom:1px solid var(--border)}
+.compare .fb-who{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--text-3)}
+.compare .fb-who b{color:var(--text-1);font-weight:500}
+.compare .ac-foot .fb-item p{margin:4px 0 0;font-size:13px;font-weight:400;letter-spacing:normal;text-transform:none;color:var(--text-1);white-space:pre-wrap;overflow-wrap:anywhere}
+.compare .fb-label{display:block;margin:10px 0 6px;font-size:12px;color:var(--text-2)}
+.compare .fb-text{width:100%;min-height:64px;resize:vertical;font-size:13px}
+.compare .fb-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:12px}
