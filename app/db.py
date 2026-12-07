@@ -81,6 +81,19 @@ CREATE TABLE IF NOT EXISTS judgments (
   latency_s REAL,
   PRIMARY KEY (run_id, judge)
 );
+-- One-line profile of a model written by the AI judge from the computed strengths (app/model_summary.py).
+CREATE TABLE IF NOT EXISTS model_summaries (
+  config TEXT NOT NULL,              -- "<model>|<harness>"
+  judge TEXT NOT NULL,
+  stats_hash TEXT NOT NULL,          -- hash of the statistics it was written from: another hash = out of date
+  created_at TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  tags_json TEXT NOT NULL,           -- keys "domain:<id>" / "skill:<id>" picked among the computed candidates
+  tokens_in INTEGER,
+  tokens_out INTEGER,
+  cost_usd REAL,
+  PRIMARY KEY (config)
+);
 """
 
 
