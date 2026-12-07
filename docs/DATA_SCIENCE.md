@@ -1,0 +1,64 @@
+# Data science in Soleur Bench
+
+Every calculation that turns judge grades and measures into a figure, a rank or a tag is described here: **what
+question it answers, the method, its limits, where the code and the test are**. Read this before changing one, and
+**add a section when you add a calculation** (same format), so we can develop this part and talk about it.
+
+Data: the AI judge grades (`judgments`: a score 1-5 per criterion and per answer) of **every PC of the team** (the
+shared files of the `resultats` branch), plus this PC's own. Never only the local PC.
+
+---
+
+## 1. Strengths and weaknesses of a model (tags on the Overview)
+
+- **Question:** what is a model good or bad at? A plain mean per department hides it (a landing page can be nicely
+  written and still full of wrong facts).
+- **Code:** `app/strengths.py` (`compute`), route `GET /api/strengths` in `app/api/compare.py`, display in
+  `app/static/js/pages/overview.js`. **Tests:** `tests/test_strengths.py`.
+- **Two axes:** the *domain* of the task (engineering, finance…) and the *skill*, one of the 4 common criteria the
+  judge scores on every answer (instruction following, factual accuracy, language quality, usability).
+
+### 1.1 Gap against the other models (task difficulty removed)
+A hard task pulls every model down. Each score is compared with the mean score of the **other** models on the same
+cell (same prompt, same criterion): `gap = score − mean(others on that cell)`. This is a linear model with one
+coefficient (fixed effect) per prompt × criterion cell, estimated leave-one-out. The gap of a category is the mean of
+the gaps of the answers in it. It ranks the models in the **"Best for" filter**.
+
+### 1.2 Unit = the answer, not the criterion score
+The scores of one answer are correlated (a good answer is good on every criterion). Counting them separately would
+make results look surer than they are. For a domain, each answer counts once (mean of its criterion gaps).
+
+### 1.3 Relative gap (what the tags show)
+Against the others, the best model would be green everywhere and the weakest red everywhere. A tag therefore uses
+`rel = category gap − the model's own mean gap` (its profile: what it does better or worse than usual). The tooltip
+shows both numbers.
+
+### 1.4 Noise guard
+A tag needs at least `MIN_RUNS = 3` answers, `|rel| ≥ MIN_GAP = 0.4` point and `|t| ≥ MIN_T = 1.5`
+(`t = mean / standard error` of the per-answer values). Otherwise no tag: a missing tag is better than a wrong one.
+At most `MAX_TAGS = 3` tags per card, the largest `|rel|` first.
+
+### 1.5 "Not evaluated" (blue tag)
+A department with fewer than `MIN_RUNS` graded answers is listed as *not evaluated*, whatever the score. A model
+graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
+
+## 2. Overall score of the leaderboard
+
+- **Question:** how to rank models that were not tested on the same things?
+- **Method:** (1) the overall gap is the mean of the department gaps, **same weight per department**, so a department
+  tested a lot does not dominate; (2) it is **shrunk toward 0** (the mean of the models) by `n / (n + 6)`, with `n` =
+  distinct prompts graded (`SHRINK_PROMPTS`). Empirical-Bayes shrinkage, the same idea as a ridge regression: with few
+  prompts the estimate is pulled to the average, so a model graded on 5 prompts cannot top one graded on 24.
+  (3) `score = mean grade of everybody + adjusted gap`, clamped to 1-5.
+- **Models are pooled across PCs and across harness runs of the same model × harness:** the quality of an answer does
+  not depend on the machine (speed does, and is not part of this score).
+- **Limits:** `SHRINK_PROMPTS = 6` is a judgement call, not fitted. The judge itself has a bias (one judge per
+  campaign, see `config/judge.yaml`): the gaps are relative to the judge used. Few answers per category (3-12 today):
+  tags will move when campaigns are added.
+
+## Ideas to develop
+- Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.
+- Fit `SHRINK_PROMPTS` from the data (variance between models vs variance within a model).
+- Confidence intervals on the score, shown as an error bar.
+- Correlation between the judge score and the automatic checks (`passed`): does the judge say the same thing?
+- Agreement between two judges (GLM vs DeepSeek) on the same answers.

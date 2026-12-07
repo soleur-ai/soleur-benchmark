@@ -31,6 +31,7 @@ HTML, CSS and JavaScript are read on every page load.
 | `prompts/` | DoctoAnimo context + benchmark prompts (**changing them changes the benchmark version**) |
 | `data/` | Local SQLite database, logs, worktree of the `resultats` branch (never committed) |
 | `docs/DESIGN.md` | The design system and its rules |
+| `docs/DATA_SCIENCE.md` | Every calculation (gaps, tags, adjusted score…): method, limits, code. Add yours there |
 
 ## Rules
 

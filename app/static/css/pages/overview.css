@@ -25,6 +25,10 @@
 .lb-rank{font:500 12px var(--mono);color:var(--text-3);text-align:center}
 .lb-name{min-width:0}.lb-name b{display:block;color:var(--text-strong);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-name small{display:block;color:var(--text-3);font-size:12px}
+.lb-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.lb-tags .badge{font-size:11.5px;white-space:nowrap}
+.lb-filter{margin:0 0 var(--space-2)}
+.lb-filter select{margin-left:6px}
 .lb-track{height:6px;border-radius:var(--radius-pill);background:var(--surface-2);overflow:hidden}
 .lb-track i{display:block;height:100%;border-radius:inherit;background:var(--text-3);transform-origin:left;animation:bar-grow .6s var(--ease)}
 .lb.top .lb-track i{background:var(--accent-gradient)}
@@ -37,4 +41,6 @@
   #ov-activity th:nth-child(3),#ov-activity td:nth-child(3),#ov-activity th:nth-child(4),#ov-activity td:nth-child(4),
   #ov-activity th:nth-child(6),#ov-activity td:nth-child(6){display:none}
   #ov-activity td{white-space:normal;overflow-wrap:anywhere}
+  /* Leaderboard: columns may shrink so the score "4.3/5" is not cut off */
+  .lb{grid-template-columns:20px minmax(0,1.5fr) minmax(30px,.5fr) 56px;gap:var(--space-2)}
 }
