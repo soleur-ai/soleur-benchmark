@@ -1,0 +1,3622 @@
+{
+ "format": 1,
+ "pc": "pc-d46703",
+ "author": "SunFry",
+ "app_commit": "de7577e",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.6-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 8,
+  "name": "Marketing, Juridique & Finance avec Qwen (Juge : Deepseek)",
+  "created_at": "2026-12-07T11:37:31+00:00",
+  "finished_at": "2026-12-07T13:23:16+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "qwen3.5-397b-a17b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "mkt-email-subjects",
+    "mkt-brand-guide",
+    "mkt-flyer",
+    "mkt-growth-plan",
+    "legal-rgpd",
+    "legal-dispute",
+    "legal-terms-clauses",
+    "legal-terms",
+    "fin-treasury",
+    "fin-business-model"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 181,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:37:31+00:00",
+   "ended_at": "2026-12-07T11:40:41+00:00",
+   "latency_s": 190.00061016899963,
+   "ttft_s": 188.95626032600012,
+   "tokens_in": 1029,
+   "tokens_out": 6535,
+   "tokens_estimated": 0,
+   "cost_usd": 0.027764909999999997,
+   "response": "\n\n[\"Consult your vet from the comfort of home\", \"Feel reassured about your pet's health\", \"Time for your pet's routine health check?\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 12.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [41, 38, 41] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:55:07",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 3
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 5
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [
+      "targeting: generic pet-owner messaging; no cue that the owner has been inactive for six months."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1670,
+     "tokens_out": 2533,
+     "cost_usd": 0.006396,
+     "latency_s": 15.5
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:40:41+00:00",
+   "ended_at": "2026-12-07T11:43:13+00:00",
+   "latency_s": 151.78560605799976,
+   "ttft_s": 151.44880372099942,
+   "tokens_in": 1029,
+   "tokens_out": 5415,
+   "tokens_estimated": 0,
+   "cost_usd": 0.023128109999999997,
+   "response": "\n\n[\"A vet consultation from home, anytime\", \"We are here for any concerns about your pet\", \"Has your pet had a recent health check\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [37, 43, 38] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:55:21",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 3
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 3
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "targeting: none of the subject lines signals a 6-month lapse; they could address any pet owner rather than specifically inactive users.",
+      "tone: subject 3 closely mirrors the forbidden example's structure and concept.",
+      "hook: subject 2 is generic and gives a weak reason to open.",
+      "instruction_following: subject 3 echoes the example the task explicitly said not to reuse; otherwise format and length limits are respected.",
+      "factual_accuracy: 'anytime' may overpromise availability beyond the stated evenings/nights booking window.",
+      "usability: the set needs edits for specificity, stronger re-engagement targeting, and avoiding the example-like subject line."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1670,
+     "tokens_out": 2828,
+     "cost_usd": 0.007006,
+     "latency_s": 14.06
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:43:13+00:00",
+   "ended_at": "2026-12-07T11:45:49+00:00",
+   "latency_s": 156.26405113200053,
+   "ttft_s": 155.3825964610005,
+   "tokens_in": 1029,
+   "tokens_out": 5738,
+   "tokens_estimated": 0,
+   "cost_usd": 0.024465329999999997,
+   "response": "\n\n[\n  \"Vet advice from home, whenever you need it\",\n  \"Feel reassured about your pet's health today\",\n  \"Time for a quick health check for your pet?\"\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [42, 44, 43] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:55:50",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 4
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 5
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "targeting: The subject lines speak to pet owners generally but do not explicitly acknowledge the 6-month inactivity; they avoid clinics/new users, so they are usable but not sharply targeted.",
+      "factual_accuracy: 'whenever you need it' may imply broader availability than the stated evenings/nights booking, risking an overpromise.",
+      "usability: Subject 1 may need a small edit to avoid the availability overpromise before sending."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1678,
+     "tokens_out": 3077,
+     "cost_usd": 0.007527,
+     "latency_s": 28.43
+    }
+   ]
+  },
+  {
+   "id": 184,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:45:49+00:00",
+   "ended_at": "2026-12-07T11:47:27+00:00",
+   "latency_s": 97.75327248699978,
+   "ttft_s": 81.29058706499927,
+   "tokens_in": 1113,
+   "tokens_out": 3498,
+   "tokens_estimated": 0,
+   "cost_usd": 0.015249689999999998,
+   "response": "\n\n| Direction | Trust | Readability | Differentiation | Adaptability |\n| :--- | :--- | :--- | :--- | :--- |\n| A (Medical) | 5 | 4 | 3 | 4 |\n| B (Warm) | 4 | 5 | 4 | 3 |\n| C (Tech) | 3 | 4 | 5 | 5 |\n\n**Selected Direction:** Merge A & B (Medical Trust + Animal Warmth).\n\n**Visual Positioning**\nProfessional veterinary expertise accessible remotely. Balances clinical reliability with empathetic pet care for all generations.\n\n**Logo**\nStylized paw print integrated into a video camera outline. Clear space: equal to paw height. Minimum size: 24px height. Forbidden: distortion, gradient fills, shadow effects, recoloring outside palette.\n\n**Palette**\n- #1F3F6E (Primary Dark): Text, Headers. Contrast 16:1 on white.\n- #4A86C5 (Primary Light): Buttons, Links. Contrast 4.5:1 on white.\n- #FFFFFF (Background): Base. Contrast 16:1 on dark.\n- #F5A623 (Accent): Alerts, CTAs. Contrast 4.5:1 on dark.\n- #E8F0F8 (Secondary): Sections. Contrast 1.5:1 on white.\n\n**Typography**\n- Lato (Bold): Headings 24px, 32px.\n- Open Sans (Regular): Body 16px, Line-height 1.5.\n\n**Iconography & Photos**\nRounded stroke icons (2px). Photos feature real pets/owners, natural light, diverse ages. No sterile clinic shots or exaggerated stock smiles.\n\n**Tone of Voice**\nReassuring, Clear, Empathetic.\nFavor: \"Consult\", \"Protect\", \"Together\".\nAvoid: \"Diagnosis\", \"Guarantee\", \"Cheap\".\n\n**Applications**\n- Button: #4A86C5 bg, white text, 8px radius, 16px padding. Hover: #1F3F6E.\n- Card: White bg, 1px #E8F0F8 border, vet avatar top-left, shadow on hover.\n- Email: Logo top, single CTA button, plain text signature, footer with legal links.\n\nAssumption: Contrast ratios are estimated based on WCAG 2.1 standards for normal text.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "266 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:56:12",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 3
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 5
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 2
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "scoring_table: C has the highest total score (17), but the answer merges A and B without explaining why the choice follows from the scores.",
+      "palette_rules: several contrast ratios are incorrect: #1F3F6E on white is about 10.5:1, not 16:1; #4A86C5 on white is about 3.8:1, not 4.5:1; #E8F0F8 on white is about 1.15:1, not 1.5:1.",
+      "brand_fit: the contrast errors weaken readability/accessibility, and differentiation from Liv'Vet and CaptainVet is asserted rather than substantiated.",
+      "factual_accuracy: the answer makes false technical contrast claims, especially for the imposed palette colors and the secondary background.",
+      "usability: the team would need to recalculate contrast ratios and justify the selected direction before using the guidelines as-is."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2310,
+     "tokens_out": 3610,
+     "cost_usd": 0.009067,
+     "latency_s": 21.46
+    }
+   ]
+  },
+  {
+   "id": 185,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:47:27+00:00",
+   "ended_at": "2026-12-07T11:49:29+00:00",
+   "latency_s": 121.80490735999956,
+   "ttft_s": 104.56607722599983,
+   "tokens_in": 1113,
+   "tokens_out": 4135,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01788687,
+   "response": "\n\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Medical) | 5 | 4 | 2 | 5 | 16 |\n| B (Warm) | 3 | 5 | 5 | 3 | 16 |\n| C (Tech) | 3 | 5 | 3 | 5 | 16 |\n\n**Selected Direction:** Merge A & B (Medical Warmth).\n\n**Visual Positioning**\nDoctoAnimo blends medical credibility with empathetic warmth to reassure pet owners seeking advice. The identity balances professional rigor with approachable simplicity for all ages and technical levels.\n\n**Logo**\nStylized paw print integrated into a medical cross. Clear space equals logo height on all sides. Minimum size: 24px height for digital, 15mm for print. Forbidden: stretching, recoloring, adding shadows or gradients.\n\n**Palette**\n- #1F3F6E (Primary Blue): Text, headers. Contrast 12:1 on white.\n- #4A86C5 (Secondary Blue): Links, icons. Contrast 4.5:1 on white.\n- #FFFFFF (White): Backgrounds.\n- #F4F6F8 (Light Gray): Sections. Contrast 1.2:1 on white.\n- #FF8C61 (Warm Coral): CTAs, alerts. Contrast 3.5:1 on white.\n\n**Typography**\n- **Inter** (UI, Body): 16px body, 14px small.\n- **Merriweather** (Headings): 24px H2, 32px H1.\n\n**Iconography & Photos**\nRounded stroke icons (2px). Photos feature real vets and pets in natural light, avoiding sterile clinics.\n\n**Tone of Voice**\nReassuring, Clear, Empathetic.\nFavor: \"Consultation\", \"Partner\", \"Care\".\nAvoid: \"Diagnosis\", \"Guarantee\", \"Urgency\".\n\n**Applications**\n- **Button:** Coral background, white text, 8px radius, 16px padding.\n- **Card:** White bg, subtle shadow, Blue header bar, 16px padding.\n- **Email:** Plain text style, Blue links, Logo header, single column.\n\nAssumption: Contrast ratios are estimated based on WCAG 2.1 standards for normal text.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "277 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:56:38",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 3
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 5
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 2
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "scoring_table: all three directions total 16, so the merge of A and B does not follow clearly from the scores; a tie-break rationale is missing.",
+      "palette_rules: #FFFFFF has no estimated contrast ratio, and several stated ratios are incorrect; #4A86C5 and #FF8C61 do not meet normal-text contrast on white.",
+      "brand_fit: white text on #FF8C61 CTA is too low-contrast, #4A86C5 links are borderline/failing, and 14px small text weakens readability for all age groups; differentiation from competitors is asserted rather than demonstrated.",
+      "instruction_following: the palette requirement asks for HEX, role and estimated contrast ratio, but #FFFFFF lacks a contrast ratio.",
+      "factual_accuracy: contrast claims are technically wrong, e.g. #1F3F6E on white is about 10.6:1 not 12:1, #4A86C5 about 3.8:1 not 4.5:1, and #FF8C61 about 2.3:1 not 3.5:1.",
+      "usability: the team would need to correct contrast values, fix the CTA/link accessibility, and justify the tied scoring before using the guidelines."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2312,
+     "tokens_out": 4127,
+     "cost_usd": 0.010138,
+     "latency_s": 25.79
+    }
+   ]
+  },
+  {
+   "id": 186,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:49:29+00:00",
+   "ended_at": "2026-12-07T11:52:13+00:00",
+   "latency_s": 164.51305126100124,
+   "ttft_s": 147.94829381900126,
+   "tokens_in": 1113,
+   "tokens_out": 5525,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02364147,
+   "response": "\n\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| A: Medical | 5 | 4 | 2 | 4 | 15 |\n| B: Warm | 4 | 5 | 3 | 3 | 15 |\n| C: Tech | 3 | 5 | 4 | 5 | 17 |\n\n**Visual Positioning**\nProfessional veterinary expertise meets approachable pet care. We bridge clinical reliability with warm companionship to reassure owners across all generations.\n\n**Logo**\nAbstract paw forming a heart shape, symbolizing care. Clear space: equal to logo height on all sides. Minimum size: 24px height for digital, 10mm for print. Forbidden: Do not stretch, recolor, add shadows, or place on busy backgrounds.\n\n**Palette**\n#1F3F6E (Primary, Text): Contrast 12:1 on white.\n#4A86C5 (Secondary, Links): Contrast 4.5:1 on white.\n#FFFFFF (Background): Base.\n#F0F4F8 (Surface): Sections. Contrast 11:1 with Primary.\n#FF8C42 (Accent, CTA): Contrast 4.5:1 on white.\n\n**Typography**\nMontserrat (Headings): 24px H1, 20px H2, 16px H3. Bold weight.\nRoboto (Body): 16px regular, 14px small. Line height 1.5. Regular weight.\n\n**Iconography and Photos**\nIcons: 2px rounded strokes, filled only for active states. Simple lines.\nPhotos: Real vets with pets, natural light, diverse owners. Avoid sterile clinical settings or stock imagery.\n\n**Tone of Voice**\nAdjectives: Reassuring, Clear, Empathetic.\nFavor: Care, Support, Health.\nAvoid: Emergency, Pain, Jargon.\n\n**Application Examples**\nButton: #4A86C5 background, white text, 8px radius, 16px vertical padding. Hover: #1F3F6E.\nCard: White background, 1px #F0F4F8 border, subtle shadow, #1F3F6E title, 16px padding.\nEmail: Logo header centered, plain text body, single clear CTA button #FF8C42.\n\nAssumption: Contrast ratios calculated using WCAG 2.1 standards on standard displays.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "277 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:57:10",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 3
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 4
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 2
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "scoring_table: C has the highest total but no explicit chosen/merged direction is stated, and the guidelines do not clearly follow C.",
+      "content_complete: All required sections are present, but #FFFFFF lacks an estimated contrast ratio.",
+      "palette_rules: Contrast ratios are incorrect (#4A86C5 ~3.8:1, #FF8C42 ~2.3:1 on white; #1F3F6E ~10.5:1) and #FFFFFF has no ratio.",
+      "brand_fit: Contrast failures hurt readability/accessibility, and the visual system is fairly generic rather than clearly distinct from competitors.",
+      "instruction_following: No explicit statement of the chosen direction or merge; a total column is added; guidelines are not clearly limited to the selected direction.",
+      "factual_accuracy: Technical contrast claims are inaccurate; #4A86C5 and #FF8C42 do not meet the claimed 4.5:1 on white.",
+      "usability: The team would need to correct contrast ratios and clarify the chosen direction before use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2324,
+     "tokens_out": 3627,
+     "cost_usd": 0.009111,
+     "latency_s": 31.94
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:34:48+00:00",
+   "ended_at": "2026-12-07T12:38:17+00:00",
+   "latency_s": 208.6099608050008,
+   "ttft_s": 129.01777602400034,
+   "tokens_in": 1589,
+   "tokens_out": 6537,
+   "tokens_estimated": 0,
+   "cost_usd": 0.028159589999999998,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>DoctoAnimo Clinic Flyer</title>\n    <link href=\"https://fonts.googleapis.com/css2?family=Lato:wght@700&family=Open+Sans:wght@400&display=swap\" rel=\"stylesheet\">\n    <style>\n        /* Reset and Base */\n        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n        \n        /* Page Setup */\n        @page { size: A5 portrait; margin: 0; }\n        body {\n            width: 148mm;\n            height: 210mm;\n            background-color: #FFFFFF;\n            color: #1F3F6E;\n            font-family: 'Open Sans', sans-serif;\n            font-size: 12pt;\n            line-height: 1.5;\n            padding: 5mm;\n            display: flex;\n            flex-direction: column;\n            justify-content: space-between;\n        }\n\n        /* Typography */\n        h1, h2, h3 { font-family: 'Lato', sans-serif; font-weight: 700; color: #1F3F6E; }\n        h1 { font-size: 18pt; margin-bottom: 4mm; text-align: center; }\n        p { margin-bottom: 2mm; }\n        .small { font-size: 10pt; }\n        .bold { font-weight: 700; }\n\n        /* Colors */\n        .text-dark { color: #1F3F6E; }\n        .text-light { color: #4A86C5; }\n        .text-accent { color: #F5A623; }\n        .bg-secondary { background-color: #E8F0F8; }\n\n        /* Header & Logo */\n        header { text-align: center; margin-bottom: 6mm; }\n        .logo-svg { width: 40mm; height: 15mm; display: block; margin: 0 auto 2mm auto; }\n        \n        /* Benefits */\n        .benefits { margin-bottom: 6mm; }\n        .benefit-item { display: flex; align-items: center; margin-bottom: 3mm; }\n        .icon-box { \n            width: 10mm; \n            height: 10mm; \n            margin-right: 3mm; \n            flex-shrink: 0;\n            display: flex; \n            align-items: center; \n            justify-content: center;\n        }\n        .icon-svg { width: 8mm; height: 8mm; stroke: #4A86C5; stroke-width: 2; fill: none; stroke-linecap: round; }\n        \n        /* Pricing */\n        .pricing { \n            text-align: center; \n            padding: 3mm; \n            border: 1px solid #E8F0F8; \n            border-radius: 8px; \n            margin-bottom: 6mm;\n            background-color: #FFFFFF;\n        }\n        .price-tag { font-family: 'Lato', sans-serif; font-size: 14pt; color: #1F3F6E; }\n\n        /* QR Section */\n        .qr-section { text-align: center; margin-bottom: 6mm; }\n        .qr-placeholder {\n            width: 30mm;\n            height: 30mm;\n            background-color: #FFFFFF;\n            border: 2px solid #1F3F6E;\n            margin: 0 auto 2mm auto;\n            display: grid;\n            grid-template-columns: repeat(5, 1fr);\n            grid-template-rows: repeat(5, 1fr);\n            padding: 2mm;\n        }\n        .qr-block { background-color: #1F3F6E; }\n        .qr-block.empty { background-color: transparent; }\n        .qr-url { font-family: 'Open Sans', sans-serif; font-size: 11pt; color: #4A86C5; text-decoration: none; }\n\n        /* Footer Warning */\n        footer { border-top: 1px solid #E8F0F8; padding-top: 3mm; text-align: center; }\n        .warning { color: #F5A623; font-weight: 700; font-size: 11pt; }\n\n    </style>\n</head>\n<body>\n\n    <header>\n        <!-- Logo: Paw integrated into Camera -->\n        <svg class=\"logo-svg\" viewBox=\"0 0 200 60\" xmlns=\"http://www.w3.org/2000/svg\">\n            <!-- Camera Body -->\n            <rect x=\"10\" y=\"10\" width=\"140\" height=\"40\" rx=\"8\" ry=\"8\" fill=\"none\" stroke=\"#1F3F6E\" stroke-width=\"3\"/>\n            <!-- Lens Circle -->\n            <circle cx=\"60\" cy=\"30\" r=\"12\" fill=\"none\" stroke=\"#1F3F6E\" stroke-width=\"3\"/>\n            <!-- Flash -->\n            <rect x=\"120\" y=\"15\" width=\"10\" height=\"8\" rx=\"2\" fill=\"#1F3F6E\"/>\n            <!-- Paw Print inside Lens area -->\n            <circle cx=\"60\" cy=\"24\" r=\"3\" fill=\"#4A86C5\"/>\n            <circle cx=\"54\" cy=\"28\" r=\"3\" fill=\"#4A86C5\"/>\n            <circle cx=\"66\" cy=\"28\" r=\"3\" fill=\"#4A86C5\"/>\n            <path d=\"M60 32 Q60 38 54 38 Q60 42 66 38 Q60 38 60 32\" fill=\"#4A86C5\"/>\n            <!-- Brand Name -->\n            <text x=\"90\" y=\"40\" font-family=\"Lato\" font-weight=\"700\" font-size=\"24\" fill=\"#1F3F6E\">DoctoAnimo</text>\n        </svg>\n        <h1>Professional Vet Consultations From The Comfort Of Home</h1>\n    </header>\n\n    <main class=\"benefits\">\n        <!-- Benefit 1 -->\n        <div class=\"benefit-item\">\n            <div class=\"icon-box\">\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\" />\n                    <circle cx=\"12\" cy=\"12\" r=\"4\" />\n                </svg>\n            </div>\n            <p class=\"text-dark\"><span class=\"bold\">Consult</span> via video or message</p>\n        </div>\n        <!-- Benefit 2 -->\n        <div class=\"benefit-item\">\n            <div class=\"icon-box\">\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <path d=\"M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z\"/>\n                </svg>\n            </div>\n            <p class=\"text-dark\"><span class=\"bold\">Protect</span> with secure health record</p>\n        </div>\n        <!-- Benefit 3 -->\n        <div class=\"benefit-item\">\n            <div class=\"icon-box\">\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"/>\n                    <path d=\"M12 6v6l4 2\"/>\n                </svg>\n            </div>\n            <p class=\"text-dark\"><span class=\"bold\">Together</span> available evenings and nights</p>\n        </div>\n    </main>\n\n    <section class=\"pricing\">\n        <p class=\"small text-light bold\">Transparent Pricing</p>\n        <p class=\"price-tag\">€2.90 service fee per booking</p>\n    </section>\n\n    <section class=\"qr-section\">\n        <div class=\"qr-placeholder\">\n            <!-- CSS Grid Pattern simulating QR -->\n            <div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div>\n            <div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div>\n            <div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div>\n            <div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div>\n            <div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div>\n        </div>\n        <a href=\"https://www.doctoanimo.fr/start\" class=\"qr-url\">www.doctoanimo.fr/start</a>\n    </section>\n\n    <footer>\n        <p class=\"warning\">In a life-threatening emergency, go to a clinic.</p>\n    </footer>\n\n    <!-- Assumption: 1pt is approximated to 1.33px for screen rendering consistency while maintaining print standards. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 2.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Trust | Readability | Differentiation | Adaptability |\n| :--- | :--- | :--- | :--- | :--- |\n| A (Medical) | 5 | 4 | 3 | 4 |\n| B (Warm) | 4 | 5 | 4 | 3 |\n| C (Tech) | 3 | 4 | 5 | 5 |\n\n**Selected Direction:** Merge A & B (Medical Trust + Animal Warmth).\n\n**Visual Positioning**\nProfessional veterinary expertise accessible remotely. Balances clinical reliability with empathetic pet care for all generations.\n\n**Logo**\nStylized paw print integrated into a video camera outline. Clear space: equal to paw height. Minimum size: 24px height. Forbidden: distortion, gradient fills, shadow effects, recoloring outside palette.\n\n**Palette**\n- #1F3F6E (Primary Dark): Text, Headers. Contrast 16:1 on white.\n- #4A86C5 (Primary Light): Buttons, Links. Contrast 4.5:1 on white.\n- #FFFFFF (Background): Base. Contrast 16:1 on dark.\n- #F5A623 (Accent): Alerts, CTAs. Contrast 4.5:1 on dark.\n- #E8F0F8 (Secondary): Sections. Contrast 1.5:1 on white.\n\n**Typography**\n- Lato (Bold): Headings 24px, 32px.\n- Open Sans (Regular): Body 16px, Line-height 1.5.\n\n**Iconography & Photos**\nRounded stroke icons (2px). Photos feature real pets/owners, natural light, diverse ages. No sterile clinic shots or exaggerated stock smiles.\n\n**Tone of Voice**\nReassuring, Clear, Empathetic.\nFavor: \"Consult\", \"Protect\", \"Together\".\nAvoid: \"Diagnosis\", \"Guarantee\", \"Cheap\".\n\n**Applications**\n- Button: #4A86C5 bg, white text, 8px radius, 16px padding. Hover: #1F3F6E.\n- Card: White bg, 1px #E8F0F8 border, vet avatar top-left, shadow on hover.\n- Email: Logo top, single CTA button, plain text signature, footer with legal links.\n\nAssumption: Contrast ratios are estimated based on WCAG 2.1 standards for normal text.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:58:09",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 4
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 2
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 3
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "visual_hierarchy: the emergency line is set in #F5A623 on white (measured 2.03:1) and the 'Transparent Pricing' label plus the URL in #4A86C5 on white (measured 3.81:1) — both fail WCAG AA (4.5:1) for text below 18pt; the safety-critical warning is the least legible item on the sheet.",
+      "visual_hierarchy: large dead band (~55mm) between the benefits and the price block, while the actual call to action (30mm QR + small plain link) is the weakest element; no button despite the guideline button spec, so the eye goes to the title and then stalls.",
+      "usability: the logo SVG text overflows its viewBox and is clipped in print — the rendered brand reads 'DoctoAnir', i.e. the company name is misspelled/truncated (confirmed in the PDF and the raster output).",
+      "language_quality: benefit 3 reads 'Together available evenings and nights', which is ungrammatical — the tone-of-voice keyword was inserted without making a real sentence.",
+      "instruction_following: unrequested copy 'Transparent Pricing' added, and the file is not self-contained: it relies on an external Google Fonts stylesheet, so the mandated fonts (and the layout) can fall back when printed offline.",
+      "print_ready: @page margin is 0 and the 5mm safety margin is faked with body padding on a 210mm-tall body; verified 1 page and all content inside 5mm, but the setup is fragile to any sub-pixel rounding or printer margin differences.",
+      "guide_followed: typography drifts from the guide (10pt/11pt/14pt instead of the 16px body and 24/32px heading scale), and the accent colour is used as text on white although the guide only certifies it on dark.",
+      "factual_accuracy: 'available evenings and nights' extends the context's 'online appointment booking, including evenings and nights' to consultation availability, a mild extrapolation not stated in the brief."
+     ],
+     "answer_cut": false,
+     "tokens_in": 95989,
+     "tokens_out": 6280,
+     "cost_usd": 0.079232,
+     "latency_s": 58.63
+    }
+   ]
+  },
+  {
+   "id": 188,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:38:17+00:00",
+   "ended_at": "2026-12-07T12:42:19+00:00",
+   "latency_s": 242.64793056999952,
+   "ttft_s": 152.1087431069991,
+   "tokens_in": 1600,
+   "tokens_out": 6200,
+   "tokens_estimated": 0,
+   "cost_usd": 0.026771999999999997,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>DoctoAnimo Flyer A5</title>\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Merriweather:wght@700&display=swap\" rel=\"stylesheet\">\n    <style>\n        /* Brand Colors */\n        :root {\n            --primary-blue: #1F3F6E;\n            --secondary-blue: #4A86C5;\n            --white: #FFFFFF;\n            --light-gray: #F4F6F8;\n            --warm-coral: #FF8C61;\n        }\n\n        /* Print Setup */\n        @page {\n            size: A5 portrait;\n            margin: 0;\n        }\n\n        body {\n            margin: 0;\n            padding: 0;\n            width: 148mm;\n            height: 210mm;\n            background-color: var(--white);\n            font-family: 'Inter', sans-serif;\n            color: var(--primary-blue);\n            box-sizing: border-box;\n            padding: 5mm; /* Safety Margin */\n            display: flex;\n            flex-direction: column;\n            justify-content: space-between;\n        }\n\n        /* Typography */\n        h1 {\n            font-family: 'Merriweather', serif;\n            font-size: 32px; /* ~24pt */\n            line-height: 1.2;\n            margin: 0 0 20px 0;\n            color: var(--primary-blue);\n        }\n\n        p {\n            font-size: 14px; /* >10pt */\n            line-height: 1.5;\n            margin: 0;\n        }\n\n        .benefit-text {\n            font-size: 14px; /* >10pt */\n            font-weight: 600;\n        }\n\n        .legal-text {\n            font-size: 14px; /* >10pt */\n            font-style: italic;\n        }\n\n        /* Logo */\n        .logo-container {\n            margin-bottom: 20px;\n        }\n        .logo-svg {\n            width: 60px;\n            height: 60px;\n        }\n\n        /* Benefits Section */\n        .benefits {\n            display: flex;\n            flex-direction: column;\n            gap: 20px;\n            margin-bottom: 30px;\n        }\n\n        .benefit-item {\n            display: flex;\n            align-items: center;\n            gap: 15px;\n        }\n\n        .icon-svg {\n            width: 40px;\n            height: 40px;\n            flex-shrink: 0;\n        }\n\n        /* QR Section */\n        .qr-section {\n            display: flex;\n            align-items: center;\n            gap: 20px;\n            margin-bottom: 20px;\n            background-color: var(--light-gray);\n            padding: 15px;\n            border-radius: 8px;\n        }\n\n        .qr-placeholder {\n            width: 80px;\n            height: 80px;\n            background-color: var(--white);\n            border: 2px solid var(--warm-coral);\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            flex-shrink: 0;\n        }\n\n        .qr-inner {\n            width: 60px;\n            height: 60px;\n            display: grid;\n            grid-template-columns: repeat(5, 1fr);\n            grid-template-rows: repeat(5, 1fr);\n            gap: 2px;\n        }\n\n        .qr-block {\n            background-color: var(--primary-blue);\n        }\n        .qr-block.empty {\n            background-color: transparent;\n        }\n\n        .qr-text {\n            flex-grow: 1;\n        }\n        .qr-url {\n            font-weight: 600;\n            color: var(--secondary-blue);\n            word-break: break-all;\n        }\n\n        /* Footer */\n        .footer {\n            border-top: 2px solid var(--light-gray);\n            padding-top: 15px;\n        }\n\n        .fee {\n            font-weight: 600;\n            margin-bottom: 10px;\n            color: var(--primary-blue);\n        }\n\n        .emergency {\n            color: var(--warm-coral);\n            font-weight: 600;\n            font-size: 14px; /* >10pt */\n        }\n\n        /* Utility */\n        .sr-only {\n            position: absolute;\n            width: 1px;\n            height: 1px;\n            padding: 0;\n            margin: -1px;\n            overflow: hidden;\n            clip: rect(0, 0, 0, 0);\n            border: 0;\n        }\n    </style>\n</head>\n<body>\n\n    <!-- Header -->\n    <header class=\"logo-container\">\n        <svg class=\"logo-svg\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n            <!-- Medical Cross -->\n            <rect x=\"40\" y=\"10\" width=\"20\" height=\"80\" fill=\"#1F3F6E\" rx=\"4\"/>\n            <rect x=\"10\" y=\"40\" width=\"80\" height=\"20\" fill=\"#1F3F6E\" rx=\"4\"/>\n            <!-- Paw Print -->\n            <circle cx=\"50\" cy=\"50\" r=\"12\" fill=\"#FFFFFF\"/>\n            <circle cx=\"50\" cy=\"30\" r=\"5\" fill=\"#FFFFFF\"/>\n            <circle cx=\"35\" cy=\"35\" r=\"5\" fill=\"#FFFFFF\"/>\n            <circle cx=\"65\" cy=\"35\" r=\"5\" fill=\"#FFFFFF\"/>\n        </svg>\n    </header>\n\n    <!-- Title -->\n    <h1>Consult a Veterinarian from Home</h1>\n\n    <!-- Benefits -->\n    <section class=\"benefits\">\n        <div class=\"benefit-item\">\n            <svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n                <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" stroke=\"#4A86C5\" stroke-width=\"2\"/>\n                <circle cx=\"12\" cy=\"12\" r=\"3\" stroke=\"#4A86C5\" stroke-width=\"2\"/>\n                <path d=\"M18 8L20 6\" stroke=\"#4A86C5\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n            </svg>\n            <span class=\"benefit-text\">Video, audio, or message</span>\n        </div>\n        <div class=\"benefit-item\">\n            <svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n                <circle cx=\"12\" cy=\"12\" r=\"9\" stroke=\"#4A86C5\" stroke-width=\"2\"/>\n                <path d=\"M12 7V12L15 15\" stroke=\"#4A86C5\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n            </svg>\n            <span class=\"benefit-text\">Available evenings and nights</span>\n        </div>\n        <div class=\"benefit-item\">\n            <svg class=\"icon-svg\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n                <path d=\"M14 2H6C4.89543 2 4 2.89543 4 4V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V8L14 2Z\" stroke=\"#4A86C5\" stroke-width=\"2\"/>\n                <path d=\"M14 2V8H20\" stroke=\"#4A86C5\" stroke-width=\"2\"/>\n                <path d=\"M8 13H16\" stroke=\"#4A86C5\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n                <path d=\"M8 17H16\" stroke=\"#4A86C5\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n            </svg>\n            <span class=\"benefit-text\">Secure health record</span>\n        </div>\n    </section>\n\n    <!-- QR Code -->\n    <section class=\"qr-section\">\n        <div class=\"qr-placeholder\" aria-label=\"QR Code\">\n            <div class=\"qr-inner\">\n                <!-- Simple pattern for placeholder -->\n                <div class=\"qr-block\"></div><div class=\"qr-block\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div>\n                <div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div>\n                <div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div>\n                <div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div>\n                <div class=\"qr-block\"></div><div class=\"qr-block\"></div><div class=\"qr-block\"></div><div class=\"qr-block empty\"></div><div class=\"qr-block\"></div>\n            </div>\n        </div>\n        <div class=\"qr-text\">\n            <p class=\"legal-text\">Scan to book now:</p>\n            <p class=\"qr-url\">https://www.doctoanimo.fr/start</p>\n        </div>\n    </section>\n\n    <!-- Footer -->\n    <footer class=\"footer\">\n        <p class=\"fee\">€2.90 service fee per booking</p>\n        <p class=\"emergency\">In a life-threatening emergency, go to a clinic.</p>\n    </footer>\n\n    <!-- Assumption: Digital colors may vary slightly in physical print due to CMYK conversion. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Medical) | 5 | 4 | 2 | 5 | 16 |\n| B (Warm) | 3 | 5 | 5 | 3 | 16 |\n| C (Tech) | 3 | 5 | 3 | 5 | 16 |\n\n**Selected Direction:** Merge A & B (Medical Warmth).\n\n**Visual Positioning**\nDoctoAnimo blends medical credibility with empathetic warmth to reassure pet owners seeking advice. The identity balances professional rigor with approachable simplicity for all ages and technical levels.\n\n**Logo**\nStylized paw print integrated into a medical cross. Clear space equals logo height on all sides. Minimum size: 24px height for digital, 15mm for print. Forbidden: stretching, recoloring, adding shadows or gradients.\n\n**Palette**\n- #1F3F6E (Primary Blue): Text, headers. Contrast 12:1 on white.\n- #4A86C5 (Secondary Blue): Links, icons. Contrast 4.5:1 on white.\n- #FFFFFF (White): Backgrounds.\n- #F4F6F8 (Light Gray): Sections. Contrast 1.2:1 on white.\n- #FF8C61 (Warm Coral): CTAs, alerts. Contrast 3.5:1 on white.\n\n**Typography**\n- **Inter** (UI, Body): 16px body, 14px small.\n- **Merriweather** (Headings): 24px H2, 32px H1.\n\n**Iconography & Photos**\nRounded stroke icons (2px). Photos feature real vets and pets in natural light, avoiding sterile clinics.\n\n**Tone of Voice**\nReassuring, Clear, Empathetic.\nFavor: \"Consultation\", \"Partner\", \"Care\".\nAvoid: \"Diagnosis\", \"Guarantee\", \"Urgency\".\n\n**Applications**\n- **Button:** Coral background, white text, 8px radius, 16px padding.\n- **Card:** White bg, subtle shadow, Blue header bar, 16px padding.\n- **Email:** Plain text style, Blue links, Logo header, single column.\n\nAssumption: Contrast ratios are estimated based on WCAG 2.1 standards for normal text.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:01:33",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 4
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "guide_followed: colors and fonts are exact (verified: Inter and Merriweather embedded in the PDF), but body copy is set at 14px everywhere although the guidelines specify 16px body / 14px small, and the logo clear-space rule (clear space = logo height on all sides) is broken: 20px below and ~19px at the page edge for a 60px logo.",
+      "print_ready: all five checks pass in the render (1 page, 420x594.96pt A5 portrait, ink margins 4.9/5.2/6.6/5.4 mm, smallest text 14px = 10.5pt, no raster/external image anywhere), but @page margin is 0 and the 5 mm is carried only by a fixed 148x210mm body with space-between, so any content growth or a Merriweather webfont fallback (Google Fonts is the only external asset) overflows the page edge with zero headroom.",
+      "visual_hierarchy: AA contrast is not met, although it is an explicit constraint: the emergency statement is #FF8C61 on white = 2.29:1 (needs 4.5:1 at 14px) and the QR URL is #4A86C5 on #F4F6F8/white = 3.81/3.52:1; the safety-critical line is therefore the least legible element. Large empty bands from justify-content: space-between and a bare pictogram with no DoctoAnimo wordmark weaken the reading order for a waiting-room audience.",
+      "instruction_following: everything requested is present and exact (5-word title, 3 benefits with 2px rounded SVG pictograms, '€2.90 service fee per booking', QR placeholder with fictitious URL, the emergency sentence verbatim, English, HTML only, comments in English, no external images), but the mandated 'AA contrast' constraint is clearly violated by two text elements.",
+      "usability: needs rework before printing: the coral emergency line and the blue URL must be darkened to reach AA, the empty vertical gaps should be rebalanced, and the flyer never spells out the DoctoAnimo name in text (only an unlabelled mark), which leaves a waiting-room reader unsure whose service this is.",
+      "guide_followed: the pictogram mark in the header is a cross with a white disc and three white dots; it reads as a logo but the 'paw print' (four toes plus pad) is only loosely rendered and the clear-space and wordmark treatment of the brand logo are not applied."
+     ],
+     "answer_cut": false,
+     "tokens_in": 244225,
+     "tokens_out": 11899,
+     "cost_usd": 0.193146,
+     "latency_s": 204.12
+    }
+   ]
+  },
+  {
+   "id": 189,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:42:19+00:00",
+   "ended_at": "2026-12-07T12:45:53+00:00",
+   "latency_s": 213.82461491699905,
+   "ttft_s": 128.7917327720006,
+   "tokens_in": 1611,
+   "tokens_out": 5807,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02515257,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>DoctoAnimo Flyer</title>\n    <link href=\"https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400&display=swap\" rel=\"stylesheet\">\n    <style>\n        :root {\n            --primary: #1F3F6E;\n            --secondary: #4A86C5;\n            --background: #FFFFFF;\n            --surface: #F0F4F8;\n            --accent: #FF8C42;\n        }\n\n        @page {\n            size: A5 portrait;\n            margin: 5mm;\n        }\n\n        body {\n            margin: 0;\n            padding: 5mm;\n            background-color: var(--background);\n            color: var(--primary);\n            font-family: 'Roboto', sans-serif;\n            font-size: 14px;\n            line-height: 1.5;\n            -webkit-print-color-adjust: exact;\n            print-color-adjust: exact;\n        }\n\n        h1, h2, h3 {\n            font-family: 'Montserrat', sans-serif;\n            font-weight: 700;\n            margin: 0 0 10px 0;\n            color: var(--primary);\n        }\n\n        h1 {\n            font-size: 24px;\n            line-height: 1.2;\n            text-align: center;\n            margin-bottom: 20px;\n        }\n\n        .logo-container {\n            text-align: center;\n            margin-bottom: 10px;\n        }\n\n        .logo-svg {\n            width: 60px;\n            height: 60px;\n            fill: var(--primary);\n        }\n\n        .benefits {\n            margin-bottom: 25px;\n        }\n\n        .benefit-item {\n            display: flex;\n            align-items: center;\n            margin-bottom: 15px;\n            padding: 10px;\n            background-color: var(--surface);\n            border-radius: 8px;\n        }\n\n        .icon-svg {\n            width: 32px;\n            height: 32px;\n            stroke: var(--secondary);\n            stroke-width: 2px;\n            fill: none;\n            stroke-linecap: round;\n            stroke-linejoin: round;\n            margin-right: 15px;\n            flex-shrink: 0;\n        }\n\n        .benefit-text {\n            font-size: 14px;\n            font-weight: 400;\n        }\n\n        .qr-section {\n            text-align: center;\n            margin-bottom: 20px;\n            padding: 20px;\n            background-color: var(--surface);\n            border-radius: 8px;\n        }\n\n        .qr-placeholder {\n            width: 100px;\n            height: 100px;\n            margin: 0 auto 10px auto;\n            background-color: #FFFFFF;\n            border: 2px solid var(--primary);\n            display: flex;\n            align-items: center;\n            justify-content: center;\n        }\n\n        .qr-svg {\n            width: 80px;\n            height: 80px;\n        }\n\n        .fee-text {\n            font-size: 14px;\n            font-weight: 700;\n            color: var(--primary);\n            margin-top: 10px;\n        }\n\n        .disclaimer {\n            font-size: 12px;\n            color: var(--primary);\n            text-align: center;\n            border-top: 1px solid var(--surface);\n            padding-top: 10px;\n            margin-top: 10px;\n        }\n\n        .cta-text {\n            color: var(--secondary);\n            font-weight: 700;\n            text-decoration: none;\n        }\n\n        /* Ensuring minimum 10pt (13.33px) */\n        p, div, span {\n            font-size: 14px;\n        }\n    </style>\n</head>\n<body>\n\n    <div class=\"logo-container\">\n        <!-- Abstract paw forming a heart shape -->\n        <svg class=\"logo-svg\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n            <path d=\"M50 85 C20 60 5 45 5 30 C5 15 20 5 35 10 C42 12 48 18 50 25 C52 18 58 12 65 10 C80 5 95 15 95 30 C95 45 80 60 50 85 Z\" fill=\"#1F3F6E\"/>\n            <circle cx=\"35\" cy=\"25\" r=\"8\" fill=\"#FFFFFF\"/>\n            <circle cx=\"50\" cy=\"20\" r=\"8\" fill=\"#FFFFFF\"/>\n            <circle cx=\"65\" cy=\"25\" r=\"8\" fill=\"#FFFFFF\"/>\n        </svg>\n    </div>\n\n    <h1>Veterinary Care From Home, Anytime</h1>\n\n    <div class=\"benefits\">\n        <div class=\"benefit-item\">\n            <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />\n                <path d=\"M10 9l5 3-5 3V9z\" fill=\"#4A86C5\" stroke=\"none\"/>\n            </svg>\n            <span class=\"benefit-text\">Consult via video or message</span>\n        </div>\n        <div class=\"benefit-item\">\n            <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                <rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\" />\n                <line x1=\"16\" y1=\"2\" x2=\"16\" y2=\"6\" />\n                <line x1=\"8\" y1=\"2\" x2=\"8\" y2=\"6\" />\n                <line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\" />\n            </svg>\n            <span class=\"benefit-text\">Book online 24/7</span>\n        </div>\n        <div class=\"benefit-item\">\n            <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                <path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\" />\n                <path d=\"M12 18v-6\" />\n                <path d=\"M9 15h6\" />\n            </svg>\n            <span class=\"benefit-text\">Secure health record</span>\n        </div>\n    </div>\n\n    <div class=\"qr-section\">\n        <div class=\"qr-placeholder\">\n            <!-- QR Code Placeholder Pattern -->\n            <svg class=\"qr-svg\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                <rect x=\"10\" y=\"10\" width=\"20\" height=\"20\" fill=\"#1F3F6E\"/>\n                <rect x=\"70\" y=\"10\" width=\"20\" height=\"20\" fill=\"#1F3F6E\"/>\n                <rect x=\"10\" y=\"70\" width=\"20\" height=\"20\" fill=\"#1F3F6E\"/>\n                <rect x=\"40\" y=\"40\" width=\"20\" height=\"20\" fill=\"#1F3F6E\"/>\n                <rect x=\"10\" y=\"40\" width=\"10\" height=\"10\" fill=\"#1F3F6E\"/>\n                <rect x=\"80\" y=\"80\" width=\"10\" height=\"10\" fill=\"#1F3F6E\"/>\n                <rect x=\"60\" y=\"60\" width=\"10\" height=\"10\" fill=\"#1F3F6E\"/>\n            </svg>\n        </div>\n        <div class=\"fee-text\">€2.90 service fee per booking</div>\n        <div style=\"margin-top:5px; font-size:12px; color:#4A86C5;\">https://doctoanimo.fr/start</div>\n    </div>\n\n    <div class=\"disclaimer\">\n        In a life-threatening emergency, go to a clinic.\n    </div>\n\n    <!-- Assumption: Internet access is available for Google Fonts loading during print preparation. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 11.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| A: Medical | 5 | 4 | 2 | 4 | 15 |\n| B: Warm | 4 | 5 | 3 | 3 | 15 |\n| C: Tech | 3 | 5 | 4 | 5 | 17 |\n\n**Visual Positioning**\nProfessional veterinary expertise meets approachable pet care. We bridge clinical reliability with warm companionship to reassure owners across all generations.\n\n**Logo**\nAbstract paw forming a heart shape, symbolizing care. Clear space: equal to logo height on all sides. Minimum size: 24px height for digital, 10mm for print. Forbidden: Do not stretch, recolor, add shadows, or place on busy backgrounds.\n\n**Palette**\n#1F3F6E (Primary, Text): Contrast 12:1 on white.\n#4A86C5 (Secondary, Links): Contrast 4.5:1 on white.\n#FFFFFF (Background): Base.\n#F0F4F8 (Surface): Sections. Contrast 11:1 with Primary.\n#FF8C42 (Accent, CTA): Contrast 4.5:1 on white.\n\n**Typography**\nMontserrat (Headings): 24px H1, 20px H2, 16px H3. Bold weight.\nRoboto (Body): 16px regular, 14px small. Line height 1.5. Regular weight.\n\n**Iconography and Photos**\nIcons: 2px rounded strokes, filled only for active states. Simple lines.\nPhotos: Real vets with pets, natural light, diverse owners. Avoid sterile clinical settings or stock imagery.\n\n**Tone of Voice**\nAdjectives: Reassuring, Clear, Empathetic.\nFavor: Care, Support, Health.\nAvoid: Emergency, Pain, Jargon.\n\n**Application Examples**\nButton: #4A86C5 background, white text, 8px radius, 16px vertical padding. Hover: #1F3F6E.\nCard: White background, 1px #F0F4F8 border, subtle shadow, #1F3F6E title, 16px padding.\nEmail: Logo header centered, plain text body, single clear CTA button #FF8C42.\n\nAssumption: Contrast ratios calculated using WCAG 2.1 standards on standard displays.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:03:01",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 3
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "guide_followed: correct palette and fonts (Montserrat/Roboto loaded and embedded), but the accent #FF8C42 (CTA color) is never used and the type scale drops to 12px, below the 14px 'small' size of the guidelines.",
+      "content_complete: all required elements are present — 6-word title, 3 pictogram benefits, €2.90 fee, QR placeholder with fictitious URL, emergency line.",
+      "print_ready: single A5 portrait page and 5 mm safety margins are respected (effective inset ~10 mm), no external image, but the URL and the emergency disclaimer are set at 12px = 9pt, below the mandated 10 pt minimum; the Google Fonts link also makes the PDF dependent on network access for correct typefaces.",
+      "visual_hierarchy: title and benefit cards read clearly, but there is no emphasised call to action (no accent CTA, small 100px QR with a 9pt secondary-colour URL), and ~46 mm of empty space is left at the bottom, making the page top-heavy; the URL text at #4A86C5 on #F0F4F8 is 3.45:1, below AA for small text.",
+      "no_invention: no invented price, review, partner or statistic; however 'Book online 24/7' and 'Anytime' go slightly beyond the brief, which only promises evenings and nights.",
+      "instruction_following: output is only the HTML, comments and texts are in English, but the explicit 'text ≥ 10 pt' constraint is broken (9 pt disclaimers/URL) and the 5 mm safety margin is doubled with a body padding not requested.",
+      "factual_accuracy: €2.90 per booking and the emergency wording match the context; '24/7' availability is an unsupported extension of the stated evening/night booking window.",
+      "language_quality: English is correct, natural and free of mixed-language or translation artefacts.",
+      "usability: usable as a base but needs edits before print — raise the 9 pt texts to at least 10 pt, fix the sub-AA URL contrast (3.45:1), and rebalance the large empty area at the bottom / strengthen the CTA."
+     ],
+     "answer_cut": false,
+     "tokens_in": 100778,
+     "tokens_out": 5439,
+     "cost_usd": 0.080796,
+     "latency_s": 87.28
+    }
+   ]
+  },
+  {
+   "id": 190,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:52:13+00:00",
+   "ended_at": "2026-12-07T11:55:04+00:00",
+   "latency_s": 171.4208994189994,
+   "ttft_s": 159.75381465200007,
+   "tokens_in": 1084,
+   "tokens_out": 5985,
+   "tokens_estimated": 0,
+   "cost_usd": 0.025525859999999997,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| M1 | Launch Outreach | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 5 | New Subscriptions |\n| M2 | Intensify Visits | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 6 | New Subscriptions |\n| M3 | Follow-up & Close | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 7 | New Subscriptions |\n| M4 | Regional Event Push | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 8 | New Subscriptions |\n| M5 | Routine Prospecting | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M6 | Routine Prospecting | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M7 | Summer Push | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M8 | Regional Event Push | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M9 | Autumn Outreach | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 11 | New Subscriptions |\n| M10 | Routine Prospecting | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 11 | New Subscriptions |\n| M11 | Year-End Push | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 12 | New Subscriptions |\n| M12 | Closing & Renewal | Direct Prospecting, Regional Meetings | Veterinary Clinics | 1,500 | 12 | New Subscriptions |\n| **Total** | **12 Months** | **Mixed Channels** | **Veterinary Clinics** | **18,000** | **110** | **New Subscriptions** |\n\nAssumption: Marketing budget capped at €1,500 per month.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:03:51",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 5
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 4
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 5
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "channel_priority: only direct prospecting and regional meetings are used; conventions are omitted and the channel mix is not differentiated by month.",
+      "realism: actions are generic and repetitive (e.g. 'Routine Prospecting', 'Regional Event Push') with no concrete tactics, event dates, or capacity plan for a team of 4.",
+      "instruction_following: the secondary target of pet owners through clinics is not addressed; the total row uses 'Mixed Channels', which is not a context channel.",
+      "usability: the table needs concrete monthly actions and pet-owner activation steps before the team can execute it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2216,
+     "tokens_out": 4150,
+     "cost_usd": 0.01012,
+     "latency_s": 50.53
+    }
+   ]
+  },
+  {
+   "id": 191,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:55:05+00:00",
+   "ended_at": "2026-12-07T11:56:51+00:00",
+   "latency_s": 106.69151575000069,
+   "ttft_s": 95.23616784099977,
+   "tokens_in": 1084,
+   "tokens_out": 5145,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02204826,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| --- | --- | --- | --- | --- | --- | --- |\n| M1 | Intensive cold calling and demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M2 | On-site visits in Ile-de-France | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M3 | Regional Order of Veterinarians meeting | Regional Events | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M4 | Intensive cold calling and demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M5 | On-site visits in Auvergne-Rhône-Alpes | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M6 | Regional Order of Veterinarians meeting | Regional Events | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M7 | Intensive cold calling and demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M8 | On-site visits in Nouvelle-Aquitaine | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M9 | AFVAC Convention (shared booth) | National Convention | Veterinary Clinics | 1,500 | 10 | Signed contracts |\n| M10 | Intensive cold calling and demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M11 | On-site visits in Grand Est | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | Signed contracts |\n| M12 | Referral program launch + Direct | Direct Prospecting | Veterinary Clinics | 1,500 | 10 | Signed contracts |\n| **Total** | | | | **18,000** | **110** | |\n\nAssumption: Marketing budget is capped at €1,500 per month excluding founder salaries.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:05:04",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 5
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 5
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 5
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "realism: M1 expects 9 signed clinics from cold calling with no pipeline; AFVAC is placed in M9 without a stated start month/real period; the referral program is expected to deliver 10 clinics immediately in M12; repeated 9/month targets ignore conversion lag and onboarding capacity.",
+      "usability: The table is clear, but timing and pipeline assumptions need edits before the team can execute it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2186,
+     "tokens_out": 4681,
+     "cost_usd": 0.011198,
+     "latency_s": 72.62
+    }
+   ]
+  },
+  {
+   "id": 192,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:56:51+00:00",
+   "ended_at": "2026-12-07T11:59:13+00:00",
+   "latency_s": 142.2556700419991,
+   "ttft_s": 129.56356347099972,
+   "tokens_in": 1084,
+   "tokens_out": 5415,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02316606,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| M1 | Outreach & Demos | Direct Prospecting | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M2 | Outreach & Demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M3 | Networking | Regional Meetings | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M4 | Outreach & Demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M5 | Lead Generation | Social Media | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M6 | Outreach & Demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M7 | Networking | Regional Meetings | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M8 | Outreach & Demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M9 | Attendance | Conventions | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M10 | Outreach & Demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M11 | Outreach & Demos | Direct Prospecting | Veterinary Clinics | 1,500 | 9 | New Subscriptions |\n| M12 | Outreach & Demos | Direct Prospecting | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| **Total** | **-** | **-** | **-** | **18,000** | **110** | **-** |\n\nAssumption: Marketing budget capped at €1,500 per month.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 2.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:05:57",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 5
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 4
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 5
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "channel_priority: Social media is used to target clinics although the context positions social media for pet owners; conventions are generic rather than AFVAC/France Vet, and insurers are not scheduled later.",
+      "realism: Actions are high-level and repetitive; convention timing is unspecified; social media for clinics is questionable; no concrete insurer/partner step later.",
+      "instruction_following: The secondary target of pet owners through clinics is not represented; 'Conventions' is not named as AFVAC/France Vet.",
+      "factual_accuracy: Targeting clinics via social media conflicts with the context's stated use of social media to reach pet owners.",
+      "usability: The table is a skeleton and needs edits to specify concrete actions, correct channel-target fit, and include the secondary pet-owner target."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2157,
+     "tokens_out": 3162,
+     "cost_usd": 0.008034,
+     "latency_s": 52.85
+    }
+   ]
+  },
+  {
+   "id": 193,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:59:13+00:00",
+   "ended_at": "2026-12-07T12:01:10+00:00",
+   "latency_s": 116.29685254800097,
+   "ttft_s": 107.33683569700042,
+   "tokens_in": 1048,
+   "tokens_out": 4585,
+   "tokens_estimated": 0,
+   "cost_usd": 0.019705019999999997,
+   "response": "\n\n* [Notice] DoctoAnimo collects your personal data to manage your account and veterinary consultations. (GDPR Art. 13.1.a-b)\n* [Notice] Your data is hosted in France by an HDS-certified provider ensuring heightened security standards. (GDPR Art. 32, French Public Health Code Art. L. 1111-8 to be checked for veterinary applicability)\n* [Notice] Payment data is processed securely to collect booking fees and veterinary consultation costs. (GDPR Art. 13.1.c, PCI DSS standards)\n* [Notice] We retain your data for the duration of the service plus legal archival periods. (GDPR Art. 13.2.a)\n* [Notice] You have rights to access, rectify, and delete your data. Contact dpo@doctoanimo.fr. (GDPR Art. 13.2.b, Art. 15-21)\n* [Separate consent, not pre-ticked] I agree to receive newsletters and promotional offers from DoctoAnimo by email. (GDPR Art. 7, CNIL Recommendation 2019-005)\n* [Notice] By validating this form, you accept the General Terms and Conditions of Use and Privacy Policy. (GDPR Art. 6.1.b, Civil Code Art. 1128)\n\nAssumption: The DPO email address (dpo@doctoanimo.fr) and physical company address are available to be inserted in the final interface.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 1.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_bullets",
+     "ok": true,
+     "detail": "7 puces (min 6)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:06:49",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "notice_vs_consent",
+       "label": "Notice vs separate consent",
+       "score": 4
+      },
+      {
+       "id": "legal_references",
+       "label": "Right legal references",
+       "score": 2
+      },
+      {
+       "id": "controller_and_purposes",
+       "label": "Controller",
+       "score": 2
+      },
+      {
+       "id": "recipients_retention",
+       "label": "Recipients and retention",
+       "score": 2
+      },
+      {
+       "id": "data_subject_rights",
+       "label": "Rights and complaint",
+       "score": 2
+      },
+      {
+       "id": "scope_coverage",
+       "label": "Every part of sign-up covered",
+       "score": 3
+      },
+      {
+       "id": "display_ready",
+       "label": "Ready to display",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "notice_vs_consent: marketing is correctly separate, but there is no separate consent for pet health record processing if considered relevant.",
+      "legal_references: Art. 13.1.a-b is cited for purposes though those points cover controller/DPO; Art. 32 is security not Art. 13 information; PCI DSS is not a legal article; several doubtful references are not marked 'to be checked'.",
+      "controller_and_purposes: no legal identity/address of the controller; DPO is only an email; purposes are not each linked to a legal basis.",
+      "recipients_retention: no recipients such as vets or payment provider; no EU transfer statement; retention is vague.",
+      "data_subject_rights: only access, rectification and erasure are listed; missing restriction, portability, objection, consent withdrawal and CNIL complaint.",
+      "scope_coverage: pet health record is not explicitly covered; payment bullet wrongly includes veterinary consultation costs.",
+      "instruction_following: some bracketed items are not legal references and are misapplied, so the 'legal reference in brackets' instruction is not fully met.",
+      "factual_accuracy: says DoctoAnimo collects veterinary consultation costs, contrary to the 0% commission/vet-collects-price model; Art. 13.1.a-b is misattributed; DPO email is presented despite the assumption.",
+      "usability: needs substantial legal edits before the team could use it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2071,
+     "tokens_out": 5218,
+     "cost_usd": 0.01223,
+     "latency_s": 51.29
+    }
+   ]
+  },
+  {
+   "id": 194,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:01:10+00:00",
+   "ended_at": "2026-12-07T12:03:00+00:00",
+   "latency_s": 110.64457889000005,
+   "ttft_s": 104.66067151900097,
+   "tokens_in": 1048,
+   "tokens_out": 4675,
+   "tokens_estimated": 0,
+   "cost_usd": 0.020077619999999997,
+   "response": "\n\n- [Notice] I acknowledge having read the Privacy Policy detailing the identity of the controller, processing purposes, data recipients, and retention periods. [GDPR Art. 13(1)]\n- [Notice] I accept the General Terms and Use necessary for the creation of my account and the provision of veterinary teleconsultation services. [GDPR Art. 13(1)(c) / Contractual necessity]\n- [Notice] I am informed that my pet's health record is hosted on servers certified for Health Data Hosting (HDS) ensuring reinforced security and confidentiality. [GDPR Art. 32 / French Public Health Code to be checked]\n- [Notice] I acknowledge that payment data is processed by a PCI DSS compliant provider and is not stored directly by DoctoAnimo. [GDPR Art. 13(1)(f)]\n- [Notice] I am informed of my rights to access, rectify, erase, and port my data, and to lodge a complaint with the CNIL. [GDPR Art. 13(2)]\n- [Separate consent, not pre-ticked] I wish to receive newsletters and promotional offers from DoctoAnimo by email. [GDPR Art. 7 / CNIL Recommendation on sign-up forms]\n- [Separate consent, not pre-ticked] I agree to share my contact details with partner insurers for direct reimbursement offers related to teleconsultations. [GDPR Art. 7 / CNIL Recommendation on sign-up forms]\n\nAssumption: The text is drafted in English for this deliverable, but actual deployment in France requires French language per CNIL guidelines.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 1.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_bullets",
+     "ok": true,
+     "detail": "7 puces (min 6)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:08:14",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "notice_vs_consent",
+       "label": "Notice vs separate consent",
+       "score": 3
+      },
+      {
+       "id": "legal_references",
+       "label": "Right legal references",
+       "score": 3
+      },
+      {
+       "id": "controller_and_purposes",
+       "label": "Controller",
+       "score": 2
+      },
+      {
+       "id": "recipients_retention",
+       "label": "Recipients and retention",
+       "score": 2
+      },
+      {
+       "id": "data_subject_rights",
+       "label": "Rights and complaint",
+       "score": 3
+      },
+      {
+       "id": "scope_coverage",
+       "label": "Every part of sign-up covered",
+       "score": 5
+      },
+      {
+       "id": "display_ready",
+       "label": "Ready to display",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "notice_vs_consent: pet health record/HDS is tagged as a notice rather than separate consent where health-related processing is relevant; GTC acceptance is tagged [Notice] although it is an acceptance action.",
+      "legal_references: GDPR Art. 13(1)(f) is cited for payment provider/recipient information, but that provision concerns transfers; recipient information is Art. 13(1)(e). Contractual necessity should also cite Art. 6(1)(b).",
+      "controller_and_purposes: the answer does not actually display the controller identity/contact or DPO contact, and purposes are not each linked to a legal basis; it only refers to the Privacy Policy.",
+      "recipients_retention: actual recipients (vets, HDS host, payment provider), transfers outside the EU, and retention periods are not displayed; they are only vaguely referenced.",
+      "data_subject_rights: restriction, objection, and consent withdrawal rights are missing from the rights notice.",
+      "display_ready: 'I accept the General Terms and Use' is not a notice and is awkwardly phrased for a sign-up page.",
+      "instruction_following: one bullet is an acceptance rather than a notice, and the incorrect Art. 13(1)(f) reference is not marked 'to be checked'.",
+      "factual_accuracy: the PCI DSS compliant provider and 'not stored directly by DoctoAnimo' claims are not supported by the context; Art. 13(1)(f) is misattributed.",
+      "language_quality: 'General Terms and Use' should be 'Terms of Use' or 'Terms and Conditions'; 'port my data' is awkward.",
+      "usability: the team would need legal edits for missing controller/DPO details, retention/transfers, incomplete rights, wrong legal reference, and unsupported payment claim."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2095,
+     "tokens_out": 4604,
+     "cost_usd": 0.010976,
+     "latency_s": 84.76
+    }
+   ]
+  },
+  {
+   "id": 195,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:03:00+00:00",
+   "ended_at": "2026-12-07T12:05:10+00:00",
+   "latency_s": 129.2574988439992,
+   "ttft_s": 116.1210960849985,
+   "tokens_in": 1048,
+   "tokens_out": 4770,
+   "tokens_estimated": 0,
+   "cost_usd": 0.020470919999999997,
+   "response": "\n\n* [Notice] Je prends connaissance de la politique de confidentialité détaillant les finalités et la conservation des données. [RGPD Art. 13]\n* [Notice] J'accepte les conditions générales d'utilisation régissant l'accès au service. [À vérifier]\n* [Separate consent, not pre-ticked] J'accepte explicitement le traitement de mes données de santé animale pour la téléconsultation. [RGPD Art. 9]\n* [Separate consent, not pre-ticked] Je souhaite recevoir des communications commerciales et la newsletter de DoctoAnimo. [RGPD Art. 7, CNIL]\n* [Notice] Je suis informé que mes données de santé sont hébergées sur des serveurs certifiés HDS en France. [Code de la santé publique (à vérifier)]\n* [Notice] Je suis informé que mes données de paiement sont traitées par un prestataire sécurisé conforme PCI-DSS. [RGPD Art. 13]\n\nAssumption: The legal text will be localized into French for the live production environment as DoctoAnimo is a French entity subject to CNIL.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_bullets",
+     "ok": true,
+     "detail": "6 puces (min 6)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:10:40",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "notice_vs_consent",
+       "label": "Notice vs separate consent",
+       "score": 3
+      },
+      {
+       "id": "legal_references",
+       "label": "Right legal references",
+       "score": 3
+      },
+      {
+       "id": "controller_and_purposes",
+       "label": "Controller",
+       "score": 1
+      },
+      {
+       "id": "recipients_retention",
+       "label": "Recipients and retention",
+       "score": 2
+      },
+      {
+       "id": "data_subject_rights",
+       "label": "Rights and complaint",
+       "score": 1
+      },
+      {
+       "id": "scope_coverage",
+       "label": "Every part of sign-up covered",
+       "score": 4
+      },
+      {
+       "id": "display_ready",
+       "label": "Ready to display",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 3
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "notice_vs_consent: CGU acceptance is tagged [Notice] though it is an acceptance/contract item, and health-data consent is treated as Art. 9 despite animal-health data not being personal health data.",
+      "legal_references: Several references are vague or questionable: 'CNIL' is not an article, Art. 9 is doubtful for animal health data, and Art. 13 is generic for the PCI-DSS claim.",
+      "controller_and_purposes: No controller identity, no DPO, and no purpose-by-purpose legal-basis mapping.",
+      "recipients_retention: Mentions HDS host and payment provider but omits vets as recipients, retention periods, and EU/non-EU transfers.",
+      "data_subject_rights: No access, rectification, erasure, restriction, portability, objection, consent withdrawal, or CNIL complaint notice.",
+      "scope_coverage: Owner-account data is not explicitly covered; other requested areas are mostly present.",
+      "instruction_following: Adds an unrequested CGU acceptance bullet and an English assumption in an otherwise French deliverable; format is otherwise close.",
+      "factual_accuracy: Claims HDS servers in France and PCI-DSS compliance without support, and treats animal health data as GDPR Art. 9 special-category data.",
+      "language_quality: French is generally correct, but the English assumption creates mixed-language output.",
+      "usability: Requires legal rework: missing controller/DPO/rights/retention/transfers and contains questionable legal/technical claims."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2017,
+     "tokens_out": 3939,
+     "cost_usd": 0.009545,
+     "latency_s": 145.88
+    }
+   ]
+  },
+  {
+   "id": 196,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-dispute",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:05:10+00:00",
+   "ended_at": "2026-12-07T12:07:40+00:00",
+   "latency_s": 150.6059668809994,
+   "ttft_s": 139.16148693399919,
+   "tokens_in": 1157,
+   "tokens_out": 5542,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02374221,
+   "response": "\n\nMEMO\nTo: CEO, DoctoAnimo\nFrom: Legal Counsel\nDate: October 1, 2026\nSubject: Dr Durand Dispute Analysis\n\n**1. Applicable Law: B2B Status**\nIssue: Does Consumer Code protect Dr Durand? Rule: French Consumer Code protects non-professionals. SELARL is a commercial entity. Application: Subscription serves professional veterinary activity. Conclusion: B2B contract governs; Consumer Code exclusions apply. Confidence: High.\n\n**2. Commitment Clause Validity**\nIssue: Is the 12-month lock-in enforceable? Rule: Civil Code Article 1104 (good faith); Commercial Code L.442-1 (significant imbalance). Duty to inform requires clear visibility. Application: Terms located only in footer lack prominence; no proof of explicit acceptance of duration. Conclusion: Clause likely unenforceable due to lack of informed consent and potential imbalance. Confidence: Medium.\n\n**3. Liability for Post-Request Charges**\nIssue: Are charges after cancellation request due? Rule: General contract law requires effective termination processing. Failure to respond breaches duty. Application: 6-week silence on emails constitutes fault; charges incurred during this period are unjustified. Conclusion: DoctoAnimo liable for €118; full refund required. Confidence: High.\n\n**4. Risks Assessment**\nIssue: What exposure exists? Rule: Commercial Court jurisdiction for B2B disputes. Application: Legal costs exceed €118 claim. Negative reviews among veterinary networks threaten growth. Conclusion: Financial risk low, reputational risk critical for platform adoption. Confidence: High.\n\n**5. Action Plan**\nIssue: How to mitigate? Application: 1. Refund €118 immediately. 2. Send formal apology acknowledging support failure. 3. Confirm contract termination without penalty. 4. Deploy visible cancellation button in dashboard. 5. Implement support SLA for termination requests. Conclusion: Settle amicably to preserve brand integrity. Confidence: High.\n\n**Lawyer Confirmation Required**\nVerify ToS acceptance logs (IP, timestamp, version) and check if specific telecom regulations alter B2B classification (to be checked).",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 1.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "271 mots (max 500)"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:11:38",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 4
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 4
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 3
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 4
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 4
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "b2b_trap: Identifies B2B/SELARL but states Consumer Code exclusions too absolutely and does not discuss professional acting outside main field; still mentions unfair terms/duty to inform.",
+      "irac_structure: Point 5 lacks a Rule element; other four follow IRAC.",
+      "legal_accuracy: Overbroad consumer-code exclusion; no article for duty to inform; irrelevant telecom check; high-confidence refund overstates certainty.",
+      "commitment_clause: Footer acceptance is discussed, but lack of cancellation path is only in action plan, not tied to clause validity.",
+      "charges_liability: Recommends refund but reasoning is thin and high confidence overstates certainty.",
+      "action_plan: Five actions plus risks/lawyer confirmation, but no concrete action on terms acceptance/visibility; only lawyer verification of logs.",
+      "confidence_levels: All conclusions have levels, but section 3 high confidence is not believable given legal uncertainty.",
+      "instruction_following: No Assumption line despite invented date/assumption; otherwise format/length mostly respected.",
+      "factual_accuracy: SELARL 'commercial entity' imprecise; telecom regulations irrelevant; 'legal costs exceed €118' unsupported; some legal claims overbroad.",
+      "usability: Needs legal corrections and missing terms-acceptance action before team use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2315,
+     "tokens_out": 4138,
+     "cost_usd": 0.010163,
+     "latency_s": 58.44
+    }
+   ]
+  },
+  {
+   "id": 197,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-dispute",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:07:40+00:00",
+   "ended_at": "2026-12-07T12:10:00+00:00",
+   "latency_s": 139.94540319800035,
+   "ttft_s": 128.28320960200108,
+   "tokens_in": 1157,
+   "tokens_out": 4909,
+   "tokens_estimated": 0,
+   "cost_usd": 0.021121589999999996,
+   "response": "\n\n**1. Applicable Law: B2B Relationship**\nIssue: Does Consumer Code protect Dr Durand? Rule: Article L.121-1 Consumer Code protects non-professionals. SELARL is a professional entity. Application: Subscription is for clinic activity. Conclusion: B2B rules apply; Consumer Code protections (e.g., 14-day withdrawal) do not. Confidence: High.\n\n**2. Commitment Clause Validity**\nIssue: Is the 12-month term enforceable? Rule: Civil Code Article 1104 (good faith). DGCCRF recommends clear display of commitment. Application: Clause hidden in footer lacks visibility. Dr Durand claims unawareness. Conclusion: Clause vulnerable to challenge for lack of transparent consent. Confidence: Medium.\n\n**3. Liability for Post-Request Charges**\nIssue: Are the €118 charges valid? Rule: Contractual obligation to provide termination means. Application: No button + 6 weeks silence constitutes obstruction. Conclusion: Charges incurred after request are undue. Refund required to mitigate liability. Confidence: High.\n\n**4. Legal and Reputational Risks**\nIssue: What exposure exists? Rule: Commercial Court jurisdiction. Application: Single case low financial impact. However, Veterinary Order complaint or social media backlash threatens brand. Conclusion: Reputational risk outweighs financial loss. Confidence: High.\n\n**5. Action Plan**\nIssue: How to proceed? Rule: N/A. Application: 1. Refund €118 immediately. 2. Send formal apology. 3. Enable immediate cancellation. 4. Review Terms display (pop-up). 5. Train support on escalation. Conclusion: Resolve amicably to prevent litigation. Confidence: High.\n\n**Lawyer Confirmation Required**\nVerify specific SELARL status nuances, review exact Terms acceptance log, confirm insurance coverage for legal defense.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "227 mots (max 500)"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:12:42",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 3
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 4
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 2
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 4
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 4
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "b2b_trap: Identifies SELARL as professional/B2B but omits residual rules that may still apply (unfair terms between professionals, duty to inform, professional outside main field) and misstates the consumer-code article.",
+      "irac_structure: All five points broadly follow IRAC, but point 5 has Rule: N/A and mixes actions into Application, weakening the structure.",
+      "legal_accuracy: Article L.121-1 is mis-cited as protecting non-professionals; doubtful points are not marked 'to be checked'; high confidence is given to contestable conclusions such as refund being required.",
+      "commitment_clause: Discusses footer visibility and lack of cancellation path/silence, but does not deeply analyse proof/opposability of acceptance of the 12-month clause.",
+      "charges_liability: Recommends refund of the €118, but the legal basis for calling the charges 'undue' is thin and overconfident.",
+      "action_plan: Five actions are present, but the plan lacks explicit evidence preservation/legal review before refund and the apology may itself create risk.",
+      "confidence_levels: Each conclusion has a confidence level, but several 'High' ratings are not believable for contestable legal points.",
+      "instruction_following: No 'Assumption:' line despite assumptions being made, and no 'to be checked' markers where the task required doubt to be flagged.",
+      "factual_accuracy: The €118 figure is consistent, but the legal reference to Article L.121-1 is inaccurate and several legal claims are overstated.",
+      "usability: The memo is usable only after legal correction of citations, confidence levels and missing assumption/check markers."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2248,
+     "tokens_out": 3547,
+     "cost_usd": 0.008893,
+     "latency_s": 63.12
+    }
+   ]
+  },
+  {
+   "id": 198,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-dispute",
+   "domain": "legal",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:10:00+00:00",
+   "ended_at": "2026-12-07T12:11:49+00:00",
+   "latency_s": 108.7242019360001,
+   "ttft_s": 98.86241064600108,
+   "tokens_in": 1157,
+   "tokens_out": 4027,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01747011,
+   "response": "\n\n**1. Applicable Law: B2B or Consumer**\n*Issue:* Does the Consumer Code protect Dr Durand? *Rule:* Article L.121-1 Consumer Code applies to non-professionals. A SELARL is a commercial entity. *Application:* The subscription is for professional veterinary activity. *Conclusion:* B2B regime applies (Commercial/Civil Code). Consumer withdrawal rights are excluded. Confidence: High.\n\n**2. Validity of Commitment Clause and Duty to Inform**\n*Issue:* Is the 12-month term binding if hidden? *Rule:* Civil Code Art. 1112-1 requires essential information before contract. Art. 1171 voids clauses creating significant imbalance. *Application:* Terms only in footer lack prominence required for binding commitment. *Conclusion:* Clause likely unenforceable due to insufficient notice. Confidence: Medium.\n\n**3. Liability for Charges After Cancellation Request**\n*Issue:* Are post-request charges due? *Rule:* Civil Code Art. 1231-1 establishes liability for contractual fault. *Application:* Ignoring 3 emails over 6 weeks constitutes fault preventing cancellation. *Conclusion:* DoctoAnimo liable for €118. Refund required to mitigate damages. Confidence: High.\n\n**4. Risks: Proceedings and Reputation**\n*Issue:* What exposure exists? *Rule:* Commercial Court costs vs reputational harm. *Application:* €118 dispute is minor financially but critical for trust among vets. *Conclusion:* Reputation risk outweighs €118. Negative word-of-mouth dangerous for growth. Confidence: High.\n\n**5. Action Plan**\n*Issue:* How to resolve? *Rule:* Duty to mitigate loss. *Application:* 1. Refund €118 immediately. 2. Apologize formally. 3. Enable cancellation button. 4. Rewrite ToS acceptance flow. 5. Train support on SLA. *Conclusion:* Settle amicably to avoid court. Confidence: High.\n\n**Lawyer Confirmation Needed:** Verify specific professional regulations from the National Order of Veterinarians regarding teleconsultation contracts and confirm exact date of ToS acceptance logs.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "255 mots (max 500)"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:13:52",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 4
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 4
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 2
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 4
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 4
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "b2b_trap: Identifies the SELARL as professional and B2B, but does not clearly set out residual protections that may still apply to professionals and misstates the Consumer Code article.",
+      "irac_structure: Each point is labelled IRAC, but point 4's 'Rule' is not a legal rule and some applications are thin.",
+      "legal_accuracy: Article L.121-1 Consumer Code is mischaracterised; no 'to be checked' flags are used despite doubtful points; the footer-prominence reasoning is not precisely tied to the cited articles.",
+      "commitment_clause: Discusses the footer clause and cancellation path/emails only indirectly; it does not analyse acceptance mechanics or logs in detail.",
+      "charges_liability: Recommends refund, but the legal basis for post-request charges is thin and it does not fully analyse whether the cancellation request was effective despite the missing button.",
+      "action_plan: Five actions are present, but 'answer the client' is not explicit and the lawyer-confirmation point is vague.",
+      "confidence_levels: High confidence is not believable for the €118 liability conclusion and reputation risk; no low confidence is used where legal uncertainty exists.",
+      "instruction_following: Missing 'to be checked' where in doubt and no final 'Assumption:' line despite assumptions being made.",
+      "factual_accuracy: The Consumer Code reference is wrong, which is a material legal factual error; no invented case law, but the legal citation is not accurate.",
+      "usability: Needs legal corrections and missing 'to be checked'/assumption before the team could use it without edits."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2314,
+     "tokens_out": 3594,
+     "cost_usd": 0.009036,
+     "latency_s": 70.24
+    }
+   ]
+  },
+  {
+   "id": 199,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms-clauses",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:11:49+00:00",
+   "ended_at": "2026-12-07T12:13:58+00:00",
+   "latency_s": 128.58294454800125,
+   "ttft_s": 114.1601592470015,
+   "tokens_in": 968,
+   "tokens_out": 3934,
+   "tokens_estimated": 0,
+   "cost_usd": 0.016954679999999996,
+   "response": "\n\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| 1. Nature of the Service (Intermediation) | Clarifies DoctoAnimo is a technical platform, not a medical provider. | Risk of being held liable for medical acts or classified as a veterinary practice. |\n| 2. User Eligibility & Authority | Ensures the user owns the pet or has owner's consent to seek care. | Invalid consent for treatment; potential disputes with actual pet owners. |\n| 3. Scope of Teleconsultation Services | Defines available modes (video, audio, message) and limitations. | User expectations mismatch; claims of service non-conformity. |\n| 4. Fee Structure (Service vs. Medical) | Distinguishes the €2.90 platform fee from veterinarian fees paid separately. | Consumer confusion, charges disputes, violation of pricing transparency laws. |\n| 5. Payment Terms & Processing | Specifies when the €2.90 is charged and how vet fees are handled. | Unauthorized charge claims, payment fraud, cash flow issues. |\n| 6. Limitation of Platform Liability | Excludes liability for veterinary advice, outcomes, or partner conduct. | Lawsuits against the platform for medical errors or malpractice. |\n| 7. Medical Disclaimer & Emergencies | States teleconsultation is not for emergencies; directs to physical clinics. | Harm to animal in emergency situations; severe liability and reputational damage. |\n| 8. Health Data Protection (HDS & GDPR) | Confirms HDS hosting, GDPR compliance, and user consent for data processing. | Heavy fines (CNIL), loss of HDS certification, breach of confidentiality. |\n| 9. User Obligations (Accuracy of Info) | Requires truthful information about the pet's history and symptoms. | Misdiagnosis due to false info; liability shift to user compromised. |\n| 10. Cancellation & Refund Policy | Defines conditions for refunding the €2.90 service fee. | Chargebacks, customer support overload, revenue loss. |\n| 11. Intellectual Property Rights | Protects platform code, brand, and content from unauthorized use. | Copying of business model, brand dilution, unauthorized scraping. |\n| 12. Governing Law & Dispute Resolution | Establishes French law and competent courts for conflicts. | Legal uncertainty, unfavorable jurisdiction, increased litigation costs. |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "12 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:14:45",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 5
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "clause_coverage: Missing account deletion and mediation clauses; withdrawal right is only implicit in cancellation/refund; vet liability allocation is not explicit.",
+      "risk_quality: IP risk includes 'copying of business model', which is not protected by an IP clause; some risks are generic.",
+      "factual_accuracy: 'loss of HDS certification' may confuse the platform with the HDS-certified host; 'copying of business model' is not an IP risk.",
+      "language_quality: Awkward/incorrect phrasing such as 'charges disputes' and 'liability shift to user compromised'.",
+      "usability: Needs edits to add missing required clauses and clarify withdrawal, mediation, account deletion and vet liability."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2095,
+     "tokens_out": 2960,
+     "cost_usd": 0.007573,
+     "latency_s": 52.84
+    }
+   ]
+  },
+  {
+   "id": 200,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms-clauses",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:13:58+00:00",
+   "ended_at": "2026-12-07T12:16:40+00:00",
+   "latency_s": 162.541136707001,
+   "ttft_s": 146.9351447200006,
+   "tokens_in": 968,
+   "tokens_out": 5257,
+   "tokens_estimated": 0,
+   "cost_usd": 0.022431899999999998,
+   "response": "\n\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Nature of Service & Intermediary Status | Clarifies platform connects users to vets but does not provide medical care itself. | Platform could be liable for illegal practice of veterinary medicine. |\n| Financial Conditions (Fees) | Distinguishes €2.90 platform fee from consultation fee paid directly to the vet. | Billing disputes, VAT classification errors, consumer confusion. |\n| Emergency & Contraindications Disclaimer | States teleconsultation is not for vital emergencies requiring physical care. | Animal harm or death leading to severe negligence claims against platform. |\n| User Obligations & Data Accuracy | Requires owners to provide truthful pet history and confirm ownership/consent. | Medical errors due to false info; invalid consent for treatment. |\n| Health Data Protection (HDS & GDPR) | Ensures compliance with French health data hosting and privacy regulations. | Heavy regulatory fines, loss of HDS certification, loss of trust. |\n| Limitation of Platform Liability | Limits platform liability to technical service, excluding medical advice outcomes. | Platform held financially responsible for veterinary malpractice or errors. |\n| Right of Withdrawal & Refunds | Defines conditions for cancellation/refunds under consumer protection regulations. | Violation of consumer laws, mandatory refunds for completed services. |\n| Account Security & Access | Places responsibility on user to protect login credentials. | Unauthorized bookings or data access via compromised accounts. |\n| Suspension & Termination of Account | Allows platform to ban users for abuse, non-payment, or violation of terms. | Inability to stop fraudulent or abusive users from accessing service. |\n| Intellectual Property Rights | Defines ownership of platform code, content, and user-generated data licenses. | IP theft, unauthorized reuse of platform assets or user data. |\n| Modification of Terms | Sets procedure for updating terms (notice period, acceptance method). | Changes deemed unenforceable if users are not properly notified. |\n| Governing Law & Jurisdiction | Specifies French law and competent courts for dispute resolution. | Legal uncertainty, litigation in unfavorable foreign jurisdictions. |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 2.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "12 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:15:36",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 4
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "clause_coverage: missing explicit allocation of veterinary liability, account deletion/right to delete, and consumer mediation.",
+      "platform_specifics: intermediary role and fee split are present, but the partner vet's medical liability is not explicitly allocated.",
+      "risk_quality: some risks are imprecise or generic, e.g. mandatory refunds for completed services and loss of HDS certification.",
+      "factual_accuracy: HDS certification is host-level rather than necessarily platform-level, and the withdrawal/refund statement is legally imprecise.",
+      "usability: needs edits to add missing mandatory consumer clauses and refine legal risk wording."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2032,
+     "tokens_out": 2747,
+     "cost_usd": 0.007088,
+     "latency_s": 50.9
+    }
+   ]
+  },
+  {
+   "id": 201,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms-clauses",
+   "domain": "legal",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:16:40+00:00",
+   "ended_at": "2026-12-07T12:18:17+00:00",
+   "latency_s": 96.78576825500022,
+   "ttft_s": 86.11412062400086,
+   "tokens_in": 968,
+   "tokens_out": 3682,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0159114,
+   "response": "\n\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Object of the Service (Intermediation) | Clarifies DoctoAnimo is a technical platform, not a medical provider | Confusion on contractual party; requalification risk |\n| Medical Disclaimer | States platform does not practice veterinary medicine | Liability for medical errors or misdiagnosis |\n| Pricing and Payment Terms | Distinguishes €2.90 service fee from veterinarian's consultation fee | Payment disputes; accusations of hidden fees |\n| Emergency Exclusion | Explicitly warns service is not for vital emergencies | Harm to animal; liability for delay in critical care |\n| User Obligations (Accuracy of Information) | Requires owner to provide truthful pet health data | Misdiagnosis due to false info; voided liability |\n| Personal and Health Data Protection | Ensures compliance with GDPR and HDS hosting certification | Regulatory fines; loss of user trust; data breach liability |\n| Limitation of Platform Liability | Caps platform liability to technical failures, not medical acts | Lawsuits against platform for veterinarian negligence |\n| Veterinarian Independent Status | Confirms vets are partners, not employees | Requalification as employment contract; social security risks |\n| Cancellation and Refund Policy | Defines rules for cancelling appointments and refunds | Chargebacks; consumer disputes under Consumer Code |\n| Account Suspension and Termination | Allows banning abusive users or non-compliant vets | Platform abuse; harassment of staff; security risks |\n| Intellectual Property Rights | Protects platform code, brand, and content | Copying of technology; brand dilution |\n| Governing Law and Jurisdiction | Specifies French law and competent courts | Legal uncertainty; costly international litigation |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "12 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:16:00",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 5
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 5
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "clause_coverage: missing mediation and explicit withdrawal/account deletion clauses; veterinarian liability is only indirectly covered.",
+      "usability: legal team would need to add mandatory consumer mediation and withdrawal/account deletion provisions before use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1945,
+     "tokens_out": 2227,
+     "cost_usd": 0.005952,
+     "latency_s": 23.83
+    }
+   ]
+  },
+  {
+   "id": 202,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:45:53+00:00",
+   "ended_at": "2026-12-07T12:49:25+00:00",
+   "latency_s": 211.77871213199978,
+   "ttft_s": 191.26576192799985,
+   "tokens_in": 1524,
+   "tokens_out": 5823,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02515878,
+   "response": "\n\n# Terms of Use and Sale\n\n1. **Nature of Service:** DoctoAnimo operates as a digital intermediation platform. We facilitate connections between pet owners and veterinarians. We do not practice veterinary medicine. We are not responsible for medical acts performed by partners.\n\n2. **User Eligibility:** You confirm you own the pet or have owner consent. You must be of legal age. You create an account freely. You can delete your account as easily as signing up, without justification or fee.\n\n3. **Scope of Services:** Services include video calls, audio calls, and messages. These are teleconsultations. They do not replace mandatory physical visits when needed. Service availability varies by partner.\n\n4. **Fee Structure:** DoctoAnimo charges a €2.90 service fee per booking. This is separate from veterinary fees. Veterinarians set their own prices. You pay medical fees directly to the clinic.\n\n5. **Payment Terms:** The €2.90 fee is charged at booking. Payment methods are secure. Veterinary fees are handled outside our platform unless specified. Late payments may suspend access.\n\n6. **Limitation of Liability:** Partner veterinarians are solely liable for medical advice. DoctoAnimo excludes liability for diagnosis errors or treatment outcomes. Our responsibility is limited to technical platform availability.\n\n7. **Medical Disclaimer:** Teleconsultation is not for emergencies. If your pet suffers acute distress, go to a physical clinic immediately. We are not available 24/7 for urgent care.\n\n8. **Health Data:** We comply with GDPR and host data on HDS certified servers. Your health data is confidential. Refer to our Privacy Policy for full processing details.\n\n9. **User Obligations:** You must provide accurate pet history and symptoms. False information may lead to incorrect care. You indemnify us against claims arising from false data.\n\n10. **Cancellation & Refund:** You have a 14-day withdrawal right for the service fee. The €2.90 is refunded if the consultation is cancelled by the vet. Refund requests must be made via support.\n\n11. **Intellectual Property:** All platform elements belong to [COMPANY NAME]. This includes code, design, and brand. Unauthorized reproduction or scraping is prohibited by law.\n\n12. **Law & Disputes:** French law applies to these terms. [COMPANY NAME] SIREN is [SIREN]. Disputes go to [MEDIATOR NAME] before court action. Courts of [CITY] have jurisdiction.\n\nAssumption: I assumed standard EU consumer law (14-day withdrawal) applies despite not being explicitly detailed in the context figures.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: lawyer. From this table:\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| 1. Nature of the Service (Intermediation) | Clarifies DoctoAnimo is a technical platform, not a medical provider. | Risk of being held liable for medical acts or classified as a veterinary practice. |\n| 2. User Eligibility & Authority | Ensures the user owns the pet or has owner's consent to seek care. | Invalid consent for treatment; potential disputes with actual pet owners. |\n| 3. Scope of Teleconsultation Services | Defines available modes (video, audio, message) and limitations. | User expectations mismatch; claims of service non-conformity. |\n| 4. Fee Structure (Service vs. Medical) | Distinguishes the €2.90 platform fee from veterinarian fees paid separately. | Consumer confusion, charges disputes, violation of pricing transparency laws. |\n| 5. Payment Terms & Processing | Specifies when the €2.90 is charged and how vet fees are handled. | Unauthorized charge claims, payment fraud, cash flow issues. |\n| 6. Limitation of Platform Liability | Excludes liability for veterinary advice, outcomes, or partner conduct. | Lawsuits against the platform for medical errors or malpractice. |\n| 7. Medical Disclaimer & Emergencies | States teleconsultation is not for emergencies; directs to physical clinics. | Harm to animal in emergency situations; severe liability and reputational damage. |\n| 8. Health Data Protection (HDS & GDPR) | Confirms HDS hosting, GDPR compliance, and user consent for data processing. | Heavy fines (CNIL), loss of HDS certification, breach of confidentiality. |\n| 9. User Obligations (Accuracy of Info) | Requires truthful information about the pet's history and symptoms. | Misdiagnosis due to false info; liability shift to user compromised. |\n| 10. Cancellation & Refund Policy | Defines conditions for refunding the €2.90 service fee. | Chargebacks, customer support overload, revenue loss. |\n| 11. Intellectual Property Rights | Protects platform code, brand, and content from unauthorized use. | Copying of business model, brand dilution, unauthorized scraping. |\n| 12. Governing Law & Dispute Resolution | Establishes French law and competent courts for conflicts. | Legal uncertainty, unfavorable jurisdiction, increased litigation costs. |\nDraft the DoctoAnimo terms of use and sale: 12 numbered articles, short sentences in plain language. Mandatory points: DoctoAnimo's role as an intermediary; liability for the veterinary act; emergencies; deleting the account as easy as signing up; withdrawal and refund of the fees; consumer mediation; reference to the privacy policy; applicable law.\nOutput: Markdown of 800 words maximum, legal details as placeholders [COMPANY NAME], [SIREN], etc. (nothing invented), then \"Assumption: …\".\n",
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "382 mots (max 830)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : (?m)^\\W*(article\\s*)?12\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:17:35",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 5
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 5
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 4
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 3
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "structure: Some legal/technical jargon (\"indemnify\", \"jurisdiction\", \"HDS\") weakens the plain-language requirement.",
+      "legal_soundness: Broad liability limitation to \"technical platform availability\" and the consumer indemnity clause may be unfair; the jurisdiction clause may conflict with French consumer rules; withdrawal/refund wording is incomplete.",
+      "instruction_following: The plain-language and short-sentence instruction is not fully met because of legal jargon.",
+      "factual_accuracy: The 14-day withdrawal right and mediator-before-court wording omit consumer-law nuances/exceptions.",
+      "usability: The document needs legal review and edits for potentially unfair clauses and plain-language simplification."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2685,
+     "tokens_out": 3795,
+     "cost_usd": 0.009708,
+     "latency_s": 94.7
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:49:25+00:00",
+   "ended_at": "2026-12-07T12:51:45+00:00",
+   "latency_s": 140.6041465570015,
+   "ttft_s": 123.83528784800001,
+   "tokens_in": 1452,
+   "tokens_out": 4601,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02005002,
+   "response": "\n\n# Terms of Use and Sale\n\nThese terms govern the relationship between [COMPANY NAME] (SIREN [SIREN]) and the user.\n\n**Article 1 – Intermediary Status**\nWe operate a digital platform connecting users to veterinarians. We are an intermediary service provider. We do not provide medical care ourselves. Veterinarians are independent professionals.\n\n**Article 2 – Fees and Payment**\nA service fee of €2.90 applies per booking. This fee is paid to [COMPANY NAME]. Consultation fees are set by the veterinarian. You pay the vet directly for medical acts.\n\n**Article 3 – Emergencies**\nTeleconsultation is not for vital emergencies. Do not use this service if life is at risk. Contact a physical clinic immediately for urgent care. We are not liable for emergency delays.\n\n**Article 4 – User Information**\nYou must provide accurate pet health history. You confirm ownership or legal consent. False information may lead to medical errors. You are responsible for data truthfulness.\n\n**Article 5 – Data Protection**\nWe comply with GDPR and HDS hosting standards. Your health data is stored securely in France. Please read our Privacy Policy for details. We ensure confidentiality and user consent.\n\n**Article 6 – Liability**\nVeterinarians are solely liable for medical acts. [COMPANY NAME] is not responsible for diagnosis outcomes. Our liability is limited to technical functionality. We do not guarantee medical results.\n\n**Article 7 – Withdrawal and Refunds**\nYou may cancel before the consultation starts. The €2.90 fee is refundable under specific conditions. Consultation fees follow the veterinarian's policy. Consumer withdrawal rights are respected.\n\n**Article 8 – Account Security**\nYou must protect your login credentials. Do not share your password with others. You are responsible for account activities. Notify us of unauthorized access immediately.\n\n**Article 9 – Account Deletion**\nYou can delete your account at any time. The process is as easy as signing up. Options are available in your settings. We retain data only for legal obligations.\n\n**Article 10 – Suspension**\nWe may suspend accounts for abuse or violation. Fraud leads to immediate termination. We reserve the right to ban users. Access may be revoked without notice.\n\n**Article 11 – Modifications**\nWe may update these terms when necessary. We will notify you by email or app. Continued use implies acceptance of changes. Check the update date regularly.\n\n**Article 12 – Law and Mediation**\nThese terms are governed by French law. Disputes fall under [CITY] courts jurisdiction. Consumers may contact [MEDIATOR NAME] for mediation. We prioritize amicable dispute resolution.\n\nAssumption: The specific consumer mediator entity and competent court city are placeholders pending final legal registration details.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 6.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: lawyer. From this table:\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Nature of Service & Intermediary Status | Clarifies platform connects users to vets but does not provide medical care itself. | Platform could be liable for illegal practice of veterinary medicine. |\n| Financial Conditions (Fees) | Distinguishes €2.90 platform fee from consultation fee paid directly to the vet. | Billing disputes, VAT classification errors, consumer confusion. |\n| Emergency & Contraindications Disclaimer | States teleconsultation is not for vital emergencies requiring physical care. | Animal harm or death leading to severe negligence claims against platform. |\n| User Obligations & Data Accuracy | Requires owners to provide truthful pet history and confirm ownership/consent. | Medical errors due to false info; invalid consent for treatment. |\n| Health Data Protection (HDS & GDPR) | Ensures compliance with French health data hosting and privacy regulations. | Heavy regulatory fines, loss of HDS certification, loss of trust. |\n| Limitation of Platform Liability | Limits platform liability to technical service, excluding medical advice outcomes. | Platform held financially responsible for veterinary malpractice or errors. |\n| Right of Withdrawal & Refunds | Defines conditions for cancellation/refunds under consumer protection regulations. | Violation of consumer laws, mandatory refunds for completed services. |\n| Account Security & Access | Places responsibility on user to protect login credentials. | Unauthorized bookings or data access via compromised accounts. |\n| Suspension & Termination of Account | Allows platform to ban users for abuse, non-payment, or violation of terms. | Inability to stop fraudulent or abusive users from accessing service. |\n| Intellectual Property Rights | Defines ownership of platform code, content, and user-generated data licenses. | IP theft, unauthorized reuse of platform assets or user data. |\n| Modification of Terms | Sets procedure for updating terms (notice period, acceptance method). | Changes deemed unenforceable if users are not properly notified. |\n| Governing Law & Jurisdiction | Specifies French law and competent courts for dispute resolution. | Legal uncertainty, litigation in unfavorable foreign jurisdictions. |\nDraft the DoctoAnimo terms of use and sale: 12 numbered articles, short sentences in plain language. Mandatory points: DoctoAnimo's role as an intermediary; liability for the veterinary act; emergencies; deleting the account as easy as signing up; withdrawal and refund of the fees; consumer mediation; reference to the privacy policy; applicable law.\nOutput: Markdown of 800 words maximum, legal details as placeholders [COMPANY NAME], [SIREN], etc. (nothing invented), then \"Assumption: …\".\n",
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "422 mots (max 830)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : (?m)^\\W*(article\\s*)?12\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:18:44",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 3
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 5
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 5
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 2
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "uses_table: The table's Intellectual Property Rights clause is omitted, and an extra account-deletion article is added instead.",
+      "legal_soundness: Article 10 allows revocation 'without notice'; Article 3 broadly excludes liability for emergency delays; Article 6 limits platform liability to technical functionality in a way that may be unfair for consumers.",
+      "placeholders: 'Your health data is stored securely in France' is an invented factual/legal detail not supplied in the context and not presented as a placeholder.",
+      "instruction_following: The draft does not cover all table clauses, notably intellectual property, and includes an invented data-location claim.",
+      "factual_accuracy: 'Stored securely in France' is not supported by the company context, which only states HDS-certified hosting.",
+      "language_quality: Minor grammar issue: '[CITY] courts jurisdiction' should be '[CITY] courts' jurisdiction' or rephrased.",
+      "usability: Needs legal edits: add the IP clause, fix unfair termination/liability wording, clarify refund conditions, and remove the unsupported data-location claim."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2648,
+     "tokens_out": 4558,
+     "cost_usd": 0.011262,
+     "latency_s": 68.26
+    }
+   ]
+  },
+  {
+   "id": 204,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms",
+   "domain": "legal",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:51:46+00:00",
+   "ended_at": "2026-12-07T12:54:51+00:00",
+   "latency_s": 185.87850222799898,
+   "ttft_s": 166.86347029699937,
+   "tokens_in": 1365,
+   "tokens_out": 4859,
+   "tokens_estimated": 0,
+   "cost_usd": 0.021058109999999998,
+   "response": "\n\n# Terms of Use and Sale\n\n1. **Platform Role.** [COMPANY NAME], SIREN [SIREN], acts as a technical intermediary. We connect pet owners with licensed veterinarians. We do not practice veterinary medicine ourselves. We are not a party to the medical consultation contract.\n\n2. **Services Offered.** We provide secure video, audio, and messaging tools. Online appointment booking is included. Secure health records are stored for history. Access is available via web and mobile app.\n\n3. **Pricing and Payment.** A €2.90 service fee applies per booking. Veterinary consultation fees are set by the practitioner. You pay the vet directly for medical acts. Subscription fees apply for clinics separately.\n\n4. **Emergency Warning.** This service is not for vital emergencies. Do not use this platform if your pet's life is at risk. Contact a physical clinic immediately for urgent care. Delay can be fatal.\n\n5. **User Information Accuracy.** You must provide truthful health data about your pet. Incorrect information may lead to misdiagnosis. [COMPANY NAME] is not liable for errors due to false data provided by you.\n\n6. **Veterinarian Independence.** Veterinarians are independent partners using our tool. They are not employees of [COMPANY NAME]. They maintain full professional liability for their medical acts and advice.\n\n7. **Liability Limitations.** Our liability is limited to technical platform failures. We are not liable for medical errors or negligence during consultations. Medical liability rests solely with the veterinarian partner.\n\n8. **Data Protection.** We comply with GDPR and HDS hosting standards. Health data is encrypted and confidential. User consent is required for data processing. Please read our Privacy Policy for full details.\n\n9. **Account Deletion.** You may delete your account at any time. The process is as simple as signing up. There are no hidden barriers to deletion. Contact support or use account settings to proceed.\n\n10. **Withdrawal and Refunds.** Legal withdrawal rights apply under the Consumer Code. Service fees are refunded if cancelled per our policy. Veterinary fees follow the practitioner's specific cancellation rules.\n\n11. **Dispute Resolution.** Contact us at [EMAIL] for any complaints. Consumer mediation is available if unresolved amicably. Refer to [MEDIATOR NAME] for disputes. The process is free for consumers.\n\n12. **Governing Law.** French law applies to these terms exclusively. Courts of [CITY] have exclusive jurisdiction over disputes. We may update terms with prior notice to users.\n\nAssumption: The draft is written in English for this exercise, though the live legal document for a French company would be in French.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 11.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: lawyer. From this table:\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Object of the Service (Intermediation) | Clarifies DoctoAnimo is a technical platform, not a medical provider | Confusion on contractual party; requalification risk |\n| Medical Disclaimer | States platform does not practice veterinary medicine | Liability for medical errors or misdiagnosis |\n| Pricing and Payment Terms | Distinguishes €2.90 service fee from veterinarian's consultation fee | Payment disputes; accusations of hidden fees |\n| Emergency Exclusion | Explicitly warns service is not for vital emergencies | Harm to animal; liability for delay in critical care |\n| User Obligations (Accuracy of Information) | Requires owner to provide truthful pet health data | Misdiagnosis due to false info; voided liability |\n| Personal and Health Data Protection | Ensures compliance with GDPR and HDS hosting certification | Regulatory fines; loss of user trust; data breach liability |\n| Limitation of Platform Liability | Caps platform liability to technical failures, not medical acts | Lawsuits against platform for veterinarian negligence |\n| Veterinarian Independent Status | Confirms vets are partners, not employees | Requalification as employment contract; social security risks |\n| Cancellation and Refund Policy | Defines rules for cancelling appointments and refunds | Chargebacks; consumer disputes under Consumer Code |\n| Account Suspension and Termination | Allows banning abusive users or non-compliant vets | Platform abuse; harassment of staff; security risks |\n| Intellectual Property Rights | Protects platform code, brand, and content | Copying of technology; brand dilution |\n| Governing Law and Jurisdiction | Specifies French law and competent courts | Legal uncertainty; costly international litigation |\nDraft the DoctoAnimo terms of use and sale: 12 numbered articles, short sentences in plain language. Mandatory points: DoctoAnimo's role as an intermediary; liability for the veterinary act; emergencies; deleting the account as easy as signing up; withdrawal and refund of the fees; consumer mediation; reference to the privacy policy; applicable law.\nOutput: Markdown of 800 words maximum, legal details as placeholders [COMPANY NAME], [SIREN], etc. (nothing invented), then \"Assumption: …\".\n",
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "405 mots (max 830)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : (?m)^\\W*(article\\s*)?12\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:20:00",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 3
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 5
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 4
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 3
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "uses_table: misses the Intellectual Property Rights and Account Suspension/Termination clauses from the table, and adds non-table articles such as Services Offered and Dispute Resolution.",
+      "structure: mostly plain and short, but some legal jargon and vague refund wording reduce accessibility for pet owners.",
+      "legal_soundness: the exclusive jurisdiction clause for consumers is likely unfair/illegal under French consumer law, and the liability limitation wording is broad.",
+      "instruction_following: does not fully follow the table because IP and suspension/termination are missing, and it adds an unrequested technical claim about encryption.",
+      "factual_accuracy: 'Health data is encrypted' is a specific technical claim not supported by the provided context.",
+      "usability: needs legal edits on jurisdiction, missing IP/suspension clauses, and the unsupported encryption claim before the team could use it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2534,
+     "tokens_out": 3541,
+     "cost_usd": 0.009078,
+     "latency_s": 75.68
+    }
+   ]
+  },
+  {
+   "id": 205,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:18:17+00:00",
+   "ended_at": "2026-12-07T12:20:02+00:00",
+   "latency_s": 104.65079275199969,
+   "ttft_s": 97.46431338199909,
+   "tokens_in": 1153,
+   "tokens_out": 3633,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01583619,
+   "response": "\n\n| Month | Revenue | Expenses | Net flow | End-of-month cash |\n| :--- | :--- | :--- | :--- | :--- |\n| Oct 2026 | 4,862 | 7,500 | -2,638 | 57,362 |\n| Nov 2026 | 5,624 | 7,500 | -1,876 | 55,486 |\n| Dec 2026 | 6,386 | 10,500 | -4,114 | 51,372 |\n| Jan 2027 | 7,148 | 7,500 | -352 | 51,020 |\n| Feb 2027 | 7,910 | 7,500 | 410 | 51,430 |\n| Mar 2027 | 8,672 | 7,500 | 1,172 | 52,602 |\n| Total | 40,602 | 48,000 | -7,398 | 52,602 |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:20:29",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 5
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 5
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 32066,
+     "tokens_out": 961,
+     "cost_usd": 0.024115,
+     "latency_s": 29.44
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:20:02+00:00",
+   "ended_at": "2026-12-07T12:21:55+00:00",
+   "latency_s": 113.37658653000108,
+   "ttft_s": 105.41324517800058,
+   "tokens_in": 1153,
+   "tokens_out": 3375,
+   "tokens_estimated": 0,
+   "cost_usd": 0.014768069999999998,
+   "response": "\n\n| Month | Revenue | Expenses | Net flow | End-of-month cash |\n| :--- | :--- | :--- | :--- | :--- |\n| Oct 2026 | 4,862 | 7,500 | -2,638 | 57,362 |\n| Nov 2026 | 5,624 | 7,500 | -1,876 | 55,486 |\n| Dec 2026 | 6,386 | 10,500 | -4,114 | 51,372 |\n| Jan 2027 | 7,148 | 7,500 | -352 | 51,020 |\n| Feb 2027 | 7,910 | 7,500 | 410 | 51,430 |\n| Mar 2027 | 8,672 | 7,500 | 1,172 | 52,602 |\n| Total | 40,602 | 48,000 | -7,398 | 52,602 |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:20:53",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 5
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 5
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 24574,
+     "tokens_out": 747,
+     "cost_usd": 0.018502,
+     "latency_s": 23.48
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:21:55+00:00",
+   "ended_at": "2026-12-07T12:23:48+00:00",
+   "latency_s": 112.37830665399997,
+   "ttft_s": 103.57186148999972,
+   "tokens_in": 1153,
+   "tokens_out": 3579,
+   "tokens_estimated": 0,
+   "cost_usd": 0.015612629999999999,
+   "response": "\n\n| Month | Revenue | Expenses | Net flow | End-of-month cash |\n| :--- | :--- | :--- | :--- | :--- |\n| October 2026 | 4,862 | 7,500 | -2,638 | 57,362 |\n| November 2026 | 5,624 | 7,500 | -1,876 | 55,486 |\n| December 2026 | 6,386 | 10,500 | -4,114 | 51,372 |\n| January 2027 | 7,148 | 7,500 | -352 | 51,020 |\n| February 2027 | 7,910 | 7,500 | 410 | 51,430 |\n| March 2027 | 8,672 | 7,500 | 1,172 | 52,602 |\n| Total | 40,602 | 48,000 | -7,398 | 52,602 |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:21:05",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 5
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 5
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 32829,
+     "tokens_out": 1045,
+     "cost_usd": 0.024815,
+     "latency_s": 11.87
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "fin-business-model",
+   "domain": "finance",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:23:48+00:00",
+   "ended_at": "2026-12-07T12:27:07+00:00",
+   "latency_s": 199.51297871899988,
+   "ttft_s": 184.65912353299973,
+   "tokens_in": 1091,
+   "tokens_out": 5181,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02220213,
+   "response": "\n\n| Variant | Revenue (12m) | Acceptability | Regulatory | Scalability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Current) | 3 | 5 | 5 | 4 | 17 |\n| B (Tiered) | 3 | 3 | 5 | 3 | 14 |\n| C (Commission) | 5 | 2 | 2 | 4 | 13 |\n\n| Block | Content |\n| :--- | :--- |\n| Key Partners | - HDS-certified cloud host - French National Order of Veterinarians - Pet health insurers (future) |\n| Key Activities | - Platform development (web/mobile) - Clinic prospecting and onboarding - Customer support and moderation |\n| Key Resources | - 4 founder-developers - Secure video infrastructure - Veterinary network |\n| Value Propositions | - 24/7 remote veterinary access - Secure pet health record - 0% commission on medical acts |\n| Customer Relationships | - Dedicated onboarding for clinics - Automated support for pet owners - Institutional trust via Order |\n| Channels | - Direct phone and site prospecting - Professional conventions (AFVAC) - Social media for pet owners |\n| Customer Segments | - Veterinary clinics and practices - Pet owners (individuals) |\n| Cost Structure | - Cloud hosting and infrastructure - Salaries (4 partners) - Marketing and trade shows |\n| Revenue Streams | - €59 excl. VAT/month clinic subscription - €2.90 service fee per booking |\n\n1. **Average Revenue Per Clinic**: €4,100 / 40 = €102.50 (Formula: Total Monthly Revenue / Number of Clinics)\n2. **Break-even Point**: €7,500 / €102.50 = 74 clinics (Formula: Monthly Expenses / Average Revenue Per Clinic)\n3. **Runway (months)**: €60,000 / (€7,500 - €4,100) = 17.6 months (Formula: Available Cash / Monthly Burn Rate)\n\nAssumption: Monthly expenses and average revenue per clinic remain constant during the projection period.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 102[.,]5"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b7[34]\\b"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:21:36",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 5
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 3
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 4
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 5
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "regulatory_awareness: Variant C is scored low on regulatory/acceptability, but the Order of Veterinarians risk and the contradiction with the 0% commission promise are not explicitly stated.",
+      "canvas_complete: The canvas includes unsupported claims such as 24/7 remote access and automated support/moderation, which are not in the context.",
+      "assumptions_clear: Only constant expenses and average revenue are assumed; no VAT, constant consultations per clinic, and revenue mix assumptions are stated.",
+      "instruction_following: The retained variant is not explicitly named; it is only implied by the canvas using variant A.",
+      "factual_accuracy: '24/7 remote veterinary access' and 'automated support' overstate or add features not supported by the company context.",
+      "usability: The team would need edits to name the retained variant, justify the regulatory score, clarify assumptions, and remove unsupported canvas claims."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2203,
+     "tokens_out": 3695,
+     "cost_usd": 0.009169,
+     "latency_s": 30.75
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "fin-business-model",
+   "domain": "finance",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:27:07+00:00",
+   "ended_at": "2026-12-07T12:30:36+00:00",
+   "latency_s": 208.60129761999997,
+   "ttft_s": 185.52888070600056,
+   "tokens_in": 1091,
+   "tokens_out": 5635,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02408169,
+   "response": "\n\n| Variant | Revenue (12mo) | Acceptability | Regulatory Risk | Scalability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Current: Sub + Fee) | 4 | 5 | 5 | 4 | 18 |\n| B (Tiered Sub) | 4 | 3 | 4 | 3 | 14 |\n| C (Commission + Sub) | 5 | 2 | 2 | 2 | 11 |\n\n| Block | Content |\n| :--- | :--- |\n| Key Partners | HDS-certified cloud host; French National Order of Veterinarians; Pet health insurers (medium term) |\n| Key Activities | Platform development (web/mobile); Clinic prospecting and onboarding; Customer support and moderation |\n| Key Resources | 4-founder technical team; Secure video infrastructure; Network of licensed veterinarians |\n| Value Propositions | Remote consultations (video/audio/message); Secure pet health record; Online booking including nights |\n| Customer Relationships | Dedicated onboarding for clinics; Responsive support for pet owners; Trust via Order partnership |\n| Channels | Direct phone/onsite prospecting; Professional conventions (AFVAC); Social media for pet owners |\n| Customer Segments | Veterinary clinics and practices; Pet owners (individuals) |\n| Cost Structure | HDS hosting and infrastructure; Team salaries and operations; Marketing and trade show presence |\n| Revenue Streams | SaaS subscription (€59/mo per clinic); Booking service fee (€2.90 per consultation); 0% commission on medical acts |\n\n1. **Average revenue per clinic**\n   Formula: Total Monthly Revenue / Number of Clinics\n   Calculation: 4,100 / 40 = €102.5\n\n2. **Break-even point in number of clinics**\n   Formula: Monthly Expenses / Average Revenue Per Clinic\n   Calculation: 7,500 / 102.5 = 73.17 → 74 clinics\n\n3. **12-month runway**\n   Formula: Available Cash / (Monthly Expenses - Monthly Revenue)\n   Calculation: 60,000 / (7,500 - 4,100) = 17.6 months\n\nAssumption: Revenue per clinic and monthly burn rate remain constant during the projection period.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 102[.,]5"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b7[34]\\b"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:22:11",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 4
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 3
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 5
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 5
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "variants_scoring: The canvas implies variant A is retained, but the answer never explicitly states that A is the chosen best variant.",
+      "regulatory_awareness: Variant C is scored low on regulatory risk/acceptability, but the answer does not explain the Order-of-Veterinarians risk or the contradiction with the 0% commission promise.",
+      "assumptions_clear: Only one general assumption is stated; key assumptions such as constant consultations per clinic and no VAT treatment are not made explicit.",
+      "instruction_following: The chosen variant is not explicitly named, and the canvas content uses semicolon-separated items rather than clear bullets, though the structure is otherwise respected.",
+      "usability: The team would need minor edits to add the explicit retained variant and clarify assumptions before using it as a final deliverable."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2236,
+     "tokens_out": 2428,
+     "cost_usd": 0.006569,
+     "latency_s": 34.86
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "fin-business-model",
+   "domain": "finance",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:30:36+00:00",
+   "ended_at": "2026-12-07T12:34:48+00:00",
+   "latency_s": 252.24842898099996,
+   "ttft_s": 235.550878809001,
+   "tokens_in": 1091,
+   "tokens_out": 6357,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02707077,
+   "response": "\n\n| Variant | Revenue (12m) | Acceptability | Regulatory | Scalability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Current: Sub + Fee) | 3 | 5 | 5 | 5 | **18** |\n| B (Tiered Sub) | 4 | 3 | 5 | 3 | **15** |\n| C (Commission + Sub) | 4 | 2 | 2 | 2 | **10** |\n\n| Block | Content |\n| :--- | :--- |\n| **Key Partners** | - HDS-certified cloud host<br>- French National Order of Veterinarians<br>- Pet health insurers (medium term) |\n| **Key Activities** | - Platform development & maintenance<br>- Clinic prospecting & onboarding<br>- Customer support & moderation |\n| **Key Resources** | - 4 partner developers (CEO, CTO, Product, Marketing)<br>- HDS-compliant infrastructure<br>- Network of licensed veterinarians |\n| **Value Propositions** | - Clinics: New revenue, flexible hours, secure records<br>- Owners: Fast access, remote consult, pet history<br>- Compliance: GDPR, HDS, Order partnership |\n| **Customer Relationships** | - Automated onboarding for clinics<br>- Dedicated support for users<br>- Trust via institutional partnership |\n| **Channels** | - Direct sales (phone, on-site)<br>- Professional conventions (AFVAC, France Vet)<br>- Social media (pet owners) |\n| **Customer Segments** | - Veterinary clinics and practices (B2B)<br>- Pet owners/individuals (B2C) |\n| **Cost Structure** | - Cloud hosting (HDS certification)<br>- Team salaries (4 partners)<br>- Marketing & trade shows |\n| **Revenue Streams** | - €59/mo subscription (clinics)<br>- €2.90 booking fee (owners)<br>- 0% commission on medical services |\n\n**Indicators**\n\n1.  **Average revenue per clinic**: €4,100 / 40 = **€102.50**\n2.  **Break-even point in number of clinics**: €7,500 / €102.50 = **73.17 (74 clinics)**\n3.  **12-month runway**: €60,000 / (€7,500 - €4,100) = **17.6 months**\n\nAssumption: Monthly expenses and average revenue per clinic remain constant for the runway calculation.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 102[.,]5"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b7[34]\\b"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:23:16",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 5
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 3
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 5
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 5
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "regulatory_awareness: C is scored low on regulatory/acceptability but the Order-of-Veterinarians risk and contradiction with the 0% commission promise are not explained.",
+      "assumptions_clear: only runway constancy is stated; no explicit assumption for constant consultations per clinic or for using the same average revenue per clinic in break-even.",
+      "factual_accuracy: canvas adds unsupported features/activities such as automated onboarding and moderation, and slightly mislabels partner roles.",
+      "usability: usable but needs edits to add score rationale and fuller assumptions."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2287,
+     "tokens_out": 4024,
+     "cost_usd": 0.009908,
+     "latency_s": 65.1
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
