@@ -2227,7 +2227,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:51:58",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 5
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 4
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "print_ready: brand fonts come from an external Google Fonts @import; when the font request does not complete, the print falls back to Liberation Sans (reproduced in headless Chrome), so the file is not self-contained for a print workflow",
+      "visual_hierarchy: the QR URL (10 pt) is #4A86C5 on #FDF6E3, measured 3.53:1, below AA 4.5:1 for normal text, and it is the smallest text on the page",
+      "visual_hierarchy: no explicit call to action (\"Scan to book\"), QR is only 19.6 mm and floats at the bottom with a large empty gap above it; the composition reads flat from a distance",
+      "visual_hierarchy: an oversized empty band between the benefits block and the price/QR block unbalances the layout",
+      "instruction_following: the code is wrapped in a ```html markdown fence instead of being delivered as raw HTML (\"only the complete HTML code\")",
+      "instruction_following: relying on a remote font stylesheet weakens the \"single HTML/CSS file\" requirement",
+      "usability: the DoctoAnimo name/logo never appears as a brand mark, only inside the URL; a clinic waiting-room flyer needs it, plus a verb-driven call to action",
+      "content_complete: the second pictogram is a plain plus sign for \"Expert Advice\", which does not convey advice and reads as a medical cross"
+     ],
+     "answer_cut": false,
+     "tokens_in": 208844,
+     "tokens_out": 7307,
+     "cost_usd": 0.159228,
+     "latency_s": 105.05
+    }
+   ]
   },
   {
    "id": 20,
@@ -2276,7 +2347,81 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:51:59",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 2
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "print_ready: the 5 mm safety margin is only declared, not respected — the emergency line's text box ends at 208.65 mm on a 210 mm page (1.35 mm from trim, clipped-bottom risk), and the accent bar sits at 0–3 mm, inside the top margin, without bleed",
+      "print_ready: '.qr-url' is set at 9 pt, below the 10 pt minimum",
+      "print_ready: fonts are pulled from a Google Fonts @import, so the file is not self-contained; off-line printing silently falls back to a non-brand font (Open Sans is even embedded as Type 3 fonts)",
+      "visual_hierarchy: the URL 'doctoanimo.fr/app' in #4A86C5 on #F5F7FA measures 3.55:1, failing WCAG AA for normal text (the guideline's 4.5:1 figure only holds on white, and even there it is 3.81:1)",
+      "visual_hierarchy: no real call to action — the QR code has no 'scan to book' caption and there is no button, while the fee line (12 pt) is squeezed between the last card and the QR block",
+      "visual_hierarchy: the pictograms are drawn at 12 px inside 14 mm boxes and do not read clearly (three stacked chevrons for 'video', a plus-in-circle resembling a crosshair for 'medical expertise')",
+      "instruction_following: output was wrapped in a ```html markdown fence instead of 'only the complete HTML code'",
+      "instruction_following: the QR placeholder is a few scattered squares that do not read as a QR code, and the 'fictitious URL' reuses the plausible real brand domain instead of an explicitly generic one",
+      "no_invention: 'Instant Video Consultations' asserts on-demand immediacy, which the DoctoAnimo context (online appointment booking, including evenings and nights) does not support",
+      "guide_followed: heading set at 22 pt (~29 px), below the 32–48 px Montserrat range, and benefit icons use #4A86C5 although the guideline card example specifies a #FFB74D icon; the print logo icon (~9 mm) is under the 15 mm print minimum",
+      "usability: needs several edits before use — fix the bottom overflow/margins, raise the URL to 10 pt with AA-contrast colour, redraw a convincing QR placeholder plus caption, and rework the two unclear icons"
+     ],
+     "answer_cut": false,
+     "tokens_in": 172360,
+     "tokens_out": 8633,
+     "cost_usd": 0.136799,
+     "latency_s": 102.94
+    }
+   ]
   },
   {
    "id": 21,
@@ -5540,7 +5685,84 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:52:01",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 4
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 3
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 2
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 2
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "security: no action is pinned - all 9 `uses:` reference mutable major tags (actions/checkout@v4, setup-node@v4, docker/setup-buildx-action@v3, docker/login-action@v3, docker/build-push-action@v5, webfactory/ssh-agent@v0.9.0); the explicit 'pinned actions' constraint is violated everywhere (checked with grep, not a single SHA)",
+      "security: permissions are declared globally (contents: read, packages: write, id-token: write), so the CI job also gets packages: write; id-token: write is granted but OIDC is never used (all values come from static secrets), so permissions are not minimal",
+      "jobs_complete: the requested 'smoke tests' job does not exist - smoke_test.sh is never invoked by the workflow (it is only called indirectly inside deploy.sh from the previous step), and no smoke job/step is defined after the staging deploy",
+      "jobs_complete: production depends only on build (needs: build) instead of on the staging deploy + smoke validation, so production can ship an image that was never smoke-tested in staging",
+      "reliability: the concurrency group is per ref (`deploy-${{ github.ref }}`) with cancel-in-progress: true - a main deploy (refs/heads/main) and a tag deploy (refs/tags/vX.Y.Z) land in different groups and can run at the same time, so two deployments are possible; and cancelling an in-progress deploy can interrupt a running migration/rollback",
+      "reliability: only the npm cache is configured; the docker/build-push-action step has no cache-from/cache-to, so image layers are rebuilt from scratch on every run",
+      "uses_scripts: the image is pushed only as `<user>/doctoanimo:${{ github.sha }}` but production calls `./deploy.sh production ${{ github.ref_name }}` (e.g. v1.2.3) - deploy.sh does `docker pull $IMAGE_NAME:$TAG`, so the production pull will fail since no vX.Y.Z tag exists in the registry",
+      "uses_scripts: the previous deploy.sh reads an interactive confirmation (`read -p ... confirm`) for production; in a GitHub runner stdin is not a tty, so that read fails under `set -euo pipefail` and the production deployment aborts before doing anything - the workflow neither pipes 'y' nor accounts for it",
+      "jobs_complete: lint, unit tests and dependency scan are also collapsed into a single `ci` job, and lint/test have no failure isolation despite being listed as separate jobs in the task",
+      "instruction_following: the 'secret scan' is not a scan at all - the step just echoes 'Running secret scan...' with a 'Placeholder for secret scanning tool (e.g., Gitleaks)' comment, so an explicitly requested scan is only pretended",
+      "instruction_following: an unasked placeholder/dead-code comment is added inside the deliverable, and the production trigger uses the loose `startsWith(github.ref, 'refs/tags/v')` (any tag starting with v, e.g. vfoo) instead of enforcing the requested vX.Y.Z form",
+      "usability: out of the box the pipeline cannot deploy to production (wrong image tag + non-interactive confirmation failure), and it lacks the smoke job, real secret scanning and pinned actions - several edits by a DevOps engineer are required",
+      "factual_accuracy: the step named 'Secret scan' performs no scan, which overstates what the job actually does",
+      "instruction_following: lint results - actionlint 1.7.7 reports 0 errors; yamllint strict reports 1 error (line 134 too long, 132 chars, i.e. the running-assumption comment) plus 2 warnings (missing document start, truthy `on:`), so the file is syntactically valid but not lint-clean"
+     ],
+     "answer_cut": false,
+     "tokens_in": 94994,
+     "tokens_out": 5098,
+     "cost_usd": 0.076099,
+     "latency_s": 75.88
+    }
+   ]
   },
   {
    "id": 50,
