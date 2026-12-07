@@ -256,7 +256,14 @@ function ovGap(r) {
 const sign = x => (x > 0 ? "+" : "") + x;
 function ovTags(r) {
   const g = strengths && strengths.configs[`${r.model}|${r.harness}`];
-  return g && g.tags.length
+  // Blue tag: the model has no (or too few) graded answers in some departments, whatever its score says.
+  const nope =
+    g && g.missing.length
+      ? `<span class="badge info" title="${esc(
+          g.missing.map(m => `${ovCat("domain", m.id)} (${m.n ? T`${m.n} answers` : T("none")})`).join(", ")
+        )}">${T`Not evaluated: ${g.missing.length}/${strengths.domains.length} domains`}</span>`
+      : "";
+  return g && (g.tags.length || nope)
     ? `<span class="lb-tags">` +
         g.tags
           .map(t => {
@@ -268,6 +275,7 @@ function ovTags(r) {
             );
           })
           .join("") +
+        nope +
         `</span>`
     : "";
 }
@@ -275,7 +283,14 @@ function ovTags(r) {
 function renderOverviewBoard() {
   const sum = boardSum;
   renderOverviewFocus();
-  let rows = ((sum && sum.rows) || []).filter(r => r.judge && r.judge.score != null);
+  // Rows: one per model x harness, with the score adjusted for task difficulty and coverage (app/strengths.py:
+  // every PC pooled). Without it (server error), the plain summary rows.
+  let rows = strengths && strengths.configs
+    ? Object.entries(strengths.configs).map(([k, c]) => {
+        const [model, harness] = k.split("|");
+        return { model, harness, judge: { score: c.score, graded: c.answers } };
+      })
+    : ((sum && sum.rows) || []).filter(r => r.judge && r.judge.score != null);
   if (focus) {
     // Ranked on the gap of the chosen category; models without enough graded answers there come last.
     rows = rows
@@ -294,7 +309,9 @@ function renderOverviewBoard() {
   $("#ov-board-sub").textContent = rows.length
     ? (focus
         ? T`Gap vs the other models on the same tasks (points out of 5): ${ovCat(focus[0] === "d" ? "domain" : "skill", focus.slice(2))}`
-        : T("Mean AI judge score, out of 5")) +
+        : strengths && strengths.configs
+          ? T("AI judge score out of 5, adjusted for task difficulty and for the departments not evaluated")
+          : T("Mean AI judge score, out of 5")) +
       (sum.pc === "*" ? " · " + T("every PC of the team") : pc ? " · " + ovMachine(pc.machine) : "") +
       (g && g.num_ctx ? " · " + T`context ${g.num_ctx.toLocaleString("en-US")}` : "")
     : "";
@@ -308,7 +325,7 @@ function renderOverviewBoard() {
         val = focus
           ? g
             ? `<span title="${T`${g.n} answers`}">${(g.gap > 0 ? "+" : "") + g.gap.toFixed(1)}</span>`
-            : `<span title="${T("Not enough graded answers in this category")}">–</span>`
+            : `<span title="${T("Not evaluated here: too few graded answers")}">–</span>`
           : `${r.judge.score.toFixed(1)}<small>/5</small>`;
       return (
         `<div class="lb${i === 0 && (!focus || g) ? " top" : ""}">

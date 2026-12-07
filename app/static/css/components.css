@@ -258,6 +258,7 @@ table.data td b{color:var(--text-strong);font-weight:500}
 .badge.ok{background:var(--success-soft);color:var(--success)}
 .badge.warn{background:var(--warning-soft);color:var(--warning)}
 .badge.err{background:var(--danger-soft);color:var(--danger)}
+.badge.info{background:var(--info-soft);color:var(--info)}
 
 /* Status pill (campaigns, runs): soft background + dot */
 .pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 8px;border-radius:var(--radius-pill);font-size:12px;font-weight:500;

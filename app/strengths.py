@@ -14,6 +14,12 @@ The tags show the profile of a model, so they use the gap RELATIVE to its own le
 mean gap of the model over everything it did). Without that, the best model is green everywhere and the weakest red
 everywhere, and no tag says what a model does better or worse than usual.
 
+The overall score ranks the models. A model graded on 2 departments out of 8 must not beat one graded on all of
+them, so the overall gap is (1) averaged with the same weight per department, so a model tested a lot in one
+department is not judged on that one, then (2) shrunk toward 0 (the mean of the models) by n / (n + SHRINK_PROMPTS),
+n = distinct prompts graded: the fewer prompts, the closer to average (empirical-Bayes shrinkage, as in a ridge
+regression). The score is the mean grade of everybody + that adjusted gap, out of 5.
+
 A tag needs a relative gap of at least MIN_GAP points, on at least MIN_RUNS answers, and a gap clearly above the noise
 (t >= MIN_T). Otherwise the category stays "not enough data": no tag is better than a wrong one.
 """
@@ -26,6 +32,7 @@ MIN_GAP = 0.4   # points (out of 5) above / below the other models
 MIN_RUNS = 3    # answers behind a tag
 MIN_T = 1.5     # gap / standard error
 MAX_TAGS = 3    # shown on a leaderboard card
+SHRINK_PROMPTS = 6  # prompts at which half of a model's measured gap is believed (about one department)
 
 
 def _cell_stats(runs: list[dict]) -> dict:
@@ -59,7 +66,8 @@ def _kind(g: dict | None) -> str | None:
 def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
     """runs: successful answers with `config` (model|harness, every PC pooled), `domain`, `prompt_id` and
     `judge.scores` ({criterion id: score}). skills: the common criteria [{id, label}].
-    Returns {config: {"domains": {d: gap}, "skills": {id: gap}, "tags": [...]}} where gap = {gap, n, t, kind}."""
+    Returns {config: {"domains": {d: gap}, "skills": {id: gap}, "tags": [...], "score", "answers", "prompts",
+    "missing": [{id, n}]}} where gap = {gap, rel, n, t, kind}."""
     skill_ids = {s["id"] for s in skills}
     cells = _cell_stats(runs)
     dom_vals: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
@@ -81,10 +89,19 @@ def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
             dom_vals[r["config"]][r["domain"]].append(st.fmean(deltas))
             level[r["config"]].append(st.fmean(deltas))
     out: dict[str, dict] = {}
+    all_scores = [x for r in runs for x in ((r.get("judge") or {}).get("scores") or {}).values()
+                  if isinstance(x, (int, float))]
+    grand = st.fmean(all_scores) if all_scores else 0.0
     labels = {s["id"]: s.get("label", s["id"]) for s in skills}
     for config in {r["config"] for r in runs}:
         lv = st.fmean(level[config]) if level[config] else 0.0
-        res = {"domains": {}, "skills": {}, "tags": [], "level": round(lv, 2)}
+        mine = [r for r in runs if r["config"] == config]
+        prompts = len({r["prompt_id"] for r in mine})
+        per_dom = [st.fmean(v) for v in dom_vals[config].values() if v]
+        balanced = st.fmean(per_dom) if per_dom else 0.0
+        adjusted = balanced * prompts / (prompts + SHRINK_PROMPTS)
+        res = {"domains": {}, "skills": {}, "tags": [], "level": round(lv, 2), "answers": len(mine), "prompts": prompts,
+               "score": round(max(1.0, min(5.0, grand + adjusted)), 2), "adjusted_gap": round(adjusted, 2)}
         for axis, ids, vals in (("domains", domains, dom_vals), ("skills", [s["id"] for s in skills], skill_vals)):
             for i in ids:
                 g = _gap(vals[config].get(i, []), lv)
@@ -94,5 +111,8 @@ def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
                 for a in ("domains", "skills") for i, g in res[a].items() if g["kind"]]
         cand.sort(key=lambda x: -abs(x["rel"]))
         res["tags"] = cand[:MAX_TAGS]
+        # Domains with no (or too few) graded answers: the model is "not evaluated" there, whatever its score.
+        res["missing"] = [{"id": d, "n": res["domains"].get(d, {}).get("n", 0)} for d in domains
+                          if res["domains"].get(d, {}).get("n", 0) < MIN_RUNS]
         out[config] = res
     return out

@@ -53,3 +53,23 @@ def test_no_tag_without_enough_answers():
 def test_a_task_nobody_else_did_is_ignored():
     res = compute([run("A", "x", "engineering", 5, 5)], DOMAINS, SKILLS)
     assert res["A"]["domains"] == {} and res["A"]["tags"] == []
+
+
+def test_a_model_graded_on_few_prompts_does_not_top_the_ranking():
+    # E is graded on 2 prompts only and beats the others there; F beats them by a similar margin on 12 prompts.
+    rows = []
+    for i in range(2):
+        rows += [run("E", f"e{i}", "engineering", 5, 5), run("F", f"e{i}", "engineering", 4.8, 4.8),
+                 run("G", f"e{i}", "engineering", 4, 4)]
+    for i in range(2, 12):
+        rows += [run("F", f"e{i}", "engineering", 4.8, 4.8), run("G", f"e{i}", "engineering", 4, 4)]
+    res = compute(rows, DOMAINS, SKILLS)
+    assert res["E"]["adjusted_gap"] < res["E"]["level"]  # shrunk toward the mean
+    assert res["F"]["score"] > res["E"]["score"]
+
+
+def test_departments_without_enough_answers_are_listed_as_not_evaluated():
+    res = compute(data(), DOMAINS + ["legal"], SKILLS)
+    assert [m["id"] for m in res["A"]["missing"]] == ["legal"] and res["A"]["missing"][0]["n"] == 0
+    res = compute(data(1), DOMAINS, SKILLS)
+    assert {m["id"] for m in res["A"]["missing"]} == set(DOMAINS)  # 1 answer each: too few
