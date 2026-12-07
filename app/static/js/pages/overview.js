@@ -5,7 +5,29 @@ import { state } from "../state.js";
 import { $, api, esc, mname } from "../core.js";
 import { show } from "../ui/router.js";
 
-let ovTimer = null;
+let ovTimer = null,
+  strengths = null, // /api/strengths: gap of each model x harness per domain and per skill
+  boardSum = null, // /api/summary of the leaderboard
+  focus = ""; // "" = overall score, "d:<domain>" or "s:<skill id>" = ranking on that category
+
+const OV_DOMAIN = {
+  engineering: T("Engineering"),
+  marketing: T("Marketing"),
+  legal: T("Legal"),
+  finance: T("Finance"),
+  operations: T("Operations"),
+  product: T("Product"),
+  sales: T("Sales"),
+  support: T("Support"),
+};
+// Short names of the skills (the criteria the judge scores on every answer), for tags and the filter.
+const OV_SKILL = {
+  instruction_following: T("instructions"),
+  factual_accuracy: T("facts"),
+  language_quality: T("writing"),
+  usability: T("usability"),
+};
+const ovCat = (axis, id) => (axis === "domain" ? OV_DOMAIN[id] : OV_SKILL[id]) || id;
 
 const ovPct = x => (x == null ? "–" : Math.round(100 * x) + "%");
 const ovModel = id => {
@@ -65,16 +87,20 @@ export async function loadOverview() {
   clearTimeout(ovTimer);
   const stats = $("#ov-stats");
   if (!stats.children.length) stats.innerHTML = '<div class="stat skeleton"></div>'.repeat(4);
-  const [team, sum, local, arch] = await Promise.all([
+  const [team, sum, local, arch, str] = await Promise.all([
     api("/api/team").catch(() => null),
     // Leaderboard: every PC's results (pc=*), not only this PC's
     api("/api/summary?pc=*").catch(() => null),
     api("/api/campaigns").catch(() => []),
     api("/api/archive").catch(() => null),
+    // Strengths and weaknesses of each model, from the AI judge grades of every PC (app/strengths.py)
+    api("/api/strengths").catch(() => null),
   ]);
+  strengths = str;
   renderOverviewStats(team, sum, arch);
   renderOverviewLive(local);
-  renderOverviewBoard(sum);
+  boardSum = sum;
+  renderOverviewBoard();
   renderOverviewActivity(team);
   ovTimer = setTimeout(refreshOverviewLive, 5000);
 }
@@ -199,16 +225,75 @@ function renderOverviewLive(local) {
     `</p>`;
 }
 
-function renderOverviewBoard(sum) {
-  const rows = ((sum && sum.rows) || [])
+// Filter of the leaderboard: overall score, or one domain / one skill (which model for which task).
+function renderOverviewFocus() {
+  const box = $("#ov-focus-box");
+  if (!strengths || !strengths.domains) {
+    box.innerHTML = "";
+    return;
+  }
+  const opt = (v, t) => `<option value="${esc(v)}"${v === focus ? " selected" : ""}>${esc(t)}</option>`;
+  box.innerHTML =
+    `<label class="mut">${T("Best for")} <select id="ov-focus">` +
+    opt("", T("Overall score")) +
+    `<optgroup label="${T("Domain")}">${strengths.domains.map(d => opt("d:" + d, ovCat("domain", d))).join("")}</optgroup>` +
+    `<optgroup label="${T("Skill")}">${strengths.skills.map(k => opt("s:" + k.id, ovCat("skill", k.id))).join("")}</optgroup>` +
+    `</select></label>`;
+  $("#ov-focus").onchange = e => {
+    focus = e.target.value;
+    renderOverviewBoard();
+  };
+}
+
+// Gap (points out of 5, vs the other models on the same tasks) of a leaderboard row for the chosen category.
+function ovGap(r) {
+  const [axis, id] = [focus[0] === "d" ? "domains" : "skills", focus.slice(2)],
+    g = strengths && strengths.configs[`${r.model}|${r.harness}`];
+  const x = g && g[axis][id];
+  return x && x.n >= strengths.min_runs ? x : null;
+}
+
+function ovTags(r) {
+  const g = strengths && strengths.configs[`${r.model}|${r.harness}`];
+  return g && g.tags.length
+    ? `<span class="lb-tags">` +
+        g.tags
+          .map(t => {
+            const name = esc(ovCat(t.axis, t.id)),
+              txt = t.kind === "strength" ? T`Good: ${name}` : T`Weak: ${name}`;
+            return (
+              `<span class="badge ${t.kind === "strength" ? "ok" : "err"}" ` +
+              `title="${T`${(t.gap > 0 ? "+" : "") + t.gap} point(s) vs the other models, ${t.n} answers`}">${txt}</span>`
+            );
+          })
+          .join("") +
+        `</span>`
+    : "";
+}
+
+function renderOverviewBoard() {
+  const sum = boardSum;
+  renderOverviewFocus();
+  let rows = ((sum && sum.rows) || []).filter(r => r.judge && r.judge.score != null);
+  if (focus) {
+    // Ranked on the gap of the chosen category; models without enough graded answers there come last.
+    rows = rows
+      .map(r => ({ r, g: ovGap(r) }))
+      .sort((a, b) => (b.g ? b.g.gap : -99) - (a.g ? a.g.gap : -99))
+      .slice(0, 10);
+  } else {
     // Ranked on the AI judge: mean of its scores out of 5 (every criterion of every graded answer)
-    .filter(r => r.judge && r.judge.score != null)
-    .sort((a, b) => b.judge.score - a.judge.score || b.judge.graded - a.judge.graded)
-    .slice(0, 6);
+    rows = rows
+      .sort((a, b) => b.judge.score - a.judge.score || b.judge.graded - a.judge.graded)
+      .slice(0, 6)
+      .map(r => ({ r, g: null }));
+  }
   const g = sum && (sum.groups || []).find(x => x.id === sum.group),
     pc = sum && (sum.pcs || []).find(p => p.pc === sum.pc);
   $("#ov-board-sub").textContent = rows.length
-    ? T("Mean AI judge score, out of 5") +
+    ? (focus
+        ? T`Gap vs the other models on the same tasks (points out of 5): ${ovCat(focus[0] === "d" ? "domain" : "skill", focus.slice(2))}`
+        : T("Mean AI judge score, out of 5")) +
       (sum.pc === "*" ? " · " + T("every PC of the team") : pc ? " · " + ovMachine(pc.machine) : "") +
       (g && g.num_ctx ? " · " + T`context ${g.num_ctx.toLocaleString("en-US")}` : "")
     : "";
@@ -217,18 +302,25 @@ function renderOverviewBoard(sum) {
     return;
   }
   $("#ov-board").innerHTML = rows
-    .map(
-      (r, i) =>
-        `<div class="lb${i === 0 ? " top" : ""}">
+    .map(({ r, g }, i) => {
+      const pct = focus ? (g ? Math.max(2, Math.min(100, Math.round(50 + 25 * g.gap))) : 0) : Math.round((100 * r.judge.score) / 5),
+        val = focus
+          ? g
+            ? `<span title="${T`${g.n} answers`}">${(g.gap > 0 ? "+" : "") + g.gap.toFixed(1)}</span>`
+            : `<span title="${T("Not enough graded answers in this category")}">–</span>`
+          : `${r.judge.score.toFixed(1)}<small>/5</small>`;
+      return (
+        `<div class="lb${i === 0 && (!focus || g) ? " top" : ""}">
       <span class="lb-rank">${i + 1}` +
         `</span>
       <span class="lb-name"><b>${esc(ovModel(r.model))}</b><small>` +
-        `${esc(ovHarness(r.harness))} · ${T`${esc(r.judge.graded)} graded`}</small>` +
+        `${esc(ovHarness(r.harness))} · ${T`${esc(r.judge.graded)} graded`}</small>${ovTags(r)}` +
         `</span>
-      <span class="lb-track"><i style="width:${Math.round((100 * r.judge.score) / 5)}%">` +
+      <span class="lb-track"><i style="width:${pct}%">` +
         `</i></span>
-      <span class="lb-v" title="${T`${esc(r.judge.graded)} answer(s) graded`}">${r.judge.score.toFixed(1)}<small>/5</small></span></div>`
-    )
+      <span class="lb-v" title="${T`${esc(r.judge.graded)} answer(s) graded`}">${val}</span></div>`
+      );
+    })
     .join("");
 }
 

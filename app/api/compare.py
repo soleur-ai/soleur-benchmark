@@ -8,7 +8,8 @@ from pathlib import Path
 from fastapi import APIRouter
 
 from .. import machine as machine_info
-from ..config import load_prompts
+from .. import strengths
+from ..config import load_evaluation, load_prompts
 from ..judge import good_judgments, grade_score
 from ..share import pc_name
 from ..state import db, machine_cache, settings, share
@@ -140,7 +141,8 @@ def _compare_row(r, pc, who, camp_name, version, mach, with_text, date=None, cam
     # AI judge: latest good grade of the answer (newest first), as verdict + mean score /5; all grades with the text.
     js = r.get("judgments") or []
     row["judge"] = ({"judge": js[0]["judge"], "label": js[0]["judge_label"], "verdict": js[0]["verdict"],
-                     "score": grade_score(js[0])} if js else None)
+                     "score": grade_score(js[0]),
+                     "scores": {x["id"]: x["score"] for x in js[0].get("scores") or [] if isinstance(x, dict)}} if js else None)
     if with_text:
         row["judgments"] = js
         row["response"] = r.get("response")
@@ -362,6 +364,21 @@ def summary(group: str | None = None, pc: str | None = None, harness: str | None
             "causes": [{"code": c, "label": lab, "todo": t} for c, lab, _, t in FAILURE_CAUSES]
                       + [{"code": "other", "label": "Autre erreur", "todo": "lire le message de l'essai"}],
             "failures": sorted(ffl, key=lambda f: (f["key"], f["prompt_id"], f["repetition"] or 0))}
+
+
+@router.get("/api/strengths")
+def strengths_route(group: str | None = None):
+    """Strengths and weaknesses of every model x harness, from the AI judge grades of every PC of the team (not
+    only this one). Same group of runs as the Overview leaderboard (current prompts first)."""
+    runs = [r for r in _compare_runs() if not r["stale"] and r.get("judge")]
+    glist, sel = _select_group(runs, group)
+    pool = [{**r, "config": f"{r['model']}|{r['harness']}"} for r in runs if r["group"] == sel]
+    prompts = load_prompts(settings)["prompts"]
+    domains = list(dict.fromkeys(p["domain"] for p in prompts))
+    spec = load_evaluation(settings)["prompts"]
+    skills = next(([{"id": c["id"], "label": c.get("label", c["id"])} for c in p["criteria"] if c.get("scope") == "common"]
+                   for p in spec.values()), [])
+    return {"group": sel, "domains": domains, "skills": skills, "min_runs": strengths.MIN_RUNS, "configs": strengths.compute(pool, domains, skills)}
 
 
 _meta_cache: dict = {"mtime": None, "map": {}}
