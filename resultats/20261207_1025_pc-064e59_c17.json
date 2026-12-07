@@ -2,7 +2,7 @@
  "format": 1,
  "pc": "pc-064e59",
  "author": "Nolann447",
- "app_commit": "351f038",
+ "app_commit": "d283f75",
  "machine": {
   "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
   "cores": 12,
@@ -10,7 +10,7 @@
   "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
   "vram_mb": null,
   "os": "Linux 7.0.11-1-liquorix-amd64",
-  "ollama": null
+  "ollama": "0.40.7"
  },
  "campaign": {
   "id": 17,
