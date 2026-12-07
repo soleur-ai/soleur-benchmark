@@ -130,10 +130,6 @@ button.lnk:focus-visible{outline:2px solid var(--text-2)}
 .lb-score .dim{display:inline}
 .lb-bar{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--surface-3);overflow:hidden}
 .lb-bar i{display:block;height:100%;width:0;border-radius:2px;background:var(--accent-text);transition:width var(--dur-slow) var(--ease)}
-.lb-verd{min-width:120px}
-.vbar{display:flex;height:6px;margin-bottom:4px;border-radius:3px;overflow:hidden;background:var(--surface-3)}
-.vbar i{display:block;height:100%;width:0}
-.vbar i.ok{background:var(--success)}.vbar i.warn{background:var(--warning)}.vbar i.err{background:var(--danger)}
 tr.lb-none td{opacity:.6}
 /* Score heat cells: 1 to 5 */
 td.hc{min-width:64px}
@@ -213,3 +209,21 @@ td.hc.top{box-shadow:inset 0 0 0 1px currentColor;font-weight:600}
 .compare .fb-label{display:block;margin:10px 0 6px;font-size:12px;color:var(--text-2)}
 .compare .fb-text{width:100%;min-height:64px;resize:vertical;font-size:13px}
 .compare .fb-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:12px}
+/* Analysis > departments: the best model of each department, above the heatmap */
+.best-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--space-2);margin-bottom:var(--space-3)}
+.best-chip{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 12px;border-radius:var(--radius-md);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border)}
+.best-chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--text-strong)}
+.best-chip .best-gap{font:500 12px var(--mono);color:var(--success)}
+.best-chip.none{opacity:.7}
+/* Phone: one card per model (rank, model, score, then the profile tags); Prompts and cost are in the details */
+@media (max-width:700px){
+  #lb-table,#lb-table tbody{display:block}
+  #lb-table thead,#lb-table .lb-x{display:none}
+  #lb-table tr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+  #lb-table tr:first-child{border-top:0}
+  #lb-table td{padding:2px 6px;border:0}
+  #lb-table td:nth-child(4){grid-column:2/4}
+  #lb-table td:nth-child(2){min-width:0}
+  #lb-table .lb-model>div{min-width:0}
+  #lb-table .lb-model b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

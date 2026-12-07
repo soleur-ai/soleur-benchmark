@@ -4,30 +4,13 @@
 import { state } from "../state.js";
 import { $, api, esc, mname } from "../core.js";
 import { show } from "../ui/router.js";
+import { catName as ovCat, profileTags } from "../ui/tags.js";
 
 let ovTimer = null,
   strengths = null, // /api/strengths: gap of each model x harness per domain and per skill
   boardSum = null, // /api/summary of the leaderboard
   focus = ""; // "" = overall score, "d:<domain>" or "s:<skill id>" = ranking on that category
 
-const OV_DOMAIN = {
-  engineering: T("Engineering"),
-  marketing: T("Marketing"),
-  legal: T("Legal"),
-  finance: T("Finance"),
-  operations: T("Operations"),
-  product: T("Product"),
-  sales: T("Sales"),
-  support: T("Support"),
-};
-// Short names of the skills (the criteria the judge scores on every answer), for tags and the filter.
-const OV_SKILL = {
-  instruction_following: T("Instructions"),
-  factual_accuracy: T("Facts"),
-  language_quality: T("Writing"),
-  usability: T("Usability"),
-};
-const ovCat = (axis, id) => (axis === "domain" ? OV_DOMAIN[id] : OV_SKILL[id]) || id;
 
 const ovPct = x => (x == null ? "–" : Math.round(100 * x) + "%");
 const ovModel = id => {
@@ -253,32 +236,7 @@ function ovGap(r) {
   return x && x.n >= strengths.min_runs ? x : null;
 }
 
-const sign = x => (x > 0 ? "+" : "") + x;
-function ovTags(r) {
-  const g = strengths && strengths.configs[`${r.model}|${r.harness}`];
-  // Blue tag: the model has no (or too few) graded answers in some departments, whatever its score says.
-  const nope =
-    g && g.missing.length
-      ? `<span class="badge info" title="${esc(
-          g.missing.map(m => `${ovCat("domain", m.id)} (${m.n ? T`${m.n} answers` : T("none")})`).join(", ")
-        )}">${T`Not evaluated: ${g.missing.length}/${strengths.domains.length} domains`}</span>`
-      : "";
-  return g && (g.tags.length || nope)
-    ? `<span class="lb-tags">` +
-        g.tags
-          .map(t => {
-            const name = esc(ovCat(t.axis, t.id)),
-              txt = t.kind === "strength" ? T`Stronger: ${name}` : T`Weaker: ${name}`;
-            return (
-              `<span class="badge ${t.kind === "strength" ? "ok" : "err"}" ` +
-              `title="${T`${sign(t.rel)} point(s) vs its own average level (${sign(t.gap)} vs the other models), ${t.n} answers`}">${txt}</span>`
-            );
-          })
-          .join("") +
-        nope +
-        `</span>`
-    : "";
-}
+const ovTags = r => profileTags(strengths && strengths.configs[`${r.model}|${r.harness}`], strengths && strengths.domains.length);
 
 function renderOverviewBoard() {
   const sum = boardSum;

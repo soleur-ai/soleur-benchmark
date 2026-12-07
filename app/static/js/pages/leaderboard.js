@@ -6,6 +6,7 @@ import { $, $$, api, drawerFocus, drawerRestore, esc, mname, nf } from "../core.
 import { brandLogo, familyLogo } from "../ui/logos.js";
 import { FEEDBACK, openAnswers } from "./compare-simple.js";
 import { DEP } from "./criteria.js";
+import { profileTags } from "../ui/tags.js";
 
 let lb = null, // last answer of /api/leaderboard
   lbJudge = ""; // "" = the server's default (the judge with the most grades), "all" = every judge mixed
@@ -23,6 +24,13 @@ const ranked = es => es.filter(e => e.score != null);
 const heat = v => (v == null ? "x" : v >= 4.5 ? "s5" : v >= 4 ? "s4" : v >= 3.5 ? "s3" : v >= 3 ? "s2" : "s1");
 const heatCell = (v, best) =>
   `<td class="num hc ${heat(v)}${best ? " top" : ""}">${v == null ? "—" : nf(v, 2)}</td>`;
+// Gap vs the other models on the same tasks (points) -> heat class; "n/e" = not evaluated (too few graded answers).
+const heatGap = g => (g >= 0.5 ? "s5" : g >= 0.2 ? "s4" : g > -0.2 ? "s3" : g > -0.5 ? "s2" : "s1");
+const gapOk = g => g && g.n >= lb.min_runs;
+const gapCell = (g, best) =>
+  gapOk(g)
+    ? `<td class="num hc ${heatGap(g.gap)}${best ? " top" : ""}" title="${T`${g.n} answers`}">${(g.gap > 0 ? "+" : "") + nf(g.gap, 2)}</td>`
+    : `<td class="num hc x" title="${T("Not evaluated: too few graded answers")}">${T("n/e")}</td>`;
 // Bars: width set after rendering (never style="…" in the HTML), from data-w = percent.
 const bar = pctv => `<span class="lb-bar"><i data-w="${Math.max(0, Math.min(100, pctv))}"></i></span>`;
 function sizeBars(root) {
@@ -31,9 +39,7 @@ function sizeBars(root) {
 const scoreBar = v => bar(((v - 1) / 4) * 100); // 1 -> 0 %, 5 -> 100 %
 
 function modelCell(e) {
-  const tags =
-    (e.harness !== "direct" ? `<span class="itag">${esc(e.harness)}</span>` : "") +
-    (e.provisional ? `<span class="badge warn" title="${T("Graded on less than half of the prompts")}">${T("provisional")}</span>` : "");
+  const tags = e.harness !== "direct" ? `<span class="itag">${esc(e.harness)}</span>` : "";
   return (
     `<div class="lb-model">${brandLogo(e.maker || mname(e.model), familyLogo(e.model), true)}<div><b>${esc(mname(e.model))}</b>${tags}` +
     `<span class="dim">${e.local ? esc(e.machines.join(", ")) : T("Cloud API")}</span></div></div>`
@@ -97,28 +103,19 @@ function renderBoard() {
       `<button class="sec" type="button" data-go="new">${T("New campaign")}</button></div></td></tr></tbody>`;
     return;
   }
-  const crit = lb.criteria;
-  const best = Object.fromEntries(crit.map(c => [c.id, Math.max(...rs.map(e => e.criteria[c.id] ?? 0))]));
   $("#lb-table").innerHTML =
-    `<thead><tr><th class="num">#</th><th>${T("Model")}</th><th>${T("Score /5")}</th><th>${T("Verdicts")}</th>` +
-    crit.map(c => `<th class="num" title="${esc(c.label)}">${esc(critShort(c))}</th>`).join("") +
-    `<th class="num" title="${T("Prompts graded / prompts of the benchmark")}">${T("Prompts")}</th>` +
-    `<th class="num" title="${T("Median duration of one answer")}">${T("Time")}</th><th class="num">${T("Cost / answer")}</th></tr></thead><tbody>` +
+    `<thead><tr><th class="num">#</th><th>${T("Model")}</th><th>${T("Score /5")}</th><th>${T("Profile")}</th>` +
+    `<th class="num lb-x" title="${T("Prompts graded / prompts of the benchmark")}">${T("Prompts")}</th>` +
+    `<th class="num lb-x">${T("Cost / answer")}</th></tr></thead><tbody>` +
     es
       .map(e => {
-        const v = e.verdicts,
-          n = v.pass + v.partial + v.fail || 1;
         return (
           `<tr class="click${e.score == null ? " lb-none" : ""}" tabindex="0" data-i="${es.indexOf(e)}" title="${T("Open the details")}"><td class="num lb-rank">${e.rank ?? "–"}</td><td>${modelCell(e)}</td>` +
           (e.score == null
             ? `<td colspan="2" class="mut">${T("not graded by this judge")}</td>`
-            : `<td class="lb-score"><b>${nf(e.score, 2)}</b>${e.margin != null ? `<span class="dim"> ±${nf(e.margin, 2)}</span>` : ""}${scoreBar(e.score)}</td>` +
-              `<td class="lb-verd" title="${T`${v.pass} pass · ${v.partial} partial · ${v.fail} fail`}">` +
-              `<span class="vbar"><i class="ok" data-w="${(100 * v.pass) / n}"></i><i class="warn" data-w="${(100 * v.partial) / n}"></i><i class="err" data-w="${(100 * v.fail) / n}"></i></span>` +
-              `<span class="dim">${v.pass} · ${v.partial} · ${v.fail}</span></td>`) +
-          crit.map(c => heatCell(e.criteria[c.id], e.criteria[c.id] != null && e.criteria[c.id] === best[c.id])).join("") +
-          `<td class="num">${e.prompts}/${lb.common ? lb.common_prompts : lb.prompts_total}</td>` +
-          `<td class="num">${durTxt(e.latency_s)}</td><td class="num">${costTxt(e)}</td></tr>`
+            : `<td class="lb-score"><b>${nf(e.score, 2)}</b>${scoreBar(e.score)}</td><td>${profileTags(e, lb.domains.length)}</td>`) +
+          `<td class="num lb-x">${e.prompts}/${lb.common ? lb.common_prompts : lb.prompts_total}</td>` +
+          `<td class="num lb-x">${costTxt(e)}</td></tr>`
         );
       })
       .join("") +
@@ -137,9 +134,9 @@ function renderBoard() {
 // ---------- Exports ----------
 function boardRows() {
   const crit = lb.criteria;
-  const head = ["Rank", "Model", "Harness", "Score /5", "±", "Pass", "Partial", "Fail", ...crit.map(c => c.label), "Prompts", "Median s", "Cost $/answer", "Provisional"];
+  const head = ["Rank", "Model", "Harness", "Score /5 (adjusted)", "Raw mean /5", "±", "Pass", "Partial", "Fail", ...crit.map(c => c.label), "Prompts", "Median s", "Cost $/answer", "Provisional"];
   const rows = ranked(lb.entries).map(e => [
-    e.rank, mname(e.model), e.harness, e.score, e.margin ?? "", e.verdicts.pass, e.verdicts.partial, e.verdicts.fail,
+    e.rank, mname(e.model), e.harness, e.score, e.raw_score ?? "", e.margin ?? "", e.verdicts.pass, e.verdicts.partial, e.verdicts.fail,
     ...crit.map(c => e.criteria[c.id] ?? ""), e.prompts, e.latency_s ?? "", e.local ? "local" : (e.cost_usd ?? ""), e.provisional ? "yes" : "",
   ]);
   return [head, rows];
@@ -165,20 +162,36 @@ function exportMd() {
 // ---------- Analysis ----------
 function renderAnalysis() {
   renderJudges();
-  renderHeat("#an-doms", lb.domains.map(d => ({ id: d, label: DEP(d) })), e => e.domains);
+  renderBest();
+  const gapsOf = key => e => e[key];
+  renderHeat("#an-doms", lb.domains.map(d => ({ id: d, label: DEP(d) })), gapsOf("domain_gaps"));
   $("#an-doms-sub").textContent = T(
-    "One cell = the mean score of the model on the prompts of that department (all criteria mixed). Use it to pick a model for a team. The best of each column is outlined."
+    "One cell = how many points the model scores above (+) or below (-) the other models on the same prompts of that department. n/e = not evaluated (fewer than 3 graded answers). The best of each column is outlined."
   );
-  renderHeat(
-    "#an-crits",
-    [...lb.criteria.map(c => ({ id: c.id, label: critShort(c), title: c.label })), { id: "_spec", label: T("Prompt-specific") }],
-    e => ({ ...e.criteria, _spec: e.specific })
-  );
+  renderHeat("#an-crits", lb.criteria.map(c => ({ id: c.id, label: critShort(c), title: c.label })), gapsOf("skill_gaps"));
   $("#an-crits-sub").textContent = T(
-    "One cell = the mean score the judge gave the model on that criterion, over every prompt. Use it to see where a model loses points. The best of each column is outlined."
+    "One cell = how many points the judge gives the model above (+) or below (-) the other models on that criterion, on the same prompts. Use it to see where a model loses points. The best of each column is outlined."
   );
   renderHard();
   renderValue();
+}
+
+// Best model of each department (highest gap vs the others, at least MIN_RUNS graded answers): one chip per department.
+function renderBest() {
+  $("#an-best").innerHTML = lb.domains
+    .map(d => {
+      const top = ranked(lb.entries)
+        .filter(e => gapOk(e.domain_gaps[d]))
+        .sort((a, b) => b.domain_gaps[d].gap - a.domain_gaps[d].gap)[0];
+      return (
+        `<div class="best-chip${top ? "" : " none"}"><span class="dim">${esc(DEP(d))}</span>` +
+        (top
+          ? `<b>${esc(mname(top.model))}</b><span class="best-gap">${top.domain_gaps[d].gap > 0 ? "+" : ""}${nf(top.domain_gaps[d].gap, 2)}</span>`
+          : `<span class="mut">${T("not enough data")}</span>`) +
+        `</div>`
+      );
+    })
+    .join("");
 }
 
 function judgeTable(es) {
@@ -236,13 +249,13 @@ function renderHeat(el, cols, valuesOf) {
     $(el).innerHTML = `<tbody><tr><td><div class="empty"><p>${T("No answer graded by an AI judge yet.")}</p></div></td></tr></tbody>`;
     return;
   }
-  const best = Object.fromEntries(cols.map(c => [c.id, Math.max(...rs.map(e => valuesOf(e)[c.id] ?? 0))]));
+  const best = Object.fromEntries(cols.map(c => [c.id, Math.max(...rs.filter(e => gapOk(valuesOf(e)[c.id])).map(e => valuesOf(e)[c.id].gap))]));
   $(el).innerHTML =
     `<thead><tr><th>${T("Model")}</th>${cols.map(c => `<th class="num" title="${esc(c.title || c.label)}">${esc(c.label)}</th>`).join("")}</tr></thead><tbody>` +
     rs
       .map(e => {
         const v = valuesOf(e);
-        return `<tr><td>${modelCell(e)}</td>${cols.map(c => heatCell(v[c.id], v[c.id] != null && v[c.id] === best[c.id])).join("")}</tr>`;
+        return `<tr><td>${modelCell(e)}</td>${cols.map(c => gapCell(v[c.id], gapOk(v[c.id]) && v[c.id].gap === best[c.id])).join("")}</tr>`;
       })
       .join("") +
     "</tbody>";
@@ -302,9 +315,11 @@ function renderPodium(rs) {
   $("#lb-podium").classList.toggle("hide", top.length < 2);
   if (top.length < 2) return;
   const bestDom = e => {
-    const d = Object.entries(e.domains).sort((a, b) => b[1] - a[1])[0];
+    const d = Object.entries(e.domain_gaps)
+      .filter(([, g]) => gapOk(g))
+      .sort((a, b) => b[1].gap - a[1].gap)[0];
     // The department label is a config text: alone in its element, so that the translator matches it.
-    return d ? `${T("Best at")} <span>${esc(DEP(d[0]))}</span> · ${nf(d[1], 2)}` : "";
+    return d && d[1].gap > 0 ? `${T("Best at")} <span>${esc(DEP(d[0]))}</span> · +${nf(d[1].gap, 2)}` : "";
   };
   const order = top.length === 3 ? [top[1], top[0], top[2]] : [top[1], top[0]];
   $("#lb-podium").innerHTML = order
@@ -345,10 +360,12 @@ async function openDetails(e) {
     `<p class="panel-sub">${esc(e.local ? e.machines.join(", ") : T("Cloud API"))} · ${T`graded by ${e.judges.map(judgeShort).join(", ") || "–"}`}</p>` +
     `<div class="kpis mt-16">` +
     kpi(T("Rank"), e.rank ?? "–", e.provisional ? T("provisional") : "") +
-    kpi(T("Score /5"), e.score == null ? "–" : nf(e.score, 2), e.margin != null ? `± ${nf(e.margin, 2)}` : "") +
+    kpi(T("Score /5"), e.score == null ? "–" : nf(e.score, 2), e.raw_score != null ? T`raw mean ${nf(e.raw_score, 2)}` + (e.margin != null ? ` ± ${nf(e.margin, 2)}` : "") : "") +
     kpi(T("Verdicts"), `${v.pass} · ${v.partial} · ${v.fail}`, T("pass · partial · fail")) +
     kpi(T("Prompts graded"), `${e.prompts}/${lb.prompts_total}`, T`${e.graded} answers`) +
     `</div>` +
+    `<div class="mt-16">${profileTags(e, lb.domains.length)}</div>` +
+    `<p class="panel-sub">${T`Median time per answer: ${durTxt(e.latency_s)}`}</p>` +
     `<h3 class="jc-h">${T("By criterion")}</h3><table class="data heat"><thead><tr>` +
     lb.criteria.map(c => `<th class="num" title="${esc(c.label)}">${esc(critShort(c))}</th>`).join("") +
     `<th class="num">${T("Prompt-specific")}</th></tr></thead><tbody><tr>` +
