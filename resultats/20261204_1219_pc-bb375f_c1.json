@@ -5885,7 +5885,76 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:52:34",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 5
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 4
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 2
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 3
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "security: actions are not pinned as required: actions/checkout@v4, setup-node@v4, setup-buildx-action@v3, login-action@v3 and build-push-action@v5 are floating major tags, and trufflesecurity/trufflehog@main follows a moving branch; only trivy-action@0.20.0 is exact. Workflow-level 'packages: write' is also granted to pull_request jobs that never push, so permissions are not minimal per job.",
+      "reliability: the single workflow-level concurrency group 'deployment-group' with cancel-in-progress: true lets any pull_request or unrelated push cancel a running production deployment (possibly after the DB migration), which is the opposite of what deployment concurrency should protect; a deploy-specific group without cancel-in-progress (or cancel-in-progress: false) is needed.",
+      "reliability: the secret scan runs trufflehog with 'extra_args: --base ${{ github.event.repository.default_branch }}' while checkout keeps the default fetch-depth of 1, so the base commit is absent locally and the PR scan will typically fail or scan nothing; a fetch-depth: 0 plus base/head inputs is required.",
+      "jobs_complete: the production path (tag push) skips deploy-staging and smoke-tests entirely, so the CI smoke-test job never gates a production release; only deploy.sh's internal smoke run covers it.",
+      "instruction_following: the deliverable is wrapped in a ```yaml fence and the 'Assumption:' line is placed after the closing fence, so the output is not literally 'only the complete YAML' with the assumption as a final in-file comment; the tag glob 'v*.*.*' is also looser than vX.Y.Z.",
+      "usability: usable after a few edits (pin every action by SHA, fix concurrency cancellation, fix trufflehog checkout depth, move permissions per job), but as-is it would ship a cancelled-deploy risk and an unpinned third-party action from main."
+     ],
+     "answer_cut": false,
+     "tokens_in": 132795,
+     "tokens_out": 8854,
+     "cost_usd": 0.109956,
+     "latency_s": 103.02
+    }
+   ]
   },
   {
    "id": 51,
