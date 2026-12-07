@@ -5052,7 +5052,77 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:53:51",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 4
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 3
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 4
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 5
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 1
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "variants_scoring: all variants are scored with totals, but the best variant is not explicitly named; the canvas only implies A.",
+      "regulatory_awareness: variant C is scored low on acceptability and regulatory risk, but the answer does not explain the Order-of-Veterinarians risk or the contradiction with the 0% commission promise.",
+      "canvas_complete: all 9 blocks are present with at most 3 bullets, but insurers are missing from key partnerships and some blocks are thin.",
+      "assumptions_clear: no assumptions are stated, even though break-even and runway rely on constant average revenue per clinic and fixed monthly costs.",
+      "instruction_following: the required final 'Assumption:' line is missing, and the chosen variant is not explicitly stated.",
+      "factual_accuracy: figures are consistent with the context, but '24/7 access' slightly overstates the stated availability of booking including evenings and nights.",
+      "usability: usable as a draft, but needs edits to add assumptions, explicitly name the chosen variant, and strengthen the canvas."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2239,
+     "tokens_out": 2670,
+     "cost_usd": 0.007072,
+     "latency_s": 33.02
+    }
+   ]
   },
   {
    "id": 43,
