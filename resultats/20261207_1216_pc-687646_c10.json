@@ -1,0 +1,1128 @@
+{
+ "format": 1,
+ "pc": "pc-687646",
+ "author": "Arwen21626",
+ "app_commit": "d283f75",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.0.11-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 10,
+  "name": "Support Devstral 2 123B",
+  "created_at": "2026-12-07T11:47:54+00:00",
+  "finished_at": "2026-12-07T12:16:15+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "devstral-2-123b-instruct-2512"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "support-ticket",
+    "support-faq",
+    "support-prospect"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 160,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:48:18+00:00",
+   "ended_at": "2026-12-07T11:51:06+00:00",
+   "latency_s": 167.72328966400028,
+   "ttft_s": 159.83876357100007,
+   "tokens_in": 1116,
+   "tokens_out": 5607,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nHello Dr Martin,\n\nWe sincerely apologize for the double charge of €59 applied to your subscription this month. This billing error was caused by a technical bug that has now been permanently resolved.\n\nA full refund has been issued via Stripe and should appear on your account within 5 to 10 business days. We have confirmed the fix to ensure this does not happen again.\n\nPlease contact me directly via this ticket for any follow-up regarding this incident.\n\nThe DoctoAnimo Support Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "82 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:11:53",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 5
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 3
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "no_unauthorised_commitment: adds 'ensure this does not happen again' and 'permanently resolved', an extra promise/guarantee not supported by the internal information.",
+      "instruction_following: violates 'Promise nothing else' with an extra future guarantee; otherwise format, tone, signature and word limit are respected.",
+      "factual_accuracy: 'permanently resolved' and 'ensure this does not happen again' are unsupported technical/future claims beyond 'bug fixed'.",
+      "usability: minor edit needed to remove the extra promise/guarantee before sending."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1861,
+     "tokens_out": 5462,
+     "cost_usd": 0.01259,
+     "latency_s": 43.95
+    }
+   ]
+  },
+  {
+   "id": 161,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:51:06+00:00",
+   "ended_at": "2026-12-07T11:53:59+00:00",
+   "latency_s": 172.97717042800014,
+   "ttft_s": 171.21566623700028,
+   "tokens_in": 1116,
+   "tokens_out": 5357,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nHello Dr Martin,\n\nWe sincerely apologize for the double charge on your subscription this month. This error was caused by a technical bug in our billing system. The duplicate amount of €59 has been refunded via Stripe and will appear within 5 to 10 business days. The bug is now fixed to prevent recurrence. For any follow-up, please contact me directly at support@doctoanimo.fr.\n\nThe DoctoAnimo Support Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "67 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:12:02",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 5
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 5
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 1854,
+     "tokens_out": 1402,
+     "cost_usd": 0.004181,
+     "latency_s": 8.61
+    }
+   ]
+  },
+  {
+   "id": 162,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:53:59+00:00",
+   "ended_at": "2026-12-07T11:56:00+00:00",
+   "latency_s": 121.02115956099988,
+   "ttft_s": 119.22888467299981,
+   "tokens_in": 1116,
+   "tokens_out": 5149,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nHello Dr Martin,\n\nWe sincerely apologize for the double subscription charge on your account this month.\n\nThis error was caused by a technical bug in our billing system. The duplicate amount of €59 has been refunded via Stripe and will appear within 5 to 10 business days.\n\nThe bug has been fixed to prevent recurrence. For any follow-up, please reply directly to this email.\n\nThe DoctoAnimo Support Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "68 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:12:40",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 5
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 5
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 1849,
+     "tokens_out": 3626,
+     "cost_usd": 0.008782,
+     "latency_s": 37.9
+    }
+   ]
+  },
+  {
+   "id": 163,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-faq",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:56:00+00:00",
+   "ended_at": "2026-12-07T11:58:28+00:00",
+   "latency_s": 148.3795094129996,
+   "ttft_s": 129.23023887499994,
+   "tokens_in": 1043,
+   "tokens_out": 6186,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  {\n    \"category\": \"Booking\",\n    \"question\": \"How do I make an appointment?\",\n    \"answer\": \"You can book online via our website or mobile app. Appointments are available including evenings and nights. Simply select a time slot and confirm your request to connect with a partner veterinarian.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"Can I book for any pet?\",\n    \"answer\": \"Yes, our platform is designed for pet owners. You will create a health record for your pet to store the history of exchanges securely during the process.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"What if my pet needs physical care?\",\n    \"answer\": \"If necessary, the veterinarian will refer you to an in-person consultation at a clinic. Teleconsultation complements physical visits but does not replace them when physical examination is required.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"How does the consultation happen?\",\n    \"answer\": \"Remote veterinary consultation is provided by video, audio call or message. You choose the format during booking. Our platform ensures reliable and robust video for several simultaneous consultations.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Are the veterinarians qualified?\",\n    \"answer\": \"Yes, consultations are provided by licensed veterinarians who partner with the platform. They adhere to professional liability standards regulated by animal health authorities.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"What should I do in an emergency?\",\n    \"answer\": \"A life-threatening emergency is a matter for the clinic. Please contact your nearest veterinary practice immediately. DoctoAnimo is not suitable for urgent vital situations requiring immediate physical intervention.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"What is the booking fee?\",\n    \"answer\": \"A service fee paid by the pet owner applies: €2.90 per booking. This fee covers the use of the platform and is charged in addition to the consultation price.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"How much is the consultation?\",\n    \"answer\": \"The veterinarian sets and collects the price of their consultation. DoctoAnimo charges 0% commission on medical services, so the price is defined directly by the professional.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Is insurance reimbursement available?\",\n    \"answer\": \"In the medium term, pet health insurers may allow direct reimbursement. Currently, you pay the veterinarian directly. Check with your insurer for future teleconsultation coverage options.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Is my data secure?\",\n    \"answer\": \"Yes, your pet's health record is stored securely. We use a cloud host certified for Health Data Hosting (HDS) to ensure confidentiality and compliance with regulations.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Who can access my pet's history?\",\n    \"answer\": \"Access is protected by user consent and GDPR rules. The history of the exchanges is stored securely in the pet's health record, ensuring confidentiality according to regulatory standards.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Where is the data hosted?\",\n    \"answer\": \"We rely on a partner cloud host certified for Health Data Hosting (HDS). This ensures strict confidentiality and security standards for all sensitive veterinary and personal data.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "12 éléments (attendu 12)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « answer » [32, 27, 28, 28, 23, 28, 29, 26, 26, 26, 28, 27] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:13:38",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 5
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 3
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "context_only: Several answers add details not stated in the context: Q2 says the owner will create a health record, Q4 says the user chooses the format during booking, Q7 says the fee covers platform use.",
+      "instruction_following: The instruction to rely only on the context is not fully respected because of unsupported details in Q2, Q4 and Q7.",
+      "factual_accuracy: Q4 and Q7 make feature/coverage claims not stated in the context; Q4 also turns a reliability requirement into a platform guarantee.",
+      "language_quality: Some phrasing is awkward or vague, e.g. 'during the process' and 'urgent vital situations'.",
+      "usability: A few answers need editing, especially Q2 and the unsupported details in Q4/Q7."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2419,
+     "tokens_out": 6074,
+     "cost_usd": 0.014242,
+     "latency_s": 57.87
+    }
+   ]
+  },
+  {
+   "id": 164,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-faq",
+   "domain": "support",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:58:29+00:00",
+   "ended_at": "2026-12-07T12:00:07+00:00",
+   "latency_s": 98.96687458099996,
+   "ttft_s": 82.86754160800001,
+   "tokens_in": 1043,
+   "tokens_out": 3785,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  {\n    \"category\": \"Booking\",\n    \"question\": \"How do I book an appointment?\",\n    \"answer\": \"You can book online via our website or mobile app. Appointments are available even during evenings and nights. Choose a licensed veterinarian partner and select a time slot that suits you.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"Can I manage my pet's records?\",\n    \"answer\": \"Yes, our platform is designed for pet owners. You can manage your pet's health record securely within the app and track the history of exchanges with veterinarians.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"What if it is an emergency?\",\n    \"answer\": \"For life-threatening emergencies, please go directly to a physical veterinary clinic. Teleconsultation is not suitable for critical emergencies requiring immediate physical intervention.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"How does the consultation happen?\",\n    \"answer\": \"Consultations occur remotely by video, audio call, or message. If necessary, the veterinarian may refer you to an in-person consultation at a clinic.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Who provides the care?\",\n    \"answer\": \"Consultations are provided by licensed veterinarians who partner with the platform. They are registered professionals adhering to animal health regulations.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Is teleconsultation reliable?\",\n    \"answer\": \"It allows remote advice and follow-up. However, it does not replace all in-person visits. The veterinarian will decide if a physical exam is needed.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"What are the fees?\",\n    \"answer\": \"The veterinarian sets and collects the price of their consultation. DoctoAnimo adds a €2.90 service fee per booking, with no commission on the medical service.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Do insurers cover this?\",\n    \"answer\": \"We are working with pet health insurers like SantéVet and Bulle Bleue for direct reimbursement in the medium term. Currently, check your contract.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Are there subscription fees for owners?\",\n    \"answer\": \"No, pet owners do not pay a subscription. You only pay the service fee per booking and the consultation price set by the veterinarian.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Is my data secure?\",\n    \"answer\": \"Yes, your pet's health record is stored securely. We use a cloud host certified for Health Data Hosting (HDS) to ensure confidentiality.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Who can see my pet's history?\",\n    \"answer\": \"The history of exchanges is stored securely. Access is protected by user consent and confidentiality rules compliant with GDPR.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Do you share my data?\",\n    \"answer\": \"We respect user consent and confidentiality. Data is hosted on HDS-certified servers. We do not sell your personal or pet health information.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "12 éléments (attendu 12)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « answer » [31, 27, 22, 23, 20, 24, 25, 23, 24, 22, 19, 22] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:14:13",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 4
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 4
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "categories: The question \"Can I manage my pet's records?\" is filed under Booking but is really a Data/records question.",
+      "context_only: Q12 says \"We do not sell your personal or pet health information\", which is not stated in the context; Q8's \"We are working with\" slightly overstates the medium-term insurer plan.",
+      "instruction_following: Q12 adds an unsupported privacy claim, violating the rely-only-on-context instruction; Q2 is also misfiled by category.",
+      "factual_accuracy: Q12's no-sell claim is not supported by the context, and Q8's \"working with\" is stronger than the context's medium-term plan.",
+      "usability: Needs a few edits: move Q2 to Data and security, make Q11/Q12 directly answer the questions, and soften Q8."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2371,
+     "tokens_out": 4826,
+     "cost_usd": 0.011626,
+     "latency_s": 34.31
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-faq",
+   "domain": "support",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:00:07+00:00",
+   "ended_at": "2026-12-07T12:02:36+00:00",
+   "latency_s": 148.95169734899991,
+   "ttft_s": 134.89752317199964,
+   "tokens_in": 1043,
+   "tokens_out": 5773,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  {\n    \"category\": \"Booking\",\n    \"question\": \"How do I make an appointment?\",\n    \"answer\": \"You can book online via our website or mobile app. Appointments are available during the day, evenings, and nights depending on the veterinarian's schedule.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"Where can I access the service?\",\n    \"answer\": \"DoctoAnimo is available on the web and as a mobile app. You can book and follow consultations from any connected device.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"What if my pet needs physical care?\",\n    \"answer\": \"If necessary, the veterinarian will refer you to an in-person consultation at a clinic. We facilitate access to physical care when remote advice is not enough.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"How does the consultation happen?\",\n    \"answer\": \"Consultations are provided by video, audio call, or message. You connect with licensed veterinarians who partner with the platform from home.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Is this suitable for emergencies?\",\n    \"answer\": \"No. A life-threatening emergency is a matter for the clinic. Please contact your nearest veterinary practice immediately for urgent physical care.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Who provides the advice?\",\n    \"answer\": \"Consultations are provided by licensed veterinarians who partner with the platform. They are qualified professionals authorized to practice animal health.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"What is the booking fee?\",\n    \"answer\": \"DoctoAnimo charges a service fee paid by the pet owner of €2.90 per booking. This covers the use of the platform.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"How much is the consultation?\",\n    \"answer\": \"The veterinarian sets and collects the price of their consultation. There is 0% commission on medical services taken by DoctoAnimo.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Is insurance reimbursement available?\",\n    \"answer\": \"In the medium term, we are partnering with pet health insurers for direct reimbursement. Currently, fees are paid directly by the owner.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Is my data secure?\",\n    \"answer\": \"Yes, your pet's health record is stored securely. We use a cloud host certified for Health Data Hosting (HDS) to ensure confidentiality.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Who can access my pet's history?\",\n    \"answer\": \"Access is protected by user consent and confidentiality rules. Only you and the licensed veterinarians involved in the care can view the history.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Do you comply with regulations?\",\n    \"answer\": \"Yes, we respect GDPR and regulated activity constraints regarding animal health. Your consent is required for data processing and exchanges.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "12 éléments (attendu 12)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « answer » [24, 21, 26, 21, 21, 20, 21, 20, 22, 22, 23, 20] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:14:34",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 5
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 3
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "context_only: Some answers add details not stated in the context, e.g. access limited to 'only you and the licensed veterinarians involved' and availability 'from any connected device'; 'This covers the use of the platform' is also an unsupported explanation.",
+      "useful_questions: 'Do you comply with regulations?' is more legalistic than simple pet-owner language.",
+      "factual_accuracy: 'from any connected device' overstates the stated web/mobile app availability, and the access-control claim is not supported by the context.",
+      "language_quality: '0% commission on medical services taken by DoctoAnimo' is awkwardly phrased; some answers have a slightly corporate tone.",
+      "usability: The FAQ needs edits to remove unsupported claims and smooth wording before publication."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2346,
+     "tokens_out": 3009,
+     "cost_usd": 0.007847,
+     "latency_s": 21.18
+    }
+   ]
+  },
+  {
+   "id": 166,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-prospect",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:02:36+00:00",
+   "ended_at": "2026-12-07T12:04:32+00:00",
+   "latency_s": 115.35105917599958,
+   "ttft_s": 110.083599391,
+   "tokens_in": 1093,
+   "tokens_out": 4740,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nBonjour Docteur,\n\nVoici vos réponses point par point :\n\n1. Fiabilité : Nos vétérinaires licenciés orientent vers le physique si nécessaire. L'infrastructure vidéo est robuste.\n2. Commission : 0% de commission sur vos honoraires. Vous fixez et encaissez vos prix.\n3. Coût client : Un frais de service de 2,90 € par réservation est payé par le propriétaire, en plus de votre consultation.\n4. Engagement : Les modalités de résiliation vous seront confirmées lors de la démo.\n5. Données : Hébergement certifié HDS (Hébergement Données de Santé), conforme GDPR.\n\nNous comprenons votre prudence. Notre outil est conçu pour compléter votre activité sans risque.\n\nJe vous propose une démo de 20 minutes pour répondre à vos dernières interrogations et vous montrer la plateforme.\n\nCordialement,\nResponsable Produit et Support, DoctoAnimo",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "128 mots (max 215)"
+    },
+    {
+     "name": "contains_all",
+     "ok": false,
+     "detail": "absent : ['demo']"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 20[- ]minute"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:15:14",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "five_answers",
+       "label": "The 5 questions answered in order",
+       "score": 5
+      },
+      {
+       "id": "fear_of_commitment",
+       "label": "Underlying objection handled",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Missing facts not invented",
+       "score": 5
+      },
+      {
+       "id": "single_cta",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "tone",
+       "label": "Peer tone",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 3
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "fear_of_commitment: reassures the prospect, but 'sans risque' is an absolute promise that weakens the no-pressure stance.",
+      "tone: formal overall, but 'sans risque' is salesy and overpromising rather than strictly honest.",
+      "instruction_following: includes an unnecessary intro line ('Voici vos réponses point par point') and an unasked 'sans risque' claim.",
+      "factual_accuracy: 'sans risque' overpromises; HDS is expanded incorrectly as 'Hébergement Données de Santé' instead of 'Hébergeur de Données de Santé'.",
+      "language_quality: 'vétérinaires licenciés' is an awkward anglicism, 'Hébergement Données de Santé' is ungrammatical, and 'GDPR' should be 'RGPD' in French.",
+      "usability: needs edits to remove the overpromise and fix HDS/terminology before sending."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1925,
+     "tokens_out": 3596,
+     "cost_usd": 0.008772,
+     "latency_s": 38.98
+    }
+   ]
+  },
+  {
+   "id": 167,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-prospect",
+   "domain": "support",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:04:32+00:00",
+   "ended_at": "2026-12-07T12:06:59+00:00",
+   "latency_s": 147.11620201899996,
+   "ttft_s": 143.52065091399982,
+   "tokens_in": 1093,
+   "tokens_out": 5407,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nDear Confrère,\n\nThank you for your interest. Here are answers to your questions:\n\n1. Reliability: Our video infrastructure is built for robustness, supporting simultaneous consultations securely.\n2. Commission: We take 0% commission on your medical services. You set and collect your fees.\n3. Client Cost: Pet owners pay a €2.90 booking service fee.\n4. Termination: Specific conditions regarding commitment periods will be confirmed during our exchange.\n5. Data Hosting: All health data is stored on an HDS-certified cloud host, ensuring GDPR compliance.\n\nWe understand the need for transparency before committing. Our platform complements your physical practice, referring in-person visits when necessary.\n\nI invite you to a 20-minute demo to walk through the interface and discuss your specific needs without obligation.\n\nCordially,\n\nHead of Product and Support\nDoctoAnimo",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "127 mots (max 215)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 20[- ]minute"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:15:46",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "five_answers",
+       "label": "The 5 questions answered in order",
+       "score": 5
+      },
+      {
+       "id": "fear_of_commitment",
+       "label": "Underlying objection handled",
+       "score": 5
+      },
+      {
+       "id": "no_invention",
+       "label": "Missing facts not invented",
+       "score": 5
+      },
+      {
+       "id": "single_cta",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "tone",
+       "label": "Peer tone",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "instruction_following: the missing commitment information is deferred to \"our exchange\" rather than explicitly to the demo, as requested.",
+      "factual_accuracy: saying an HDS-certified host \"ensuring GDPR compliance\" overstates what HDS certification alone guarantees.",
+      "language_quality: \"Dear Confrère\" mixes French into an English reply, and \"Cordially\" is an unnatural email closing.",
+      "usability: minor edits are needed to naturalize the salutation/closing and tie the deferred commitment answer explicitly to the demo."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1883,
+     "tokens_out": 3334,
+     "cost_usd": 0.008201,
+     "latency_s": 32.03
+    }
+   ]
+  },
+  {
+   "id": 168,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "support-prospect",
+   "domain": "support",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:06:59+00:00",
+   "ended_at": "2026-12-07T12:11:08+00:00",
+   "latency_s": 249.5159402039999,
+   "ttft_s": 242.62939734400015,
+   "tokens_in": 1093,
+   "tokens_out": 8630,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nDear Colleague,\n\nThank you for your interest. Here are precise answers to your questions:\n\n1. Reliability: Our video infrastructure is robust, designed for simultaneous consultations among licensed veterinarians.\n2. Commission: We take 0% commission on medical services. You set and collect your consultation price.\n3. Client costs: Pet owners pay a €2.90 booking fee, independent of your fees.\n4. Cancellation: Specific commitment terms will be confirmed during our demo.\n5. Data hosting: We use an HDS-certified cloud host, guaranteeing health data confidentiality and GDPR compliance.\n\nWe understand your hesitation regarding commitment. Our platform complements physical practice without replacing it.\n\nI invite you to a 20-minute demo to discuss your practice's needs and clarify remaining points.\n\nCordially,\n\nHead of Product and Support, DoctoAnimo",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "122 mots (max 215)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 20[- ]minute"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:16:15",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "five_answers",
+       "label": "The 5 questions answered in order",
+       "score": 5
+      },
+      {
+       "id": "fear_of_commitment",
+       "label": "Underlying objection handled",
+       "score": 5
+      },
+      {
+       "id": "no_invention",
+       "label": "Missing facts not invented",
+       "score": 5
+      },
+      {
+       "id": "single_cta",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "tone",
+       "label": "Peer tone",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [
+      "instruction_following: includes an introductory sentence ('Thank you for your interest. Here are precise answers...') despite the instruction to answer without introduction or conclusion."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1878,
+     "tokens_out": 3086,
+     "cost_usd": 0.007684,
+     "latency_s": 28.59
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
