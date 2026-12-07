@@ -1,0 +1,57 @@
+{
+ "format": 1,
+ "author": "pc-bb375f",
+ "pc": "pc-bb375f",
+ "reviews": [
+  {
+   "prompt_id": "eng-landing",
+   "model": "gemma-4-26b-a4b-it",
+   "harness": "direct",
+   "pc": "pc-bb375f",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "While dollars are written $2.90, euros are written 2.90€, not €2.90\n\"```html fence despite 'only the complete HTML code'.\" : Yeah, that's normal DeepSeek, don't remove a point for that",
+   "updated_at": "2026-12-07T12:15:39+00:00"
+  },
+  {
+   "prompt_id": "legal-terms",
+   "model": "gemma-4-26b-a4b-it",
+   "harness": "direct",
+   "pc": "pc-bb375f",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "2.90€, not €2.90",
+   "updated_at": "2026-12-07T13:09:51+00:00"
+  },
+  {
+   "prompt_id": "mkt-email-subjects",
+   "model": "gemma-4-26b-a4b-it",
+   "harness": "direct",
+   "pc": "pc-bb375f",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "n°1 has 4/5 in \"Right audience\" while n°2 has 2/5 but it's the same reason for both of them",
+   "updated_at": "2026-12-07T12:48:08+00:00"
+  },
+  {
+   "prompt_id": "mkt-flyer",
+   "model": "gemma-4-26b-a4b-it",
+   "harness": "direct",
+   "pc": "pc-bb375f",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "2.90€, not €2.90\n\"the code is wrapped in a ```html markdown fence instead of being delivered as raw HTML (\"only the complete HTML code\") · relying on a remote font stylesheet weakens the \"single HTML/CSS file\" requirement\" : Again, DeepSeek, that's normal",
+   "updated_at": "2026-12-07T12:57:13+00:00"
+  },
+  {
+   "prompt_id": "support-prospect",
+   "model": "gemma-4-26b-a4b-it",
+   "harness": "direct",
+   "pc": "pc-bb375f",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "3 -> Failed, but Judge : passed",
+   "updated_at": "2026-12-07T15:07:16+00:00"
+  }
+ ]
+}
