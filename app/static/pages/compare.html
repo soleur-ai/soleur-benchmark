@@ -33,77 +33,118 @@
     <p class="models-info" id="sc-msg" aria-live="polite"></p>
     <div id="sc-cols" class="sc-cols"></div>
   </div>
-  <div id="c-adv" class="hide">
-  <!-- Filters shared by every Compare view (stay visible while scrolling). -->
+  <div id="c-board" class="hide">
+    <div class="panel lb-panel">
+      <div class="panel-head lb-head">
+        <div>
+          <h2>Leaderboard</h2>
+          <p class="panel-sub" id="lb-meta"></p>
+        </div>
+        <div class="cat-filters">
+          <div class="seg-f" id="lb-judge" role="group" aria-label="AI judge"></div>
+          <label class="cat-toggle" title="Rank every model on the prompts answered by all of them (the provisional ones excepted)"><input type="checkbox" id="lb-common"> Same prompts only</label>
+          <button class="sec btn-s" id="lb-csv" title="Leaderboard for a spreadsheet">CSV</button>
+          <button class="sec btn-s" id="lb-md" title="Leaderboard as a Markdown table, for a report">Markdown</button>
+        </div>
+      </div>
+      <p class="hint warn hide" id="lb-mixed"></p>
+      <div class="podium" id="lb-podium" aria-label="Top 3"></div>
+      <div class="tw">
+        <table id="lb-table" class="data lbt"></table>
+      </div>
+      <p class="hint lb-legend">Score: mean of the AI judge's criterion scores (1 to 5), averaged prompt by prompt, so a model is not favoured by easy prompts.
+      ± : 95 % margin; two models whose margins overlap are not really apart. Provisional: graded on less than half of the prompts.
+      Every machine and context window is counted, with the current benchmark prompts only.</p>
+    </div>
+  </div>
+  <div id="c-analysis" class="hide">
+    <div class="subnav" id="nav-analysis" role="tablist" aria-label="Analysis">
+      <button role="tab" data-sub="judges" aria-selected="false">Per judge</button>
+      <button role="tab" data-sub="doms" aria-selected="false">By department</button>
+      <button role="tab" data-sub="crits" aria-selected="false">By criterion</button>
+      <button role="tab" data-sub="hard" aria-selected="false">Hardest prompts</button>
+      <button role="tab" data-sub="value" aria-selected="false">Quality vs cost</button>
+      <button role="tab" data-sub="hw" aria-selected="false">Hardware</button>
+      <button role="tab" data-sub="fail" aria-selected="false">Failures</button>
+    </div>
+    <div id="sub-judges" class="hide">
+      <div id="an-judges" class="an-grid"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Do the judges agree?</h2>
+            <p class="panel-sub">Measured on the answers graded by both judges only.</p>
+          </div>
+        </div>
+        <div id="an-agree"></div>
+      </div>
+    </div>
+    <div id="sub-doms" class="hide">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>By department: which kind of task each model does well</h2>
+            <p class="panel-sub" id="an-doms-sub"></p>
+          </div>
+        </div>
+        <div class="tw">
+          <table id="an-doms" class="data heat"></table>
+        </div>
+      </div>
+    </div>
+    <div id="sub-crits" class="hide">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>By criterion: which kind of mistake each model makes</h2>
+            <p class="panel-sub" id="an-crits-sub"></p>
+          </div>
+        </div>
+        <div class="tw">
+          <table id="an-crits" class="data heat"></table>
+        </div>
+        <p class="hint">The 4 criteria every prompt is graded on, then the mean of the criteria specific to each prompt (see the Criteria tab).
+        "By department" cuts the same grades by task (marketing, legal, development…); this table cuts them by quality (instructions, facts, language, usability), whatever the task.</p>
+      </div>
+    </div>
+    <div id="sub-hard" class="hide">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Hardest prompts</h2>
+            <p class="panel-sub" id="an-hard-sub"></p>
+          </div>
+        </div>
+        <div class="tw">
+          <table id="an-hard" class="data"></table>
+        </div>
+      </div>
+    </div>
+    <div id="sub-value" class="hide">
+      <div id="an-value-kpis" class="kpis"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Quality vs cost and speed</h2>
+            <p class="panel-sub">Score of the leaderboard next to what one answer costs (paid APIs) and how long it takes (median). Local models cost nothing per call but need a machine.</p>
+          </div>
+        </div>
+        <div class="tw">
+          <table id="an-value" class="data"></table>
+        </div>
+      </div>
+    </div>
+    <div id="c-adv" class="hide">
+    <!-- Filters of the Hardware and Failures views (they work on every run, graded or not). -->
     <div class="card cfbar">
       <div class="row">
-    <label id="c-group-l" class="hide" title="Conditions dans lesquelles les essais ont été faits : fenêtre de contexte choisie au lancement, et version des prompts. On ne compare que des essais faits dans les mêmes conditions.">Conditions de test <select id="c-group"></select></label>
     <label title="La vitesse et la durée dépendent surtout de la machine : on compare les modèles sur une même machine">Machine <select id="c-pc"></select></label>
     <label>Harnais <select id="c-harn"><option value="">tous</option></select></label>
     <label>Domaine <select id="c-dom"><option value="">tous</option></select></label>
     <label title="Origine de l'éditeur du modèle (config/catalog.yaml) : souveraineté, RGPD">Origine <select id="c-orig"><option value="">toutes</option></select></label>
     <label class="chk tight" title="Essais faits avant le correctif d'OpenCode du 23/11 : gardés pour mémoire, à ne pas comparer"><input type="checkbox" id="c-stale"><span>Montrer les essais « à refaire »</span></label>
   </div>
-      <p class="hint hide cm-top" id="c-warn"></p>
       <p class="hint warn hide cm-top" id="c-pcwarn">⚠ Toutes les machines sont mélangées : la durée et la vitesse dépendent surtout de la machine (avec ou sans carte graphique). Pour classer des modèles, choisissez une machine.</p>
-    </div>
-    <div class="subnav hide" id="nav-analysis" role="tablist" aria-label="Analysis">
-    <button role="tab" data-sub="harn" aria-selected="false">Avec / sans harnais</button>
-    <button role="tab" data-sub="hw" aria-selected="false">Matériel et coût</button>
-    <button role="tab" data-sub="fail" aria-selected="false">Échecs</button>
-    <button role="tab" data-sub="duel" aria-selected="false">Duel A / B</button>
-    <button role="tab" data-sub="det" aria-selected="false">Détail d'une config</button>
-  </div>
-    <div class="subnav hide" id="nav-criteria" role="tablist" aria-label="Criteria">
-    <button role="tab" data-sub="res" aria-selected="false">Par prompt</button>
-    <button role="tab" data-sub="crit" aria-selected="false">Définition des critères</button>
-  </div>
-    <div id="sub-sum">
-      <div id="s-cards" class="kpis"></div>
-      <div class="panel mx-panel" translate="no">
-        <div class="panel-head">
-          <div>
-            <h2>Prompt by prompt</h2>
-            <p class="panel-sub">Runs that passed the automatic checks, for each prompt and configuration.</p>
-          </div>
-        </div>
-        <div class="tw">
-          <table id="s-matrix" class="data mxt"></table>
-        </div>
-        <p class="mx-legend">✔ every run passed · ◐ some passed · ✘ none passed · – no automatic check (grade by hand)</p>
-      </div>
-      <div class="card">
-        <div class="row cm-between">
-          <h2 class="m0">Classement des configurations</h2>
-      <span class="row">
-        <label class="wlab" title="Le score mélange conformité (contrôles automatiques) et rapidité (durée d'une réponse), selon ce curseur">Score : <span class="mut">conformité</span>
-          <input type="range" id="s-w" min="0" max="100" step="10" value="70" aria-label="Poids de la conformité dans le score"><span class="mut">rapidité</span></label>
-        <button class="sec" id="s-md" title="Tableau de synthèse au format Markdown (pour un rapport)">Rapport .md</button>
-        <button class="sec" id="s-csv" title="Tableau de synthèse pour Excel">CSV</button></span>
-        </div>
-        <p class="mut cm-sub2" id="s-meta"></p>
-        <div class="tw">
-          <table id="s-table" class="st"></table>
-        </div>
-        <p class="hint">Une ligne = un modèle avec un harnais sur une machine. Cases des domaines : part des essais qui passent les contrôles automatiques
-        (<span class="hm g sw">≥ 80 %</span> <span class="hm a sw">40–79 %</span> <span class="hm r sw">&lt; 40 %</span>, « à noter » = pas de contrôle automatique, « — » = pas testé).
-        Durée : médiane, et en petit le plus rapide – le plus lent des essais. Nombre d'essais en gris : moins de 3, résultat fragile. Cliquer sur une ligne pour son détail.</p>
-      </div>
-      <div class="card hide" id="s-prof-card">
-        <h2>Même modèle, machines différentes</h2>
-        <p class="mut cm-sub">Essais sans harnais : la seule façon juste de comparer les machines entre elles (médiane des tokens/s, et durée d'une réponse).</p>
-        <div class="tw">
-          <table id="s-prof" class="st"></table>
-        </div>
-      </div>
-    </div>
-    <div id="sub-harn" class="hide">
-      <div class="card">
-        <h2>Avec ou sans harnais</h2>
-        <p class="mut fs13 mt-n6 mb-0">Pour chaque modèle lancé sans harnais et avec un harnais sur la même machine : ce que le harnais change. Calculé sur les prompts testés des deux côtés. ×2 = deux fois plus ; en vert ce qui s'améliore, en rouge ce qui se dégrade.</p>
-      </div>
-      <div id="h-sum" class="kpis"></div>
-      <div id="h-cards"></div>
     </div>
     <div id="sub-hw" class="hide">
       <div class="card">
@@ -113,7 +154,7 @@
           <table id="m-table" class="st"></table>
         </div>
         <p class="hint">VRAM / RAM du modèle : place prise par le modèle dans la carte graphique et dans la mémoire vive, selon Ollama (« 70 % sur le GPU » = 30 % du modèle tourne sur le processeur, d'où la lenteur).
-        CPU / GPU moyen : charge de la machine pendant l'essai. VRAM machine : mémoire vidéo utilisée au plus haut (tout compris). Cliquer sur une ligne pour son détail.</p>
+        CPU / GPU moyen : charge de la machine pendant l'essai. VRAM machine : mémoire vidéo utilisée au plus haut (tout compris).</p>
       </div>
     </div>
     <div id="sub-fail" class="hide">
@@ -137,66 +178,49 @@
         <p class="hint">Les échecs des autres PC apparaissent pour les campagnes qu'ils partagent avec cette version de l'application.</p>
       </div>
     </div>
-    <div id="sub-duel" class="hide">
-      <div class="card">
-        <div class="row">
-      <label>A <select id="d-a"></select></label>
-      <button class="sec" id="d-swap" title="Inverser A et B" aria-label="Inverser A et B">⇄</button>
-      <label>B <select id="d-b"></select></label></div>
-        <div id="d-head"></div>
-      </div>
-      <div class="card">
-        <h2>Prompt par prompt</h2>
-        <p class="mut cm-sub">Cliquer sur une ligne pour lire les deux réponses côte à côte.</p>
-        <div class="tw">
-          <table id="d-table" class="st"></table>
-        </div>
-        <div id="d-cols" class="cmp"></div>
-      </div>
     </div>
-    <div id="sub-det" class="hide">
-      <div class="card">
-        <div class="row row-between">
-      <label>Configuration <select id="t-cfg"></select></label>
-      <button class="sec" id="t-duel">Comparer à une autre (Duel)</button></div>
-        <div id="t-head" class="kpis mt-16 mb-0"></div>
-      </div>
-      <div class="card">
-        <h2>Tous les prompts</h2>
-        <p class="mut cm-sub">Cliquer sur une ligne pour lire les réponses (boutons 1, 2, 3… : une par essai).</p>
-        <div class="tw">
-          <table id="t-table" class="st"></table>
+  </div>
+  <div id="c-criteria" class="hide">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>How the AI judges grade</h2>
+          <p class="panel-sub">Every answer is read by an AI judge that scores each criterion from 1 to 5. The criteria come from <code>prompts/evaluation.yaml</code>, the judges from <code>config/judge.yaml</code>.</p>
         </div>
-        <div id="t-resp" class="cmp"></div>
       </div>
+      <div class="jc-scale">
+        <div><b>5</b><span>excellent (rare)</span></div>
+        <div><b>3</b><span>usable with edits</span></div>
+        <div><b>1</b><span>unusable</span></div>
+      </div>
+      <p class="jc-rule"><span class="badge ok">pass</span> every score is 4 or more · <span class="badge warn">partial</span> in between · <span class="badge err">fail</span> any score is 2 or less. A criterion that does not apply is not scored.</p>
+      <div id="jc-judges"></div>
     </div>
-    <div id="sub-res" class="hide">
-      <div class="card">
-        <div class="row cm-between">
-          <h2 class="m0">Résultats face aux critères</h2>
-    <label>Prompt <select id="v-prompt"></select></label>
-        </div>
-        <p class="mut fs13 m0 mb-4" id="v-meta"></p>
-        <p class="mut cm-sub2" id="v-share" aria-live="polite"></p>
-        <div class="tw">
-          <table id="v-table" class="vt"></table>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Common criteria</h2>
+          <p class="panel-sub">Applied to every prompt.</p>
         </div>
       </div>
-      <div class="card">
-        <div class="row row-between">
-          <h2 class="m0">Réponses côte à côte</h2>
-    <label>Prompt <select id="c-prompt"></select></label>
-        </div>
-        <div id="c-pick" class="row gap-6 mt-12"></div>
-        <div id="c-cols" class="cmp"></div>
-      </div>
+      <div id="jc-common"></div>
     </div>
-    <div id="sub-crit" class="hide">
-      <div class="card">
-        <h2>Nos critères de comparaison</h2>
-        <p class="mut m0" id="cr-meta"></p>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Criteria specific to each prompt</h2>
+          <p class="panel-sub" id="jc-meta"></p>
+        </div>
       </div>
-      <div id="cr-list"></div>
+      <div id="jc-prompts"></div>
     </div>
+  </div>
+  <div class="drawer-backdrop" id="lb-bd"></div>
+  <div class="card hide drawer" id="lb-drawer" role="region" aria-labelledby="lb-d-title">
+    <div class="drawer-head">
+      <h2 id="lb-d-title"></h2>
+      <button class="icon-btn" id="lb-d-close" type="button" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="lb-d-body"></div>
   </div>
 </section>
