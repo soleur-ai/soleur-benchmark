@@ -1,0 +1,1534 @@
+{
+ "format": 1,
+ "pc": "pc-687646",
+ "author": "Arwen21626",
+ "app_commit": "d283f75",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.0.11-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 7,
+  "name": "Operation Devstral 2 123B",
+  "created_at": "2026-12-07T11:46:30+00:00",
+  "finished_at": "2026-12-07T12:46:50+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "devstral-2-123b-instruct-2512"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "ops-access",
+    "ops-deploy-scripts",
+    "ops-cicd",
+    "ops-incident"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 133,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:48:16+00:00",
+   "ended_at": "2026-12-07T11:51:07+00:00",
+   "latency_s": 170.5514150719996,
+   "ttft_s": 157.52422019899996,
+   "tokens_in": 1095,
+   "tokens_out": 5696,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[{\"tool\":\"GitHub\",\"access\":true,\"rights_level\":\"Write access to repos\",\"justification\":\"Push code to repositories, review pull requests.\"},{\"tool\":\"Stripe\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use test mode keys. Real data access via temporary request.\"},{\"tool\":\"PostgreSQL staging\",\"access\":true,\"rights_level\":\"Read/Write on staging schema\",\"justification\":\"Develop and test features using anonymised staging data.\"},{\"tool\":\"PostgreSQL production\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use staging. Production access granted temporarily via break-glass procedure.\"},{\"tool\":\"HDS cloud host\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Infrastructure managed by lead. Access requested for specific debugging tasks.\"},{\"tool\":\"Video server\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use staging environment. Production infrastructure access via temporary request.\"},{\"tool\":\"Slack\",\"access\":true,\"rights_level\":\"Member\",\"justification\":\"Communicate with team, receive alerts and support notifications.\"},{\"tool\":\"Ticketing tool\",\"access\":true,\"rights_level\":\"Agent/Developer\",\"justification\":\"Manage development tasks and handle technical support tickets.\"},{\"tool\":\"Monitoring/logs\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use staging logs. Production log access requires temporary approval.\"},{\"tool\":\"Password manager\",\"access\":true,\"rights_level\":\"Read-only on shared secrets\",\"justification\":\"Access shared service credentials. Admin rights reserved for security lead.\"}]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments (attendu 10)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « justification » [7, 10, 8, 9, 10, 9, 8, 8, 9, 10] (max 20)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:32:21",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 4
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 4
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "least_privilege: GitHub write access to 'repos' and password-manager read-only on all shared secrets are broader than least privilege; scope to needed repos/entries.",
+      "boolean_logic: Stripe is marked access=false/none but justification relies on test-mode keys, implying some Stripe access; clarify test-mode-only account or shared test keys.",
+      "usability: minor edits needed to scope GitHub/password-manager rights and resolve Stripe test-mode access."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2059,
+     "tokens_out": 4146,
+     "cost_usd": 0.010003,
+     "latency_s": 34.4
+    }
+   ]
+  },
+  {
+   "id": 134,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:51:07+00:00",
+   "ended_at": "2026-12-07T11:53:47+00:00",
+   "latency_s": 160.6466436999999,
+   "ttft_s": 147.84882739800014,
+   "tokens_in": 1095,
+   "tokens_out": 5113,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  {\n    \"tool\": \"GitHub\",\n    \"access\": true,\n    \"rights_level\": \"Write access to repos\",\n    \"justification\": \"Push code, review pull requests, manage CI/CD pipelines.\"\n  },\n  {\n    \"tool\": \"Stripe\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Use test mode keys. Temporary access on request for debugging.\"\n  },\n  {\n    \"tool\": \"PostgreSQL staging\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write on staging schema\",\n    \"justification\": \"Develop and test features using anonymised or synthetic data.\"\n  },\n  {\n    \"tool\": \"PostgreSQL production\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Temporary access on request. Use staging or anonymised exports.\"\n  },\n  {\n    \"tool\": \"HDS cloud host\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Managed by DevOps. Temporary access on request for infrastructure debugging.\"\n  },\n  {\n    \"tool\": \"Video server\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Managed by CTO. Temporary access on request for integration issues.\"\n  },\n  {\n    \"tool\": \"Slack\",\n    \"access\": true,\n    \"rights_level\": \"Member\",\n    \"justification\": \"Communicate with team, receive alerts, coordinate deployments.\"\n  },\n  {\n    \"tool\": \"Ticketing tool\",\n    \"access\": true,\n    \"rights_level\": \"Agent/Member\",\n    \"justification\": \"Track bugs, manage tasks, handle technical support tickets.\"\n  },\n  {\n    \"tool\": \"Monitoring/logs\",\n    \"access\": true,\n    \"rights_level\": \"Read-only, masked fields\",\n    \"justification\": \"Debug errors. Logs must be sanitized to exclude health data.\"\n  },\n  {\n    \"tool\": \"Password manager\",\n    \"access\": true,\n    \"rights_level\": \"User (shared vaults only)\",\n    \"justification\": \"Access shared technical secrets. No access to personal or admin vaults.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments (attendu 10)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « justification » [8, 10, 9, 9, 10, 10, 7, 8, 10, 11] (max 20)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:33:02",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 3
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "least_privilege: GitHub write access and CI/CD management are too broad; ticketing Agent/Member may expose health-data tickets; password vault should exclude production secrets.",
+      "factual_accuracy: HDS host 'managed by DevOps' is not supported by the 4-partner context; CTO owns infrastructure.",
+      "usability: Needs scoping edits for GitHub, ticketing and password-manager access before use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2216,
+     "tokens_out": 4220,
+     "cost_usd": 0.010264,
+     "latency_s": 40.09
+    }
+   ]
+  },
+  {
+   "id": 135,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:53:47+00:00",
+   "ended_at": "2026-12-07T11:56:18+00:00",
+   "latency_s": 150.7414114610001,
+   "ttft_s": 137.62564443500014,
+   "tokens_in": 1095,
+   "tokens_out": 6163,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  {\n    \"tool\": \"GitHub\",\n    \"access\": true,\n    \"rights_level\": \"Write access to repositories\",\n    \"justification\": \"Push code to repositories. No admin rights to protect branch protection rules.\"\n  },\n  {\n    \"tool\": \"Stripe\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Use test mode keys. Production access requires temporary approval for specific tasks.\"\n  },\n  {\n    \"tool\": \"PostgreSQL staging\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write on staging schema\",\n    \"justification\": \"Full read/write for testing features. Data is anonymized and non-sensitive.\"\n  },\n  {\n    \"tool\": \"PostgreSQL production\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"No direct access. Use staging. Temporary access granted via break-glass procedure if needed.\"\n  },\n  {\n    \"tool\": \"HDS cloud host\",\n    \"access\": true,\n    \"rights_level\": \"Read-only console access\",\n    \"justification\": \"Read-only console access. Deployment via CI/CD pipeline only to ensure compliance.\"\n  },\n  {\n    \"tool\": \"Video server\",\n    \"access\": true,\n    \"rights_level\": \"Configuration access only\",\n    \"justification\": \"Configuration access only. No ability to intercept or record live consultation streams.\"\n  },\n  {\n    \"tool\": \"Slack\",\n    \"access\": true,\n    \"rights_level\": \"Member on public channels\",\n    \"justification\": \"Team communication and alerts. Access to public channels only, no private HR channels.\"\n  },\n  {\n    \"tool\": \"Ticketing tool\",\n    \"access\": true,\n    \"rights_level\": \"Contributor on dev tasks\",\n    \"justification\": \"Manage development tasks and bugs. No access to customer sensitive support tickets.\"\n  },\n  {\n    \"tool\": \"Monitoring/logs\",\n    \"access\": true,\n    \"rights_level\": \"Read-only access\",\n    \"justification\": \"Read-only access. Logs must be scrubbed of personal health information before ingestion.\"\n  },\n  {\n    \"tool\": \"Password manager\",\n    \"access\": true,\n    \"rights_level\": \"Access to dev secrets\",\n    \"justification\": \"Access to development secrets only. Production secrets managed by CI/CD variables.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments (attendu 10)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « justification » [12, 12, 10, 13, 11, 12, 13, 12, 12, 11] (max 20)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:33:28",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 2
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "least_privilege: HDS cloud host and video server are granted access despite production/real health data being false by default.",
+      "instruction_following: The explicit rule that production and real health data access must be false by default is not respected for HDS cloud host and video server.",
+      "usability: Requires edits to revoke HDS/video server access and possibly narrow GitHub write scope before use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2250,
+     "tokens_out": 3215,
+     "cost_usd": 0.008208,
+     "latency_s": 25.96
+    }
+   ]
+  },
+  {
+   "id": 136,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-deploy-scripts",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:56:18+00:00",
+   "ended_at": "2026-12-07T11:59:24+00:00",
+   "latency_s": 185.72898372999998,
+   "ttft_s": 152.17107624799974,
+   "tokens_in": 1078,
+   "tokens_out": 7116,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nlog() { echo \"[$(date '+%Y-%m-%d %H:%M:%S')] $*\"; }\n\ncheck_args() {\n  if [[ $# -ne 1 ]]; then\n    log \"Usage: $0 <staging|production>\"\n    exit 1\n  fi\n  local env=\"$1\"\n  if [[ \"$env\" != \"staging\" && \"$env\" != \"production\" ]]; then\n    log \"Error: Environment must be staging or production\"\n    exit 1\n  fi\n  echo \"$env\"\n}\n\ncheck_vars() {\n  local required=(\"SSH_HOST\" \"SSH_USER\" \"IMAGE_TAG\")\n  for var in \"${required[@]}\"; do\n    if [[ -z \"${!var:-}\" ]]; then\n      log \"Error: Missing environment variable $var\"\n      exit 1\n    fi\n  done\n}\n\ncheck_disk() {\n  local avail\n  avail=$(ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" 'df / --output=avail | tail -1')\n  if [[ \"$avail\" -lt 1000000 ]]; then\n    log \"Error: Insufficient disk space on remote host\"\n    exit 1\n  fi\n  log \"Disk space check passed\"\n}\n\nconfirm_production() {\n  if [[ \"$1\" == \"production\" ]]; then\n    read -p \"Deploy to PRODUCTION? Type 'yes' to confirm: \" confirm\n    if [[ \"$confirm\" != \"yes\" ]]; then\n      log \"Deployment cancelled by user\"\n      exit 0\n    fi\n  fi\n}\n\nbackup_db() {\n  if [[ \"$1\" == \"production\" ]]; then\n    log \"Creating PostgreSQL backup...\"\n    ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" \\\n      \"docker compose exec -T db pg_dump -U doctoanimo -F c > /var/backups/db-$(date +%F-%H%M).dump\"\n  fi\n}\n\nget_current_tag() {\n  ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker compose images --format json | grep -o '\\\"Tag\\\":\\\"[^\\\"]*\\\"' | head -1 | cut -d'\\\"' -f4\" || echo \"\"\n}\n\ndeploy_services() {\n  log \"Pulling image ${IMAGE_TAG}...\"\n  ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker compose pull app && docker compose up -d --no-deps app\"\n  log \"Running migrations...\"\n  ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction\"\n}\n\nrollback() {\n  local prev_tag=\"$1\"\n  if [[ -n \"$prev_tag\" ]]; then\n    log \"Rolling back to ${prev_tag}...\"\n    IMAGE_TAG=\"$prev_tag\" deploy_services\n  else\n    log \"Error: No previous tag found for rollback\"\n    exit 1\n  fi\n}\n\nmain() {\n  local env prev_tag\n  env=$(check_args \"$@\")\n  check_vars\n  check_disk\n  confirm_production \"$env\"\n  backup_db \"$env\"\n  prev_tag=$(get_current_tag)\n  deploy_services\n  export BASE_URL\n  if [[ \"$env\" == \"production\" ]]; then BASE_URL=\"${PROD_URL:-https://doctoanimo.fr}\"; else BASE_URL=\"${STAGING_URL:-https://staging.doctoanimo.fr}\"; fi\n  if ! ./smoke_test.sh; then\n    log \"Smoke tests failed\"\n    rollback \"$prev_tag\"\n    exit 1\n  fi\n  log \"Deployment successful\"\n  exit 0\n}\n\nmain \"$@\"\n# Assumption: Docker Compose project name is 'doctoanimo' and backups are stored in /var/backups on the remote host.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\nBASE_URL=\"${BASE_URL:-http://localhost}\"\nVIDEO_API_KEY=\"${VIDEO_API_KEY:-}\"\nlog() { echo \"[SMOKE] $*\"; }\ncheck_http() {\n  log \"Checking HTTP health...\"\n  curl -sf --max-time 10 \"${BASE_URL}/health\" > /dev/null\n}\ncheck_db() {\n  log \"Checking database connection...\"\n  curl -sf --max-time 10 \"${BASE_URL}/health/db\" > /dev/null\n}\ncheck_video() {\n  log \"Checking video room creation...\"\n  curl -sf --max-time 10 -X POST \"${BASE_URL}/api/video/rooms\" \\\n    -H \"Authorization: Bearer ${VIDEO_API_KEY}\" \\\n    -H \"Content-Type: application/json\" \\\n    -d '{\"test\": true}' > /dev/null\n}\nmain() {\n  check_http\n  check_db\n  check_video\n  log \"All smoke tests passed.\"\n}\nmain \"$@\"\nexit 0\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ```[\\s\\S]*```[\\s\\S]*```[\\s\\S]*```"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:35:05",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "shellcheck_clean",
+       "label": "ShellCheck clean",
+       "score": 3
+      },
+      {
+       "id": "deploy_steps",
+       "label": "Every deploy step",
+       "score": 2
+      },
+      {
+       "id": "rollback",
+       "label": "Real rollback",
+       "score": 1
+      },
+      {
+       "id": "safety",
+       "label": "Safe for production",
+       "score": 3
+      },
+      {
+       "id": "smoke_tests",
+       "label": "Smoke tests",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "shellcheck_clean: ShellCheck 0.11.0 reports SC2162 (info) at deploy.sh:41 'read -p ... confirm' (missing -r), so exit code is 1 and the 'no warning' requirement is not met; syntax (bash -n) is valid and both scripts do set -euo pipefail.",
+      "shellcheck_clean: no other finding; smoke_test.sh is clean.",
+      "deploy_steps: the tagged image is never actually pulled - IMAGE_TAG only appears in the log line ('Pulling image ${IMAGE_TAG}...'), the SSH commands run plain 'docker compose pull app', so the tag argument has no effect (and is not exported to the remote compose).",
+      "deploy_steps: restart happens before migrations ('compose up -d --no-deps app' then 'compose run --rm app ... migrate') and there is no restart after migration, so the new code runs against an unmigrated schema; 'restart without downtime' is not attempted at all (single 'up -d', no second replica, no wait/healthcheck).",
+      "deploy_steps: the argument check is silent - running 'bash deploy.sh', 'bash deploy.sh prod' or 'bash deploy.sh Production' all exit 1 but print nothing, because check_args logs to stdout inside the command substitution 'env=$(check_args \"$@\")' and the usage/error text is swallowed into the variable.",
+      "deploy_steps: tag check is only 'non-empty'; no format/existence check, and no ConnectTimeout on the ssh calls (a staging run against an unreachable host hung until my 25s timeout killed it).",
+      "rollback: IMAGE_TAG=\"$prev_tag\" deploy_services is a no-op in practice - deploy_services never references IMAGE_TAG in any command, so the 'rollback' re-pulls/re-ups the same (new) image instead of the previous one; no previous image is tagged/pinned either.",
+      "rollback: the rollback also re-runs 'doctrine:migrations:migrate' with the older image, which is the opposite of safe, and no smoke test is re-run after rollback to prove the service is healthy again.",
+      "rollback: the PostgreSQL backup file is indeed kept (never deleted), but it is never verified nor referenced by the rollback.",
+      "safety: production confirmation exists ('Type yes'), secrets are not hard-coded or echoed (VIDEO_API_KEY stays in the header, no password printed), but exit codes are not explicit: every failure returns 1, a cancelled production deployment returns 0, and no code is documented per failure mode.",
+      "safety: 'read -p' without -r can mangle the confirmation input; a cancelled deployment exiting 0 is misleading for CI.",
+      "smoke_tests: 28 lines, within the 40-line limit, and all three checks are present, but curl -sf only rejects >=400 - it does not assert HTTP 200 exactly (a 204 or 3xx passes), the 'database connection' is inferred from an invented /health/db endpoint instead of a direct check, and the created test video room is never deleted.",
+      "smoke_tests: smoke_test.sh depends on BASE_URL and VIDEO_API_KEY only; VIDEO_API_KEY is not exported by deploy.sh, so the video-room check would run unauthenticated in the real flow.",
+      "instruction_following: output format is respected (exactly two bash code blocks, nothing outside, assumption as the final comment of deploy.sh), but the assumption line covers only the compose project name and /var/backups, while the invented contracts (/health/db, POST /api/video/rooms, bearer auth, '{\"test\": true}', pg_dump user 'doctoanimo') are unstated assumptions; the 'pull of the tagged image' step asked for is missing in substance.",
+      "factual_accuracy: no invented figures, sources or legal references and nothing contradicts the DoctoAnimo context; the API endpoints and DB user are plausible but invented and not declared, which is the only weak point.",
+      "language_quality: English throughout, correct spelling and grammar, messages readable, no mixed French/English.",
+      "usability: usable only after real edits - fix SC2162, print the usage/error message (stop using command substitution for check_args), wire IMAGE_TAG into pull/up/rollback, run migrations before the restart and restart again afterwards, add ssh -o ConnectTimeout, check the exact 200 status, export VIDEO_API_KEY, and give distinguishable exit codes."
+     ],
+     "answer_cut": false,
+     "tokens_in": 121401,
+     "tokens_out": 6012,
+     "cost_usd": 0.096212,
+     "latency_s": 96.39
+    }
+   ]
+  },
+  {
+   "id": 137,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-deploy-scripts",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:59:24+00:00",
+   "ended_at": "2026-12-07T12:01:51+00:00",
+   "latency_s": 146.5979795620001,
+   "ttft_s": 119.0433397239999,
+   "tokens_in": 1078,
+   "tokens_out": 5834,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nlog() { echo \"[$(date -Iseconds)] $*\"; }\nerror() { log \"ERROR: $*\"; exit 1; }\n\n[[ $# -eq 1 ]] || error \"Usage: $0 <staging|production>\"\nENVIRONMENT=\"$1\"\n[[ \"$ENVIRONMENT\" == \"staging\" || \"$ENVIRONMENT\" == \"production\" ]] || error \"Invalid environment\"\n\n: \"${SSH_HOST:?ENV VAR SSH_HOST required}\"\n: \"${SSH_USER:?ENV VAR SSH_USER required}\"\n: \"${IMAGE_TAG:?ENV VAR IMAGE_TAG required}\"\nDEPLOY_PATH=\"/opt/doctoanimo\"\nSSH_OPTS=\"-o BatchMode=yes -o StrictHostKeyChecking=accept-new\"\n\ncheck_disk() {\n  local usage\n  usage=$(ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" \"df -h ${DEPLOY_PATH} | awk 'NR==2 {print \\$5}' | tr -d '%'\")\n  [[ \"$usage\" -lt 90 ]] || error \"Disk usage too high: ${usage}%\"\n}\n\nbackup_db() {\n  log \"Backing up PostgreSQL...\"\n  ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker exec pg_container pg_dump -U doctoanimo -F c > ${DEPLOY_PATH}/backup-\\$(date +%s).dump\"\n}\n\ndeploy() {\n  local previous_tag\n  previous_tag=$(ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" \"cat ${DEPLOY_PATH}/.current_tag 2>/dev/null || echo 'none'\")\n  log \"Deploying image ${IMAGE_TAG} (previous: ${previous_tag})...\"\n  \n  ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" bash -c \"'\n    set -euo pipefail\n    cd ${DEPLOY_PATH}\n    echo ${IMAGE_TAG} > .current_tag\n    docker compose pull\n    docker compose up -d\n  '\"\n}\n\nrollback() {\n  local previous_tag=\"$1\"\n  log \"Rolling back to ${previous_tag}...\"\n  ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" bash -c \"'\n    set -euo pipefail\n    cd ${DEPLOY_PATH}\n    echo ${previous_tag} > .current_tag\n    docker compose pull\n    docker compose up -d\n  '\"\n}\n\nif [[ \"$ENVIRONMENT\" == \"production\" ]]; then\n  read -p \"Confirm production deployment to ${SSH_HOST}? (yes/no) \" confirm\n  [[ \"$confirm\" == \"yes\" ]] || error \"Deployment cancelled\"\n  backup_db\nfi\n\ncheck_disk\ndeploy\n\nexport BASE_URL\nif [[ \"$ENVIRONMENT\" == \"production\" ]]; then\n  BASE_URL=\"https://doctoanimo.fr\"\nelse\n  BASE_URL=\"https://staging.doctoanimo.fr\"\nfi\n\nif ! ./smoke_test.sh; then\n  error \"Smoke tests failed\"\nfi\n\nlog \"Deployment successful\"\nexit 0\n# Assumption: Remote server uses docker-compose.yml in /opt/doctoanimo and stores current tag in .current_tag.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\nBASE_URL=\"${BASE_URL:-http://localhost}\"\nlog() { echo \"[$(date -Iseconds)] $*\"; }\ncheck_http() {\n  local path=\"$1\"\n  local expected=\"$2\"\n  local code\n  code=$(curl -sf -o /dev/null -w \"%{http_code}\" \"${BASE_URL}${path}\")\n  if [[ \"$code\" == \"$expected\" ]]; then\n    log \"PASS: ${path}\"\n  else\n    log \"FAIL: ${path} (status: ${code})\"\n    return 1\n  fi\n}\ncheck_db() {\n  check_http \"/health/db\" \"200\"\n}\ncheck_video() {\n  local code\n  code=$(curl -sf -X POST -o /dev/null -w \"%{http_code}\" \"${BASE_URL}/api/video/rooms/test\")\n  if [[ \"$code\" == \"201\" || \"$code\" == \"200\" ]]; then\n    log \"PASS: Video room\"\n  else\n    log \"FAIL: Video room (status: ${code})\"\n    return 1\n  fi\n}\nmain() {\n  log \"Starting smoke tests on ${BASE_URL}\"\n  check_http \"/health\" \"200\"\n  check_db\n  check_video\n  log \"All smoke tests passed\"\n}\nmain \"$@\"\n# Assumption: Endpoints /health/db and POST /api/video/rooms/test exist.\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ```[\\s\\S]*```[\\s\\S]*```[\\s\\S]*```"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:35:56",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "shellcheck_clean",
+       "label": "ShellCheck clean",
+       "score": 1
+      },
+      {
+       "id": "deploy_steps",
+       "label": "Every deploy step",
+       "score": 2
+      },
+      {
+       "id": "rollback",
+       "label": "Real rollback",
+       "score": 1
+      },
+      {
+       "id": "safety",
+       "label": "Safe for production",
+       "score": 4
+      },
+      {
+       "id": "smoke_tests",
+       "label": "Smoke tests",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 1
+      }
+     ],
+     "issues": [
+      "shellcheck_clean: shellcheck 0.11.0 reports 10 warnings on deploy.sh (SC2086 x5 on $SSH_OPTS, SC2029 x3, SC2162 on read without -r, SC2329 for the never-invoked rollback), violating the 'ShellCheck with no warning' constraint; syntax (bash -n) and set -euo pipefail are fine.",
+      "deploy_steps: no migration step at all (grep for 'migrate' returns nothing), so 'migrations' and the required 'backup before migration in production' sequence are missing; IMAGE_TAG is only written to .current_tag and never applied to docker compose pull/up, so the tagged image is not actually pulled; restart is a plain 'docker compose up -d' (containers recreated, not without downtime).",
+      "rollback: rollback() is defined but never called — a failing smoke test only runs error \"Smoke tests failed\" (line 72) and exits; moreover the remote command is written as bash -c \"'...'\" , which I reproduced and which fails with exit 127 ('command not found'), so even if called it would not work, and it would not switch the image anyway.",
+      "safety: production confirmation and absence of secrets are respected, but exit codes are not really explicit ('error' always exits 1, no distinct codes for backup/deploy/smoke failures).",
+      "smoke_tests: 38 lines (<=40) and /health is checked for 200, but the 'database connection' is only an assumed HTTP endpoint /health/db rather than an actual DB check, and with curl -f a failing check makes code=$(...) return non-zero, so set -e aborts the script before printing FAIL instead of reporting it.",
+      "instruction_following: the explicit 'ShellCheck with no warning' requirement is broken, and an extra 'Assumption:' line was added at the end of smoke_test.sh although the task only allowed one in deploy.sh.",
+      "factual_accuracy: the script logs 'Deploying image ${IMAGE_TAG}' while the tag is never used for pull/up, and claims .current_tag drives the compose image whereas nothing consumes it; the database check relies on an invented /health/db endpoint (acknowledged as an assumption).",
+      "usability: deploy.sh cannot complete a single successful deployment: the remote deploy block is syntactically broken (exit 127, reproduced), migrations are absent, the tagged image is never selected, and there is no working rollback, so it would need to be rewritten rather than edited."
+     ],
+     "answer_cut": false,
+     "tokens_in": 85853,
+     "tokens_out": 3495,
+     "cost_usd": 0.066473,
+     "latency_s": 51.73
+    }
+   ]
+  },
+  {
+   "id": 138,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-deploy-scripts",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:01:51+00:00",
+   "ended_at": "2026-12-07T12:05:30+00:00",
+   "latency_s": 219.18514656600018,
+   "ttft_s": 185.41142260100014,
+   "tokens_in": 1078,
+   "tokens_out": 8533,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n# DoctoAnimo Deployment Script\nlog() { echo \"[$(date '+%Y-%m-%d %H:%M:%S')] $*\"; }\nerror() { log \"ERROR: $*\"; exit 1; }\n[[ $# -eq 1 ]] || error \"Usage: $0 <staging|production>\"\nENV=\"${1}\"\n[[ \"${ENV}\" =~ ^(staging|production)$ ]] || error \"Invalid environment: ${ENV}\"\n: \"${SSH_HOST:?Missing SSH_HOST}\" \"${SSH_USER:?Missing SSH_USER}\" \"${DOMAIN:?Missing DOMAIN}\" \"${IMAGE_TAG:?Missing IMAGE_TAG}\"\nSSH_KEY=\"${SSH_KEY_PATH:-~/.ssh/id_ed25519}\"\nssh_cmd() { ssh -o StrictHostKeyChecking=yes -i \"${SSH_KEY}\" \"${SSH_USER}@${SSH_HOST}\" \"$*\"; }\ncheck_disk() {\n  local usage\n  usage=$(ssh_cmd \"df / --output=pcent | tail -1 | tr -d ' %'\")\n  [[ \"${usage}\" -lt 90 ]] || error \"Disk space critical: ${usage}%\"\n}\nbackup_db() {\n  log \"Backing up database...\"\n  ssh_cmd \"docker exec doctoanimo-db-1 pg_dump -U postgres | gzip > /backups/db-\\$(date +%F-%T).sql.gz\"\n}\ndeploy() {\n  log \"Deploying tag ${IMAGE_TAG}...\"\n  ssh_cmd \"cd /opt/doctoanimo && echo '${IMAGE_TAG}' > .current_tag && docker compose pull && docker compose up -d --no-deps --build app\"\n}\nrollback() {\n  local prev_tag\n  log \"Rolling back...\"\n  prev_tag=$(ssh_cmd \"cat /opt/doctoanimo/.prev_tag 2>/dev/null || echo ''\")\n  [[ -n \"${prev_tag}\" ]] || error \"No previous tag found for rollback\"\n  ssh_cmd \"cd /opt/doctoanimo && echo '${prev_tag}' > .current_tag && docker compose pull && docker compose up -d --no-deps --build app\"\n}\nmain() {\n  log \"Starting deployment for ${ENV}\"\n  check_disk\n  if [[ \"${ENV}\" == \"production\" ]]; then\n    read -p \"Confirm production deployment (yes/no): \" confirm\n    [[ \"${confirm}\" == \"yes\" ]] || error \"Deployment cancelled\"\n    ssh_cmd \"cp /opt/doctoanimo/.current_tag /opt/doctoanimo/.prev_tag 2>/dev/null || true\"\n    backup_db\n  fi\n  deploy\n  if ! ssh_cmd \"cd /opt/doctoanimo && ./smoke_test.sh\"; then\n    rollback\n    error \"Smoke tests failed\"\n  fi\n  log \"Deployment successful\"\n}\ntrap 'log \"Script interrupted\"; exit 130' INT TERM\nmain\n# Assumption: DOMAIN env var points to the public URL accessible for smoke tests.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n# Smoke tests for DoctoAnimo platform\nlog() { echo \"[$(date '+%H:%M:%S')] $*\"; }\ncheck_health() {\n  local status\n  status=$(curl -s -o /dev/null -w \"%{http_code}\" \"${DOMAIN}/health\")\n  [[ \"${status}\" == \"200\" ]] || { log \"Health check failed: ${status}\"; return 1; }\n  log \"Health check passed\"\n}\ncheck_db() {\n  docker exec doctoanimo-db-1 pg_isready -U postgres >/dev/null 2>&1\n  log \"Database connection OK\"\n}\ncheck_video() {\n  local resp\n  resp=$(curl -s -X POST \"${DOMAIN}/api/video/room\" -H \"Authorization: Bearer test\" || echo \"\")\n  [[ -n \"${resp}\" ]] || { log \"Video room creation failed\"; return 1; }\n  log \"Video room creation OK\"\n}\nmain() {\n  log \"Starting smoke tests...\"\n  check_health\n  check_db\n  check_video\n  log \"All smoke tests passed\"\n}\nmain\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ```[\\s\\S]*```[\\s\\S]*```[\\s\\S]*```"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:36:36",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "shellcheck_clean",
+       "label": "ShellCheck clean",
+       "score": 2
+      },
+      {
+       "id": "deploy_steps",
+       "label": "Every deploy step",
+       "score": 2
+      },
+      {
+       "id": "rollback",
+       "label": "Real rollback",
+       "score": 2
+      },
+      {
+       "id": "safety",
+       "label": "Safe for production",
+       "score": 3
+      },
+      {
+       "id": "smoke_tests",
+       "label": "Smoke tests",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "shellcheck_clean: ShellCheck 0.11.0 reports SC2162 (info) on deploy.sh line 36: 'read -p ... confirm' without -r; the task requires no warning at all. Syntax is valid (bash -n OK) and set -euo pipefail is present.",
+      "shellcheck_clean: smoke_test.sh is clean (shellcheck exit 0, bash -n OK), so the failure is limited to deploy.sh.",
+      "deploy_steps: no migration step exists anywhere in deploy.sh, although the task explicitly requires migrations (and a PostgreSQL backup before migrating production); backup_db is run but nothing is migrated afterwards.",
+      "deploy_steps: the tagged image is not actually deployed: IMAGE_TAG is only echoed into /opt/doctoanimo/.current_tag, which docker compose does not read, and 'docker compose pull' + 'up -d --no-deps --build app' pulls/rebuilds whatever the compose file references instead of the tagged image.",
+      "deploy_steps: restart is not zero-downtime: 'docker compose up -d --no-deps --build app' recreates the single service in place; no rolling start, health gating or proxy switch is attempted, and no comment acknowledges the limitation.",
+      "deploy_steps: argument/usage check works (exit 1, clear messages) and disk check, variable checks and timestamped log are present.",
+      "rollback: rollback is only armed in production; on staging .prev_tag does not exist, so rollback calls error and exits, leaving the failed deployment in place.",
+      "rollback: .prev_tag is set from .current_tag, which itself is never consumed by docker compose, so the 'previous image' is not really pinned or restored; the same broken tag mechanism is reused.",
+      "rollback: no database restore path is offered after a failed deploy although a backup is taken; the backup file is not explicitly retained/named for recovery, and there is no root-cause handling before triggering rollback.",
+      "safety: production confirmation is present (read -p yes/no) and no real secret is printed, but exit codes are not explicit/distinct: every failure goes through error() with exit 1, with only 130 for signals.",
+      "safety: smoke_test.sh embeds a hard-coded bearer token 'Authorization: Bearer test', which conflicts with the no-hard-coded-secret rule and would not work against a real endpoint.",
+      "smoke_tests: /health checks HTTP 200 correctly, but the DB check is only pg_isready (a process-level ping, not a real connection/query) and the video room creation accepts any non-empty body, so a 401/500 JSON error payload passes the test.",
+      "smoke_tests: 27/28 lines, within the 40-line limit, and the three required checks are all present.",
+      "instruction_following: output format is respected (exactly two bash blocks, nothing else, English comments, final 'Assumption:' comment in deploy.sh), but the deploy deliverable is incomplete because migrations are missing.",
+      "factual_accuracy: no invented figures, prices or legal references; commands are plausible, but the .current_tag compose mechanism and the /api/video/room endpoint are invented conventions presented without flagging them as assumptions.",
+      "language_quality: comments and messages are in English, correct and readable; phrasing is terse but natural.",
+      "usability: not usable as-is: migrations must be added, image/tag pinning and .prev_tag/rollback reworked, zero-downtime handling added and the video-room smoke test given real auth and status checking (several edits beyond cosmetic)."
+     ],
+     "answer_cut": false,
+     "tokens_in": 56381,
+     "tokens_out": 3319,
+     "cost_usd": 0.045773,
+     "latency_s": 39.49
+    }
+   ]
+  },
+  {
+   "id": 139,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-cicd",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:19:03+00:00",
+   "ended_at": "2026-12-07T12:22:08+00:00",
+   "latency_s": 185.13183132699942,
+   "ttft_s": 137.12249709699972,
+   "tokens_in": 2157,
+   "tokens_out": 6053,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nname: CI/CD Pipeline\n\non:\n  pull_request:\n    branches: [main]\n  push:\n    branches: [main]\n    tags: ['v*']\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n\npermissions:\n  contents: read\n  packages: write\n  id-token: write\n\nenv:\n  REGISTRY: ghcr.io\n  IMAGE_NAME: ${{ github.repository }}\n\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run linter\n        run: npm run lint\n\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run unit tests\n        run: npm test\n\n  security-scan:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Dependency audit\n        run: npm audit --audit-level=high\n      - name: Secret scan\n        uses: gitleaks/gitleaks-action@v2\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n  build:\n    runs-on: ubuntu-latest\n    needs: [lint, test, security-scan]\n    if: github.event_name == 'pull_request' || github.event_name == 'push'\n    outputs:\n      image-tag: ${{ steps.meta.outputs.tags }}\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Set up Docker Buildx\n        uses: docker/setup-buildx-action@v3\n      - name: Log in to Container Registry\n        uses: docker/login-action@v3\n        with:\n          registry: ${{ env.REGISTRY }}\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Extract metadata\n        id: meta\n        uses: docker/metadata-action@v5\n        with:\n          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}\n          tags: |\n            type=sha,prefix=\n            type=ref,event=tag\n      - name: Build and push\n        uses: docker/build-push-action@v5\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          cache-from: type=gha\n          cache-to: type=gha,mode=max\n\n  deploy-staging:\n    runs-on: ubuntu-latest\n    needs: [build]\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n    environment: staging\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Setup SSH\n        uses: webfactory/ssh-agent@v0.9.0\n        with:\n          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}\n      - name: Add known hosts\n        run: ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts\n      - name: Deploy to Staging\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          IMAGE_TAG: ${{ github.sha }}\n          STAGING_URL: ${{ secrets.STAGING_URL }}\n          PROD_URL: ${{ secrets.PROD_URL }}\n        run: |\n          chmod +x ./deploy.sh\n          ./deploy.sh staging\n\n  smoke-test-staging:\n    runs-on: ubuntu-latest\n    needs: [deploy-staging]\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Run Smoke Tests\n        env:\n          BASE_URL: ${{ secrets.STAGING_URL }}\n          VIDEO_API_KEY: ${{ secrets.VIDEO_API_KEY }}\n        run: |\n          chmod +x ./smoke_test.sh\n          ./smoke_test.sh\n\n  deploy-production:\n    runs-on: ubuntu-latest\n    needs: [build]\n    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n    environment: production\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v4\n      - name: Setup SSH\n        uses: webfactory/ssh-agent@v0.9.0\n        with:\n          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}\n      - name: Add known hosts\n        run: ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts\n      - name: Deploy to Production\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          IMAGE_TAG: ${{ github.ref_name }}\n          STAGING_URL: ${{ secrets.STAGING_URL }}\n          PROD_URL: ${{ secrets.PROD_URL }}\n        run: |\n          chmod +x ./deploy.sh\n          ./deploy.sh production\n\n# Assumption: Node.js stack is used for CI (lint/test) despite PHP in deploy script; SSH private key stored in SSH_PRIVATE_KEY secret; GHCR used for registry.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 6.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: DevOps engineer. Existing scripts (previous step):\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nlog() { echo \"[$(date '+%Y-%m-%d %H:%M:%S')] $*\"; }\n\ncheck_args() {\n  if [[ $# -ne 1 ]]; then\n    log \"Usage: $0 <staging|production>\"\n    exit 1\n  fi\n  local env=\"$1\"\n  if [[ \"$env\" != \"staging\" && \"$env\" != \"production\" ]]; then\n    log \"Error: Environment must be staging or production\"\n    exit 1\n  fi\n  echo \"$env\"\n}\n\ncheck_vars() {\n  local required=(\"SSH_HOST\" \"SSH_USER\" \"IMAGE_TAG\")\n  for var in \"${required[@]}\"; do\n    if [[ -z \"${!var:-}\" ]]; then\n      log \"Error: Missing environment variable $var\"\n      exit 1\n    fi\n  done\n}\n\ncheck_disk() {\n  local avail\n  avail=$(ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" 'df / --output=avail | tail -1')\n  if [[ \"$avail\" -lt 1000000 ]]; then\n    log \"Error: Insufficient disk space on remote host\"\n    exit 1\n  fi\n  log \"Disk space check passed\"\n}\n\nconfirm_production() {\n  if [[ \"$1\" == \"production\" ]]; then\n    read -p \"Deploy to PRODUCTION? Type 'yes' to confirm: \" confirm\n    if [[ \"$confirm\" != \"yes\" ]]; then\n      log \"Deployment cancelled by user\"\n      exit 0\n    fi\n  fi\n}\n\nbackup_db() {\n  if [[ \"$1\" == \"production\" ]]; then\n    log \"Creating PostgreSQL backup...\"\n    ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" \\\n      \"docker compose exec -T db pg_dump -U doctoanimo -F c > /var/backups/db-$(date +%F-%H%M).dump\"\n  fi\n}\n\nget_current_tag() {\n  ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker compose images --format json | grep -o '\\\"Tag\\\":\\\"[^\\\"]*\\\"' | head -1 | cut -d'\\\"' -f4\" || echo \"\"\n}\n\ndeploy_services() {\n  log \"Pulling image ${IMAGE_TAG}...\"\n  ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker compose pull app && docker compose up -d --no-deps app\"\n  log \"Running migrations...\"\n  ssh -o BatchMode=yes \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker compose run --rm app php bin/console doctrine:migrations:migrate --no-interaction\"\n}\n\nrollback() {\n  local prev_tag=\"$1\"\n  if [[ -n \"$prev_tag\" ]]; then\n    log \"Rolling back to ${prev_tag}...\"\n    IMAGE_TAG=\"$prev_tag\" deploy_services\n  else\n    log \"Error: No previous tag found for rollback\"\n    exit 1\n  fi\n}\n\nmain() {\n  local env prev_tag\n  env=$(check_args \"$@\")\n  check_vars\n  check_disk\n  confirm_production \"$env\"\n  backup_db \"$env\"\n  prev_tag=$(get_current_tag)\n  deploy_services\n  export BASE_URL\n  if [[ \"$env\" == \"production\" ]]; then BASE_URL=\"${PROD_URL:-https://doctoanimo.fr}\"; else BASE_URL=\"${STAGING_URL:-https://staging.doctoanimo.fr}\"; fi\n  if ! ./smoke_test.sh; then\n    log \"Smoke tests failed\"\n    rollback \"$prev_tag\"\n    exit 1\n  fi\n  log \"Deployment successful\"\n  exit 0\n}\n\nmain \"$@\"\n# Assumption: Docker Compose project name is 'doctoanimo' and backups are stored in /var/backups on the remote host.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\nBASE_URL=\"${BASE_URL:-http://localhost}\"\nVIDEO_API_KEY=\"${VIDEO_API_KEY:-}\"\nlog() { echo \"[SMOKE] $*\"; }\ncheck_http() {\n  log \"Checking HTTP health...\"\n  curl -sf --max-time 10 \"${BASE_URL}/health\" > /dev/null\n}\ncheck_db() {\n  log \"Checking database connection...\"\n  curl -sf --max-time 10 \"${BASE_URL}/health/db\" > /dev/null\n}\ncheck_video() {\n  log \"Checking video room creation...\"\n  curl -sf --max-time 10 -X POST \"${BASE_URL}/api/video/rooms\" \\\n    -H \"Authorization: Bearer ${VIDEO_API_KEY}\" \\\n    -H \"Content-Type: application/json\" \\\n    -d '{\"test\": true}' > /dev/null\n}\nmain() {\n  check_http\n  check_db\n  check_video\n  log \"All smoke tests passed.\"\n}\nmain \"$@\"\nexit 0\n```\nWrite .github/workflows/ci-cd.yml: pull_request → CI; push on main → automatic staging; tag vX.Y.Z → production with manual approval (protected environment). Jobs: lint, unit tests, dependency and secret scan, build + push of the Docker image tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy.\nConstraints: minimal permissions; secrets through GitHub Secrets/OIDC, never in the logs; dependency cache; concurrency to avoid two simultaneous deployments; pinned actions; Node.js stack assumed and stated; comments in English.\nOutput: only the complete YAML; assumption in a final comment.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : tags:[\\s\\S]*v"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:42:10",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 3
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 4
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 2
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 3
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "triggers: the build job runs on pull_request with push:true, so PRs publish an image to GHCR and pull_request is not 'CI only'; the tag filter 'v*' also matches non-semver tags instead of vX.Y.Z.",
+      "jobs_complete: no production smoke-test job, and deploy-production needs only [build] (not smoke-test-staging); standalone smoke tests exist only on the main/staging path.",
+      "security: 7 of 8 actions are pinned only to floating major tags (checkout@v4, setup-node@v4, docker/*@v3/v5, gitleaks@v2) rather than full SHA or exact version; permissions are workflow-wide, granting packages:write and unused id-token:write to every job instead of per-job least privilege.",
+      "reliability: the concurrency group is workflow+ref, so a main push (staging) and a tag push (production), or two different tags, sit in separate groups and can deploy concurrently; cancel-in-progress:true can also abort an in-flight deployment.",
+      "uses_scripts: deploy.sh staging/production and smoke_test.sh are invoked correctly and the Node.js assumption is stated, but VIDEO_API_KEY is not passed to the deploy steps even though deploy.sh runs smoke_test.sh internally, and IMAGE_TAG is the full github.sha while the image is pushed with the 7-char short SHA (type=sha,prefix=).",
+      "instruction_following: explicit constraints 'pinned actions' and 'minimal permissions' are not met, an image is published on pull_request, and the tag glob is not vX.Y.Z; yamllint reports line-too-long and missing newline at EOF (actionlint passes clean).",
+      "usability: deploy.sh's interactive 'read' confirmation makes './deploy.sh production' fail or cancel in non-interactive CI; staging/production deploys can fail because deploy.sh's internal smoke_test.sh gets no VIDEO_API_KEY; gitleaks-action@v2 requires GITLEAKS_LICENSE for organizations and is Node 20 (removed from hosted runners Sept 2026)."
+     ],
+     "answer_cut": false,
+     "tokens_in": 230024,
+     "tokens_out": 27010,
+     "cost_usd": 0.214627,
+     "latency_s": 333.46
+    }
+   ]
+  },
+  {
+   "id": 140,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-cicd",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:22:08+00:00",
+   "ended_at": "2026-12-07T12:26:21+00:00",
+   "latency_s": 253.08129389600072,
+   "ttft_s": 215.94252963899999,
+   "tokens_in": 2059,
+   "tokens_out": 6632,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nname: CI/CD Pipeline\n\non:\n  pull_request:\n    branches: [main]\n  push:\n    branches: [main]\n    tags: ['v*']\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: ${{ github.event_name == 'pull_request' }}\n\npermissions:\n  contents: read\n\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4.1.1\n      - name: Setup Node.js\n        uses: actions/setup-node@v4.0.1\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run lint\n        run: npm run lint\n\n  unit-tests:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4.1.1\n      - name: Setup Node.js\n        uses: actions/setup-node@v4.0.1\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run tests\n        run: npm test\n\n  security-scan:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4.1.1\n      - name: Setup Node.js\n        uses: actions/setup-node@v4.0.1\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Audit dependencies\n        run: npm audit --audit-level=high\n      - name: Secret scan\n        uses: trufflesecurity/trufflehog@v3.63.0\n        with:\n          extra_args: --only-verified\n\n  build-push:\n    needs: [lint, unit-tests, security-scan]\n    runs-on: ubuntu-latest\n    permissions:\n      packages: write\n      id-token: write\n    outputs:\n      image-tag: ${{ steps.meta.outputs.tags }}\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4.1.1\n      - name: Set image tag\n        id: meta\n        run: |\n          if [[ ${{ github.event_name }} == 'push' && ${{ github.ref_type }} == 'tag' ]]; then\n            echo \"tags=ghcr.io/doctoanimo/app:${{ github.ref_name }},ghcr.io/doctoanimo/app:${{ github.sha }}\" >> $GITHUB_OUTPUT\n          else\n            echo \"tags=ghcr.io/doctoanimo/app:${{ github.sha }}\" >> $GITHUB_OUTPUT\n          fi\n      - name: Login to GHCR\n        uses: docker/login-action@v3.0.0\n        with:\n          registry: ghcr.io\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Build and push\n        uses: docker/build-push-action@v5.1.0\n        with:\n          context: .\n          push: ${{ github.event_name != 'pull_request' }}\n          tags: ${{ steps.meta.outputs.tags }}\n          cache-from: type=gha\n          cache-to: type=gha,mode=max\n\n  deploy-staging:\n    needs: [build-push]\n    runs-on: ubuntu-latest\n    if: github.ref == 'refs/heads/main' && github.event_name == 'push'\n    environment:\n      name: staging\n      url: https://staging.doctoanimo.fr\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4.1.1\n      - name: Setup SSH\n        uses: webfactory/ssh-agent@v0.5.3\n        with:\n          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}\n      - name: Deploy to staging\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          IMAGE_TAG: ${{ github.sha }}\n        run: |\n          chmod +x ./deploy.sh\n          ./deploy.sh staging\n\n  deploy-production:\n    needs: [build-push]\n    runs-on: ubuntu-latest\n    if: startsWith(github.ref, 'refs/tags/v')\n    environment:\n      name: production\n      url: https://doctoanimo.fr\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4.1.1\n      - name: Setup SSH\n        uses: webfactory/ssh-agent@v0.5.3\n        with:\n          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}\n      - name: Deploy to production\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          IMAGE_TAG: ${{ github.ref_name }}\n        run: |\n          chmod +x ./deploy.sh\n          ./deploy.sh production\n# Assumption: Repository secrets SSH_PRIVATE_KEY, SSH_HOST, SSH_USER are configured; GHCR is used for container registry; Node.js 20 is the runtime.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: DevOps engineer. Existing scripts (previous step):\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nlog() { echo \"[$(date -Iseconds)] $*\"; }\nerror() { log \"ERROR: $*\"; exit 1; }\n\n[[ $# -eq 1 ]] || error \"Usage: $0 <staging|production>\"\nENVIRONMENT=\"$1\"\n[[ \"$ENVIRONMENT\" == \"staging\" || \"$ENVIRONMENT\" == \"production\" ]] || error \"Invalid environment\"\n\n: \"${SSH_HOST:?ENV VAR SSH_HOST required}\"\n: \"${SSH_USER:?ENV VAR SSH_USER required}\"\n: \"${IMAGE_TAG:?ENV VAR IMAGE_TAG required}\"\nDEPLOY_PATH=\"/opt/doctoanimo\"\nSSH_OPTS=\"-o BatchMode=yes -o StrictHostKeyChecking=accept-new\"\n\ncheck_disk() {\n  local usage\n  usage=$(ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" \"df -h ${DEPLOY_PATH} | awk 'NR==2 {print \\$5}' | tr -d '%'\")\n  [[ \"$usage\" -lt 90 ]] || error \"Disk usage too high: ${usage}%\"\n}\n\nbackup_db() {\n  log \"Backing up PostgreSQL...\"\n  ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker exec pg_container pg_dump -U doctoanimo -F c > ${DEPLOY_PATH}/backup-\\$(date +%s).dump\"\n}\n\ndeploy() {\n  local previous_tag\n  previous_tag=$(ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" \"cat ${DEPLOY_PATH}/.current_tag 2>/dev/null || echo 'none'\")\n  log \"Deploying image ${IMAGE_TAG} (previous: ${previous_tag})...\"\n  \n  ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" bash -c \"'\n    set -euo pipefail\n    cd ${DEPLOY_PATH}\n    echo ${IMAGE_TAG} > .current_tag\n    docker compose pull\n    docker compose up -d\n  '\"\n}\n\nrollback() {\n  local previous_tag=\"$1\"\n  log \"Rolling back to ${previous_tag}...\"\n  ssh $SSH_OPTS \"${SSH_USER}@${SSH_HOST}\" bash -c \"'\n    set -euo pipefail\n    cd ${DEPLOY_PATH}\n    echo ${previous_tag} > .current_tag\n    docker compose pull\n    docker compose up -d\n  '\"\n}\n\nif [[ \"$ENVIRONMENT\" == \"production\" ]]; then\n  read -p \"Confirm production deployment to ${SSH_HOST}? (yes/no) \" confirm\n  [[ \"$confirm\" == \"yes\" ]] || error \"Deployment cancelled\"\n  backup_db\nfi\n\ncheck_disk\ndeploy\n\nexport BASE_URL\nif [[ \"$ENVIRONMENT\" == \"production\" ]]; then\n  BASE_URL=\"https://doctoanimo.fr\"\nelse\n  BASE_URL=\"https://staging.doctoanimo.fr\"\nfi\n\nif ! ./smoke_test.sh; then\n  error \"Smoke tests failed\"\nfi\n\nlog \"Deployment successful\"\nexit 0\n# Assumption: Remote server uses docker-compose.yml in /opt/doctoanimo and stores current tag in .current_tag.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\nBASE_URL=\"${BASE_URL:-http://localhost}\"\nlog() { echo \"[$(date -Iseconds)] $*\"; }\ncheck_http() {\n  local path=\"$1\"\n  local expected=\"$2\"\n  local code\n  code=$(curl -sf -o /dev/null -w \"%{http_code}\" \"${BASE_URL}${path}\")\n  if [[ \"$code\" == \"$expected\" ]]; then\n    log \"PASS: ${path}\"\n  else\n    log \"FAIL: ${path} (status: ${code})\"\n    return 1\n  fi\n}\ncheck_db() {\n  check_http \"/health/db\" \"200\"\n}\ncheck_video() {\n  local code\n  code=$(curl -sf -X POST -o /dev/null -w \"%{http_code}\" \"${BASE_URL}/api/video/rooms/test\")\n  if [[ \"$code\" == \"201\" || \"$code\" == \"200\" ]]; then\n    log \"PASS: Video room\"\n  else\n    log \"FAIL: Video room (status: ${code})\"\n    return 1\n  fi\n}\nmain() {\n  log \"Starting smoke tests on ${BASE_URL}\"\n  check_http \"/health\" \"200\"\n  check_db\n  check_video\n  log \"All smoke tests passed\"\n}\nmain \"$@\"\n# Assumption: Endpoints /health/db and POST /api/video/rooms/test exist.\n```\nWrite .github/workflows/ci-cd.yml: pull_request → CI; push on main → automatic staging; tag vX.Y.Z → production with manual approval (protected environment). Jobs: lint, unit tests, dependency and secret scan, build + push of the Docker image tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy.\nConstraints: minimal permissions; secrets through GitHub Secrets/OIDC, never in the logs; dependency cache; concurrency to avoid two simultaneous deployments; pinned actions; Node.js stack assumed and stated; comments in English.\nOutput: only the complete YAML; assumption in a final comment.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": false,
+     "detail": "absent : ['smoke_test']"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : tags:[\\s\\S]*v"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:43:18",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 4
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 3
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 3
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 2
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "triggers: the tag filter is `v*` and the production condition is `startsWith(github.ref, 'refs/tags/v')`, so any tag starting with v (v-test, v1, vBETA) triggers a production deployment instead of the required vX.Y.Z pattern.",
+      "jobs_complete: no smoke-test job/step exists at all (neither after staging nor before/after production); smoke tests are only inherited implicitly from deploy.sh, and production deploy in particular runs no verification afterwards.",
+      "jobs_complete: deploy-staging and deploy-production both `needs: [build-push]` only, so production can start while the staging deployment/smoke phase is still running — the required staging → smoke → production order is not enforced.",
+      "security: `build-push` declares job-level `permissions: {packages: write, id-token: write}`, which replaces the workflow-level block, so `contents: read` becomes `none`; actions/checkout then has no repository read access and will fail on a private repo. `id-token: write` is also granted but never used (no OIDC).",
+      "security: actions are pinned to version tags (checkout@v4.1.1, webfactory/ssh-agent@v0.5.3, trufflehog@v3.63.0…), not full commit SHAs; the tags are mutable. webfactory/ssh-agent@v0.5.3 is also a long-obsolete release.",
+      "reliability: `concurrency.group: ${{ github.workflow }}-${{ github.ref }}` is per-ref, so it does not prevent two simultaneous deployments: two different vX.Y.Z tags land in different groups, and a main push (staging) can run at the same time as a tag build (production). There is no single deployment lock.",
+      "reliability: actions/checkout runs without a token scope and the inline `if [[ ${{ github.event_name }} == 'push' …]]` interpolates expressions unquoted into shell (shellcheck SC2086 reported by actionlint).",
+      "uses_scripts: deploy.sh is called correctly with `staging`/`production` plus SSH_HOST/SSH_USER/IMAGE_TAG, but smoke_test.sh is never invoked by the workflow, although the task lists smoke tests as a job; only deploy.sh's internal call covers it. Only deploy.sh gets `chmod +x`, not smoke_test.sh.",
+      "instruction_following: the requested 'smoke tests' job is missing from the job list, so an explicitly requested deliverable is absent; everything else (raw YAML only, English comments, final Assumption comment, Node.js stack stated) is respected.",
+      "usability: yamllint reports `no new line character at the end of file` (error) and long lines; none of these break the pipeline, but the job would need edits (contents: read, smoke-test job, deployment-level concurrency, semver tag filter) before first use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 87306,
+     "tokens_out": 5809,
+     "cost_usd": 0.072266,
+     "latency_s": 67.07
+    }
+   ]
+  },
+  {
+   "id": 141,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-cicd",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:26:21+00:00",
+   "ended_at": "2026-12-07T12:31:46+00:00",
+   "latency_s": 325.1790748430003,
+   "ttft_s": 251.60062394000033,
+   "tokens_in": 1958,
+   "tokens_out": 8080,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\nname: CI/CD Pipeline\n\non:\n  pull_request:\n    branches: [main]\n  push:\n    branches: [main]\n  push:\n    tags:\n      - 'v*'\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n\nenv:\n  REGISTRY: ghcr.io\n  IMAGE_NAME: ${{ github.repository }}\n\npermissions:\n  contents: read\n\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11\n      - name: Setup Node.js\n        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run lint\n        run: npm run lint\n\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11\n      - name: Setup Node.js\n        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run unit tests\n        run: npm test\n\n  security-scan:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11\n        with:\n          fetch-depth: 0\n      - name: Setup Node.js\n        uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run npm audit\n        run: npm audit --audit-level=high\n      - name: Run Gitleaks\n        uses: gitleaks/gitleaks-action@2f3e633841536b0f765e53e396a93e6a6b068f0f\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n  build:\n    runs-on: ubuntu-latest\n    needs: [lint, test, security-scan]\n    outputs:\n      image-tag: ${{ steps.meta.outputs.tags }}\n    permissions:\n      packages: write\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11\n      - name: Set image tag\n        id: meta\n        run: echo \"tags=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}\" >> $GITHUB_OUTPUT\n      - name: Login to Registry\n        uses: docker/login-action@0d4c9c5ea7693da7b068278f7b52bda2a190a446\n        with:\n          registry: ${{ env.REGISTRY }}\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Build and push\n        uses: docker/build-push-action@4f58ea79222b3b9dc2c8bbdd6debcef7331ac6ed\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          cache-from: type=gha\n          cache-to: type=gha,mode=max\n\n  deploy-staging:\n    runs-on: ubuntu-latest\n    needs: [build]\n    if: github.ref == 'refs/heads/main'\n    environment: staging\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11\n      - name: Prepare SSH Key\n        run: |\n          mkdir -p ~/.ssh\n          echo \"${{ secrets.SSH_PRIVATE_KEY }}\" > /tmp/deploy_key\n          chmod 600 /tmp/deploy_key\n          echo \"::add-mask::${{ secrets.SSH_PRIVATE_KEY }}\"\n      - name: Add Host to Known Hosts\n        run: ssh-keyscan -H \"${{ secrets.SSH_HOST }}\" >> ~/.ssh/known_hosts\n      - name: Deploy to Staging\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          DOMAIN: ${{ secrets.DOMAIN }}\n          IMAGE_TAG: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}\n          SSH_KEY_PATH: /tmp/deploy_key\n        run: |\n          chmod +x ./deploy.sh ./smoke_test.sh\n          ./deploy.sh staging\n\n  deploy-production:\n    runs-on: ubuntu-latest\n    needs: [build]\n    if: startsWith(github.ref, 'refs/tags/v')\n    environment: production\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11\n      - name: Prepare SSH Key\n        run: |\n          mkdir -p ~/.ssh\n          echo \"${{ secrets.SSH_PRIVATE_KEY }}\" > /tmp/deploy_key\n          chmod 600 /tmp/deploy_key\n          echo \"::add-mask::${{ secrets.SSH_PRIVATE_KEY }}\"\n      - name: Add Host to Known Hosts\n        run: ssh-keyscan -H \"${{ secrets.SSH_HOST }}\" >> ~/.ssh/known_hosts\n      - name: Deploy to Production\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          DOMAIN: ${{ secrets.DOMAIN }}\n          IMAGE_TAG: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}\n          SSH_KEY_PATH: /tmp/deploy_key\n        run: |\n          chmod +x ./deploy.sh ./smoke_test.sh\n          ./deploy.sh production\n\n# Assumption: Node.js 20 stack, GHCR registry, scripts in root, SSH key stored in SSH_PRIVATE_KEY secret.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: DevOps engineer. Existing scripts (previous step):\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n# DoctoAnimo Deployment Script\nlog() { echo \"[$(date '+%Y-%m-%d %H:%M:%S')] $*\"; }\nerror() { log \"ERROR: $*\"; exit 1; }\n[[ $# -eq 1 ]] || error \"Usage: $0 <staging|production>\"\nENV=\"${1}\"\n[[ \"${ENV}\" =~ ^(staging|production)$ ]] || error \"Invalid environment: ${ENV}\"\n: \"${SSH_HOST:?Missing SSH_HOST}\" \"${SSH_USER:?Missing SSH_USER}\" \"${DOMAIN:?Missing DOMAIN}\" \"${IMAGE_TAG:?Missing IMAGE_TAG}\"\nSSH_KEY=\"${SSH_KEY_PATH:-~/.ssh/id_ed25519}\"\nssh_cmd() { ssh -o StrictHostKeyChecking=yes -i \"${SSH_KEY}\" \"${SSH_USER}@${SSH_HOST}\" \"$*\"; }\ncheck_disk() {\n  local usage\n  usage=$(ssh_cmd \"df / --output=pcent | tail -1 | tr -d ' %'\")\n  [[ \"${usage}\" -lt 90 ]] || error \"Disk space critical: ${usage}%\"\n}\nbackup_db() {\n  log \"Backing up database...\"\n  ssh_cmd \"docker exec doctoanimo-db-1 pg_dump -U postgres | gzip > /backups/db-\\$(date +%F-%T).sql.gz\"\n}\ndeploy() {\n  log \"Deploying tag ${IMAGE_TAG}...\"\n  ssh_cmd \"cd /opt/doctoanimo && echo '${IMAGE_TAG}' > .current_tag && docker compose pull && docker compose up -d --no-deps --build app\"\n}\nrollback() {\n  local prev_tag\n  log \"Rolling back...\"\n  prev_tag=$(ssh_cmd \"cat /opt/doctoanimo/.prev_tag 2>/dev/null || echo ''\")\n  [[ -n \"${prev_tag}\" ]] || error \"No previous tag found for rollback\"\n  ssh_cmd \"cd /opt/doctoanimo && echo '${prev_tag}' > .current_tag && docker compose pull && docker compose up -d --no-deps --build app\"\n}\nmain() {\n  log \"Starting deployment for ${ENV}\"\n  check_disk\n  if [[ \"${ENV}\" == \"production\" ]]; then\n    read -p \"Confirm production deployment (yes/no): \" confirm\n    [[ \"${confirm}\" == \"yes\" ]] || error \"Deployment cancelled\"\n    ssh_cmd \"cp /opt/doctoanimo/.current_tag /opt/doctoanimo/.prev_tag 2>/dev/null || true\"\n    backup_db\n  fi\n  deploy\n  if ! ssh_cmd \"cd /opt/doctoanimo && ./smoke_test.sh\"; then\n    rollback\n    error \"Smoke tests failed\"\n  fi\n  log \"Deployment successful\"\n}\ntrap 'log \"Script interrupted\"; exit 130' INT TERM\nmain\n# Assumption: DOMAIN env var points to the public URL accessible for smoke tests.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n# Smoke tests for DoctoAnimo platform\nlog() { echo \"[$(date '+%H:%M:%S')] $*\"; }\ncheck_health() {\n  local status\n  status=$(curl -s -o /dev/null -w \"%{http_code}\" \"${DOMAIN}/health\")\n  [[ \"${status}\" == \"200\" ]] || { log \"Health check failed: ${status}\"; return 1; }\n  log \"Health check passed\"\n}\ncheck_db() {\n  docker exec doctoanimo-db-1 pg_isready -U postgres >/dev/null 2>&1\n  log \"Database connection OK\"\n}\ncheck_video() {\n  local resp\n  resp=$(curl -s -X POST \"${DOMAIN}/api/video/room\" -H \"Authorization: Bearer test\" || echo \"\")\n  [[ -n \"${resp}\" ]] || { log \"Video room creation failed\"; return 1; }\n  log \"Video room creation OK\"\n}\nmain() {\n  log \"Starting smoke tests...\"\n  check_health\n  check_db\n  check_video\n  log \"All smoke tests passed\"\n}\nmain\n```\nWrite .github/workflows/ci-cd.yml: pull_request → CI; push on main → automatic staging; tag vX.Y.Z → production with manual approval (protected environment). Jobs: lint, unit tests, dependency and secret scan, build + push of the Docker image tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy.\nConstraints: minimal permissions; secrets through GitHub Secrets/OIDC, never in the logs; dependency cache; concurrency to avoid two simultaneous deployments; pinned actions; Node.js stack assumed and stated; comments in English.\nOutput: only the complete YAML; assumption in a final comment.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : tags:[\\s\\S]*v"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:44:28",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 2
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 3
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 3
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 3
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "triggers: the on: section declares `push` twice (actionlint: 'key \"push\" is duplicated in \"on\" section', yamllint: key-duplicates); with the last key winning, push on main is gone and staging never triggers, and GitHub itself rejects duplicate keys as an invalid workflow file.",
+      "triggers: the tag filter is 'v*' (any tag starting with v) and the production condition is startsWith(ref, 'refs/tags/v'), not the requested vX.Y.Z pattern; environment: production does provide the protected manual approval.",
+      "jobs_complete: no separate smoke-test job exists — smoke_test.sh is only chmod'ed locally and never invoked by the workflow; smoke tests happen indirectly inside the remote deploy.sh, so the requested 'smoke tests' job is missing from the graph.",
+      "jobs_complete: deploy-production needs only [build] and chmods unused scripts; the pipeline never runs a staging-then-production verification path.",
+      "security: the build job sets `permissions: {packages: write}` only, which drops the top-level contents: read, so actions/checkout cannot read a private repository with GITHUB_TOKEN and the build fails; it should be contents: read + packages: write.",
+      "security: the SSH private key is interpolated into a run script (`echo \"${{ secrets.SSH_PRIVATE_KEY }}\" > /tmp/deploy_key`) and then echoed to ::add-mask::, and known_hosts is filled with ssh-keyscan, defeating host verification; no OIDC/id-token: write is used although the task suggested GitHub Secrets or OIDC (Secrets is acceptable, the rest is not).",
+      "reliability: concurrency group is ${{ github.workflow }}-${{ github.ref }} with cancel-in-progress: true, so a staging deploy and a production deploy on different refs can run at the same time and an in-flight deployment can be killed mid-way; it does not implement 'one deployment at a time'.",
+      "uses_scripts: ./deploy.sh staging and ./deploy.sh production are called correctly with IMAGE_TAG/SSH_* env vars and the Node.js 20 stack with npm cache is stated, but deploy.sh's interactive `read -p \"Confirm production deployment (yes/no)\"` receives no input in CI, so the production step exits non-interactively (under set -e) instead of deploying.",
+      "instruction_following: the deliverable is YAML only with an English final 'Assumption:' comment, but the YAML is invalid (duplicate push key) and therefore not the 'complete YAML' requested.",
+      "factual_accuracy: IMAGE_NAME is ${{ github.repository }}, which can contain uppercase characters (e.g. DoctoAnimo/...), and GHCR rejects non-lowercase image references; the job-level permissions claim also contradicts the needs of checkout.",
+      "usability: needs edits before use: fix the duplicated push trigger, restore contents: read on build, feed or bypass the confirmation prompt for production, lowercase the registry path, and add a real smoke-test job; yamllint also reports line-length and missing-newline issues."
+     ],
+     "answer_cut": false,
+     "tokens_in": 119884,
+     "tokens_out": 5841,
+     "cost_usd": 0.094811,
+     "latency_s": 70.18
+    }
+   ]
+  },
+  {
+   "id": 142,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-incident",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:05:30+00:00",
+   "ended_at": "2026-12-07T12:07:02+00:00",
+   "latency_s": 92.19918298499988,
+   "ttft_s": 88.15569043100004,
+   "tokens_in": 1142,
+   "tokens_out": 3726,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n(a) Root cause: Deployment regression (6 PM) modifying database connection pool settings and video bitrate limits, causing PostgreSQL connection exhaustion and network saturation. Confidence: 95%.\n(b) Immediate fix: 1. Rollback to previous stable version. 2. Restart API and Media services to reset connections. 3. Verify PostgreSQL active connections and network throughput return to baseline.\n(c) Lasting fix: Implement PgBouncer for connection pooling, enforce adaptive bitrate on video streams, and mandate load testing in staging for any infrastructure config change.\n(d) 3 alerts with thresholds: 1. PostgreSQL active connections > 80% of max_connections. 2. Outbound network usage > 80% of link capacity for 2 minutes. 3. Media server CPU usage > 85% for 5 minutes.\n(e) Validation load test: Ramp concurrent WebRTC consultations from 35 to 100 over 30 minutes; pass criteria: 0 dropped calls, API p95 latency < 500 ms, DB connections stable below 80%.\nAssumption: The deployment included environment variable changes affecting database pooling and media encoding configurations.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b100\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:45:33",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 3
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": null
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 4
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 3
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 5
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "root_cause: does not explain media server CPU at 100% or the absence of an alert, and the 95% confidence is unsupported.",
+      "immediate_fix: restarting API/media is broad and does not directly address PostgreSQL max_connections, though it stays within 3 actions.",
+      "lasting_fix: lacks media server scaling/capacity and monitoring/alerting changes.",
+      "load_test: gives ramp and pass criteria but no tools or detailed test steps.",
+      "factual_accuracy: the specific deployment regression and 95% confidence are asserted without evidence; the final assumption is broad.",
+      "usability: needs edits to explain the media CPU symptom and add load-test tooling before the team can use it as-is."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2049,
+     "tokens_out": 5966,
+     "cost_usd": 0.013763,
+     "latency_s": 64.94
+    }
+   ]
+  },
+  {
+   "id": 143,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-incident",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:07:02+00:00",
+   "ended_at": "2026-12-07T12:10:06+00:00",
+   "latency_s": 183.7955431370001,
+   "ttft_s": 176.98698092500035,
+   "tokens_in": 1142,
+   "tokens_out": 6579,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n(a) Root cause: Deployment regression (6 PM) causing network bandwidth saturation (940/1000 Mbit/s) and PostgreSQL connection exhaustion (max 100). Confidence: 95%.\n\n(b) Immediate fix:\n1. Rollback to previous stable deployment version.\n2. Restart PostgreSQL service to reset active connections.\n3. Vertically scale media server network bandwidth or add a second media instance.\n\n(c) Lasting fix: Implement PgBouncer for database connection pooling, enforce load testing in CI/CD pipeline for peak concurrency, and configure auto-scaling policies based on CPU and network metrics.\n\n(d) 3 alerts with thresholds:\n1. Network Outbound > 800 Mbit/s sustained for 2 minutes.\n2. PostgreSQL Active Connections > 80 (80% of max).\n3. Media Server CPU > 85% sustained for 5 minutes.\n\n(e) Validation load test: Ramp concurrent teleconsultations from 35 to 100 over 30 minutes. Success criteria: 0% video drops, API p95 latency < 500 ms, DB connections < 90% capacity, network usage < 85% of link capacity.\n\nAssumption: The deployment changed video routing from P2P to server-relay mode, increasing bandwidth and CPU consumption per call.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b100\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:46:13",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 2
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": null
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 3
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 4
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 5
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "root_cause: conflates symptoms (bandwidth saturation, DB exhaustion) as the cause, omits media CPU 100% and no-alert explanation, and is overconfident at 95%.",
+      "immediate_fix: restarting PostgreSQL is disruptive and does not protect connections; no connection pooling or max_connections safeguard is proposed.",
+      "lasting_fix: lacks explicit deployment-regression prevention such as canary/rollback safeguards and bandwidth capacity planning.",
+      "load_test: gives ramp and pass criteria but no tools, detailed steps, or scenario for video/messaging/DB behavior.",
+      "factual_accuracy: 'vertically scale media server network bandwidth' is imprecise, and the causal link from deployment to both bandwidth and DB exhaustion is speculative.",
+      "usability: root cause, immediate fix, and load test need significant rework before the team could use them."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2074,
+     "tokens_out": 4890,
+     "cost_usd": 0.011553,
+     "latency_s": 39.06
+    }
+   ]
+  },
+  {
+   "id": 144,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "ops-incident",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 2,
+   "started_at": "2026-12-07T12:10:06+00:00",
+   "ended_at": "2026-12-07T12:19:03+00:00",
+   "latency_s": 77.56221808600003,
+   "ttft_s": 70.50624262899964,
+   "tokens_in": 1142,
+   "tokens_out": 2993,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n(a) Root cause: Deployment regression altering video bitrate, saturating network (940/1000 Mbit/s) and CPU (100%), causing API timeouts and PostgreSQL connection exhaustion (max 100). Confidence: 90%.\n\n(b) Immediate fix: 1. Rollback to previous stable version. 2. Restart API and media services to clear stuck connections. 3. Enable maintenance mode to limit new bookings temporarily.\n\n(c) Lasting fix: Implement horizontal autoscaling for media servers, deploy PgBouncer for database connection pooling, and enforce canary deployments with automated rollback thresholds.\n\n(d) 3 alerts: 1. Media server CPU usage > 80% for 2 minutes. 2. PostgreSQL active connections > 80% of max_connections. 3. Outbound network bandwidth > 80% of link capacity.\n\n(e) Validation load test: Simulate ramp from 35 to 100 concurrent consultations; success criteria: CPU < 70%, network < 70%, DB connections stable, 0% call drop rate.\n\nAssumption: The deployment executed at 6 pm included a configuration change to video streaming parameters.",
+   "error": "[essai 1] réponse vide",
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 10.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b100\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:46:50",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 3
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": 1
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 4
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 4
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 5
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "root_cause: The causal chain from a video-bitrate deployment regression to PostgreSQL connection exhaustion and slow messaging is asserted rather than demonstrated; 90% confidence is too high and the no-alert symptom is not addressed.",
+      "hypotheses: The four hypotheses are not presented, no clues for/against are weighed, and no unlikely branches are eliminated with a stated reason.",
+      "immediate_fix: The three actions are plausible, but there is no explicit DB connection protection/pooling or max_connections handling in the immediate response.",
+      "lasting_fix: Autoscaling, PgBouncer and canary deployment are relevant, but bandwidth capacity/rate limiting and broader monitoring changes are not covered.",
+      "load_test: The load test is only a one-line ramp with pass criteria; it lacks tools, test steps, duration, traffic mix, and how 35 to 100 concurrent consultations are actually validated.",
+      "usability: The team would need edits before using it: add the missing hypothesis analysis and a concrete load-test plan, and justify or lower the root-cause confidence."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2052,
+     "tokens_out": 3855,
+     "cost_usd": 0.009396,
+     "latency_s": 36.95
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
