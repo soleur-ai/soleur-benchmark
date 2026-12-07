@@ -157,7 +157,7 @@ def test_required_prompt_runs_the_judge_inside_opencode(env, monkeypatch):
     # The judge runs a lighter OpenCode (fewer tokens): "judge" agent, fixed title, step limit, fewer tools
     assert seen["command"][seen["command"].index("--agent") + 1] == "judge" and "--title" in seen["command"]
     agent = json.loads(seen["config"])["agents"]["judge"]
-    assert agent["steps"] == 20
+    assert agent["steps"] == 30
     assert {p["action"] for p in agent["permissions"] if p["effect"] == "deny"} >= {"webfetch", "websearch", "subagent"}
     # ...while the benchmarked models still run OpenCode as it is
     bench = next(h for h in J.load_harnesses(env["s"]) if h["id"] == "opencode")
@@ -455,3 +455,34 @@ def test_mean_grade_time_and_score():
     assert J.expected_grade_s({"api": 12.0}, "harness") == 12.0 and J.expected_grade_s({}, "api") is None
     assert J.grade_score({"scores": [{"score": 4}, {"score": 2}, {"score": None}]}) == 3.0
     assert J.grade_score({"scores": []}) is None
+
+
+def test_failed_harness_grade_keeps_the_tokens_it_paid(env, monkeypatch):
+    """A grade that fails after calling the model is paid all the same: its tokens, cost and calls are kept
+    (seen 07/12/2026: eng-tailwind reached the step limit after 20 calls and showed $0)."""
+    monkeypatch.setattr(J, "find_bin", lambda name: "/usr/local/bin/" + name)
+
+    async def summary_instead_of_json(harness, model, context, prompt, s, run_key, collector, progress=None,
+                                      extra_files=None):
+        return RunResult("The maximum number of steps allowed for this agent has been reached.", 30.0, None,
+                         90000, 4000, extra={"llm_calls": 2, "steps": [[40000, 2000], [50000, 2000]]})
+
+    monkeypatch.setattr(J, "run_cli", summary_instead_of_json)
+    rid = env["run"](prompt="fin-treasury", response="| Month | Cash |")
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).status_code == 502
+    row = env["db"].one("SELECT * FROM judgments WHERE run_id=?", (rid,))
+    assert row["verdict"] == "error" and "JSON" in row["error"]
+    assert (row["tokens_in"], row["tokens_out"], row["llm_calls"]) == (90000, 4000, 2) and row["cost_usd"] > 0
+
+    async def crashes_after_calls(harness, model, context, prompt, s, run_key, collector, progress=None,
+                                  extra_files=None):
+        e = RuntimeError("code de sortie 130")
+        e.usage = {"in": 12000, "out": 300, "steps": [[12000, 300]]}  # set by run_cli on any failure
+        raise e
+
+    monkeypatch.setattr(J, "run_cli", crashes_after_calls)
+    rid = env["run"](prompt="eng-sql")
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).status_code == 502
+    row = env["db"].one("SELECT * FROM judgments WHERE run_id=?", (rid,))
+    assert "code de sortie 130" in row["error"] and (row["tokens_in"], row["llm_calls"]) == (12000, 1)
+    assert row["cost_usd"] > 0

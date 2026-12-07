@@ -49,7 +49,8 @@ harnesses:
     # 07/12/2026 with OpenCode 2.0.32 against a fake model: 9,300 characters sent per step instead of 22,900):
     #   --agent judge : the "judge" agent below, with a shorter system prompt than OpenCode's default agent;
     #   --title       : a fixed session title, so OpenCode makes no extra model call to write one;
-    #   steps         : at most 20 model calls; on the last one OpenCode removes the tools and asks for the answer;
+    #   steps         : at most 30 model calls; on the last one OpenCode removes the tools and asks for the answer
+    #                   (20 was too few: eng-tailwind reached it on 07/12/2026, most grades take 4 to 18 calls);
     #   permissions   : the tools the judge never needs are removed (12 tools -> 6: read, write, edit, glob,
     #                   grep, shell). Web search is not offered: prompts that need it are judged from the text.
     judge:
@@ -71,7 +72,7 @@ harnesses:
               "judge": {
                 "description": "Grades an answer with tools",
                 "mode": "primary",
-                "steps": 20,
+                "steps": 30,
                 "permissions": [
                   { "action": "question", "resource": "*", "effect": "deny" },
                   { "action": "skill", "resource": "*", "effect": "deny" },

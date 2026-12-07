@@ -39,7 +39,11 @@ _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 HARNESS_TASK = ("Follow the instructions in AGENTS.md. The answer to evaluate is NOT in AGENTS.md: it is saved in the "
                 "answer/ folder. First read answer/response.txt and every file in answer/files/ (the files the "
                 "assistant wrote) in full. Run the tools listed in AGENTS.md, then reply ONLY with the JSON object "
-                "described there.")
+                "described there. You have a limited number of steps: do not run the same check twice. If you are "
+                "told that the maximum number of steps is reached, still reply ONLY with that JSON object: score what "
+                "you could check and name in \"issues\" what you could not check.")
+# The step limit (config/harnesses.yaml, opencode > judge): seen 07/12/2026 on eng-tailwind, the judge reached it and
+# wrote a summary of its work instead of the JSON, so the grade failed after 20 paid calls.
 # Harness mode: AGENTS.md is sent again with EVERY step of the harness, so the answer is not copied into it (measured
 # 04/12/2026, Llama 3.3 campaign: up to 271,000 input tokens for one grade, 86 % of the judge's cost). The judge
 # reads it once from answer/ with its tools.
@@ -52,11 +56,13 @@ _busy: set[tuple[int, str]] = set()  # grades in progress: a double click or a c
 
 
 class JudgeError(Exception):
-    """The answer could not be judged. status: 409 = refused before any call (nothing paid), 502 = the call failed."""
+    """The answer could not be judged. status: 409 = refused before any call (nothing paid), 502 = the call failed.
+    t_in, t_out, steps: what the failed grade used anyway (paid), recorded with the error."""
 
-    def __init__(self, message: str, status: int = 502):
+    def __init__(self, message: str, status: int = 502, t_in: int | None = None, t_out: int | None = None,
+                 steps: list | None = None):
         super().__init__(message)
-        self.status = status
+        self.status, self.t_in, self.t_out, self.steps = status, t_in, t_out, steps
 
 
 # ---------- Configuration ----------
@@ -298,7 +304,9 @@ async def call_harness(judge: dict, harness: dict, prompt: str, files: dict[str,
         res = await run_cli(judge_variant(harness), {**judge, "api": "openai"}, prompt, task, s, run_key, collector,
                             extra_files=files)
     except Exception as e:  # noqa: BLE001 — harness missing, timeout, exit code...: the grade fails, not the app
-        raise JudgeError(f"judge in {harness.get('label', harness['id'])}: {e}")
+        u = getattr(e, "usage", None) or {}  # calls made before the failure (paid)
+        raise JudgeError(f"judge in {harness.get('label', harness['id'])}: {e}", 502,
+                         u.get("in"), u.get("out"), u.get("steps")) from None
     return res.response, res.tokens_in, res.tokens_out, (res.extra or {}).get("steps") or []
 
 
@@ -400,13 +408,13 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
             steps = None
         try:
             parsed = parse_reply(text, spec["criteria"])
-        except ValueError as e:
-            raise JudgeError(f"{e}. Start of the reply: {text[:200]}") from None
+        except ValueError as e:  # the calls were made and paid: their tokens are kept with the error
+            raise JudgeError(f"{e}. Start of the reply: {text[:200]}", 502, t_in, t_out, steps) from None
         store(parsed["verdict"], parsed["scores"], parsed["issues"], None, t_in, t_out, steps)
     except JudgeError as e:
         # A failed retry never erases a good grade; otherwise the failure is visible in the answer window.
         if not db.one("SELECT 1 FROM judgments WHERE run_id=? AND judge=? AND error IS NULL", key):
-            store("error", [], [], str(e)[:1000])
+            store("error", [], [], str(e)[:1000], e.t_in, e.t_out, e.steps)
         raise
     finally:
         _busy.discard(key)

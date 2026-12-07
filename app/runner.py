@@ -496,6 +496,11 @@ async def run_cli(harness: dict, model: dict, context: str, prompt: str, s: Sett
             ttft = (u["first_byte"] - t0) if u.get("first_byte") else None
             return RunResult(text, latency, ttft, u["in"], u["out"], False, extra)
         return RunResult(text, latency, None, estimate_tokens(context + prompt), estimate_tokens(text), True, extra)
+    except Exception as e:
+        # The calls made before the failure are paid all the same: the caller can record them (e.usage).
+        u = collector.get(run_key) or {}
+        e.usage = {"in": u.get("in"), "out": u.get("out"), "steps": list(u.get("steps") or [])} if u.get("calls") else None
+        raise
     finally:
         collector.pop(run_key)
         if not s.keep_workdirs:
