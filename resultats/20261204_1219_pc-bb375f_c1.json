@@ -2606,7 +2606,76 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:51:21",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 3
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 4
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 5
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "target_math: M9's numeric goal is 10 clinic inquiries, not new clinics, so the clinic subscription goals sum to 100, not 110.",
+      "channel_priority: M9 spends a full month's budget on social media to pet owners, which is not a direct clinic-acquisition channel; M10-M12 mix channels rather than clearly prioritizing the best cost per clinic.",
+      "realism: Trade show presence is scheduled in M7-M8 without naming AFVAC/France Vet and is unlikely to match their real periods; several actions remain generic, and M9 is indirect for clinic acquisition.",
+      "instruction_following: The final row's 110 is presented as clinics targeted, but it includes 10 clinic inquiries, so the requested number of clinics targeted is not correctly given.",
+      "factual_accuracy: The total of 110 is inconsistent with the monthly goals because M9 counts inquiries, not new clinic subscriptions; actual subscription goals total 100.",
+      "usability: The team would need edits to fix the M9 target/indicator and total, and to specify which conventions and regional meetings are meant."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2098,
+     "tokens_out": 5663,
+     "cost_usd": 0.01317,
+     "latency_s": 55.62
+    }
+   ]
   },
   {
    "id": 25,
@@ -7368,7 +7437,73 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:51:56",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 4
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [
+      "mrr_right: net MRR +472 EUR is not shown, and MRR lost is displayed as positive €118 rather than -€118.",
+      "findings: the three findings mostly restate table values; the recommendation is actionable but lacks a quantified target.",
+      "instruction_following: the required double/independent recalculation is not evidenced in the answer."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2029,
+     "tokens_out": 2806,
+     "cost_usd": 0.007208,
+     "latency_s": 24.78
+    }
+   ]
   },
   {
    "id": 67,
