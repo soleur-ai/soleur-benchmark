@@ -5,6 +5,8 @@
 - Judge prompts and criteria: prompts/evaluation.yaml, read by config.load_evaluation (Benchmark tab).
   * harness "required" (run the SQL, recompute in Python, open the page): the judge runs inside the harness
     (OpenCode by default), with the answer saved in the answer/ folder, and must use the listed tools.
+  * harness "app" (landing pages): the app inspects the page itself (app/page_inspect.py) and the judge reads its
+    report with the answer in one direct API call (about 15,000 tokens instead of 150,000 to 750,000 in OpenCode).
   * harness "optional" or "none": one direct API call, the judge reads the text only (cheaper).
 - A judge never grades an answer written by itself or by a model of its own family (self-preference bias).
 - The judge does not know which model wrote the answer (blind grading).
@@ -27,13 +29,14 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from .config import Settings, _load_yaml, load_evaluation, load_harnesses, load_prompts
+from . import page_inspect
 from .db import DB
 from .harness_install import find_bin
 from .runner import UsageCollector, cost_usd, run_cli
 
 # Longest answer sent to the judge (characters, ~50,000 tokens): a bigger answer is cut, and the cut is recorded.
 MAX_ANSWER_CHARS = 200_000
-_PLACEHOLDER = re.compile(r"\{\{(company_context|prompt|response)\}\}")
+_PLACEHOLDER = re.compile(r"\{\{(company_context|prompt|response|inspection)\}\}")
 _THINK = re.compile(r"<think>.*?</think>", re.S | re.I)
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 HARNESS_TASK = ("Follow the instructions in AGENTS.md. The answer to evaluate is NOT in AGENTS.md: it is saved in the "
@@ -124,9 +127,10 @@ def campaign_problem(s: Settings, judge_id: str, models: list[str]) -> str | Non
 
 
 # ---------- Judge prompt and reply ----------
-def fill(template: str, context: str, prompt: str, answer: str) -> str:
+def fill(template: str, context: str, prompt: str, answer: str, inspection: str = "") -> str:
     """Fills the judge prompt in ONE pass: a placeholder written inside the answer is never replaced."""
-    values = {"company_context": context.strip(), "prompt": prompt.strip(), "response": answer}
+    values = {"company_context": context.strip(), "prompt": prompt.strip(), "response": answer,
+              "inspection": inspection}
     return _PLACEHOLDER.sub(lambda m: values[m.group(1)], template).strip()
 
 
@@ -403,8 +407,17 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
                 f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}",
                 HARNESS_TASK + (HARNESS_PREVIOUS if previous else ""))
         else:
+            report = ""
+            if spec.get("harness") == "app":  # measured by the app, free: the judge reads the report
+                parent = parent_of(s, run["prompt_id"])
+                previous = previous_run(db, run, parent) if parent else None
+                try:  # in a thread: `node --check` may take a few seconds
+                    report = await asyncio.to_thread(page_inspect.inspection, spec.get("inspect") or "page",
+                                                     run, previous)
+                except Exception as e:  # noqa: BLE001 — a page the parser chokes on: graded from the code alone
+                    report = f"The app could not inspect the page ({e.__class__.__name__}): judge from the code."
             text, t_in, t_out = await call_api(
-                judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, cfg["timeout"])
+                judge, fill(spec["text_prompt"], prompts["context"], task, answer, report), cfg, cfg["timeout"])
             steps = None
         try:
             parsed = parse_reply(text, spec["criteria"])

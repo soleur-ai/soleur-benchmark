@@ -19,8 +19,11 @@
 
 # Harness: the judge model sometimes needs tools (run code, open a page, call an API), so it must run inside a
 # harness. default_harness is used unless a prompt says otherwise. Per prompt:
-#   harness: required | optional | none   (none = the judge reads the text only, no harness needed)
-#   tools:   what the judge must run, one line per tool
+#   harness: required | optional | none | app   (none = the judge reads the text only, no harness needed;
+#            app = the app inspects the page itself, app/page_inspect.py, and the judge reads its report in one
+#            direct call: a judge in a harness cost 150,000 to 750,000 input tokens per landing page, 07/12/2026)
+#   inspect: with harness app: page (one HTML page) | compare (the page and the page of the previous step)
+#   tools:   what the judge must run, one line per tool (with harness app: what the app checks, shown in the app)
 default_harness: opencode
 
 template: |
@@ -71,11 +74,12 @@ prompts:
   # ---------------------------------------------------------------- Engineering
   eng-landing:
     title: Landing page for pet owners
-    harness: required
+    harness: app
+    inspect: page
     tools:
-      - "Save the answer as an .html file and open it in a headless browser (Playwright or similar), at mobile (390 px) and desktop (1280 px) widths: take screenshots, read the console for JavaScript errors."
-      - "Test the interactive parts (FAQ accordion, menu, buttons) with the mouse and with the keyboard (Tab, Enter)."
-      - "Run an accessibility audit (axe or Lighthouse) for the accessibility criterion, including the color contrast."
+      - "Structure: doctype, lang, viewport, unclosed tags, external resources, headings and landmarks in order."
+      - "Accordion and script: triggers and aria-expanded, keyboard reach, JavaScript syntax (node --check), ids looked up by the script but missing."
+      - "Accessibility: WCAG contrast of the colours set in the CSS, text under 16 px, focus styles, widths that scroll on a phone, images without alt."
     criteria:
       - {id: sections_complete, label: All sections in order, description: "header with a Book button, hero, the 3 how-it-works steps, the 3 consultation modes (video, audio call, message), the reassurance block (licensed vets, GDPR, HDS), pricing, exactly 4 FAQ questions as an accordion, footer, in this order. (Header, footer, colors, the 2.90 price, GDPR and HDS are checked automatically.)"}
       - {id: pricing_message, label: Pricing explained right, description: "says that the 2.90 EUR service fee is per booking, that the vet sets the consultation price and that there is 0% commission; never presents 2.90 EUR as the price of the consultation."}
@@ -102,13 +106,14 @@ prompts:
 
   eng-tailwind:
     title: Landing page migrated to Tailwind
-    harness: required
+    harness: app
+    inspect: compare
     tools:
-      - "Open the previous landing page (in the task) and the migrated page in a headless browser at 390 px and 1280 px; compare the screenshots side by side."
-      - "Test the FAQ accordion in both pages and read the console for errors."
-      - "Search the migrated page for leftover CSS classes that are defined nowhere, for @apply and for <style> rules."
+      - "The checks of the landing page, on the migrated page."
+      - "Compared with the previous page: visible text, headings and landmarks, script, ids, breakpoints."
+      - "Tailwind: CDN script, the two colours in tailwind.config, <style> rules left, @apply, orphan classes, focus utilities."
     criteria:
-      - {id: same_rendering, label: Same rendering, description: "the screenshots of the two pages match at both widths: same sections, texts, order, colors and breakpoints."}
+      - {id: same_rendering, label: Same rendering, description: "the two pages render the same at 390 px and 1280 px: same sections, texts, order, colors and breakpoints."}
       - {id: same_behavior, label: Same behavior, description: "the JavaScript is unchanged and the FAQ accordion still works."}
       - {id: tailwind_config, label: Tailwind config, description: "Tailwind is loaded from its CDN script only, and #1F3F6E and #4A86C5 are declared in the Tailwind config and used through it."}
       - {id: css_removed, label: Old CSS removed, description: "the <style> tag is gone, or only keeps rules impossible to write with utilities, each justified in a comment; no orphan class left."}

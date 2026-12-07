@@ -72,6 +72,25 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
 - **Limits:** the sentence is the judge's wording of the numbers, not a new measurement; a judge of the same family as
   the model is refused. The profile stays on this PC (not shared on `resultats` yet).
 
+## 4. Landing pages inspected by the app before the judge (eng-landing, eng-tailwind)
+
+- **Question:** can the judge grade a web page without running a browser itself, for far fewer tokens?
+- **Why:** inside OpenCode the judge needed 15 to 30 steps (browser, accordion, audit), and every step sends the whole
+  conversation again: 150,000 to 750,000 input tokens per grade, 0.40 to 1.75 $ with GLM 5.3 (07/12/2026).
+- **Method:** `prompts/evaluation.yaml` `harness: app`. The app reads the page once (`app/page_inspect.py`, Python
+  standard library) and writes a report; the judge gets the page and the report in **one direct call**.
+  * Contrast: WCAG 2 ratio `(L1 + 0.05) / (L2 + 0.05)` on the relative luminance of the sRGB colours. Only colours
+    written in the CSS (hex, `rgb()`, `white`/`black`, `var(--x)` resolved); a see-through colour is skipped. A pair
+    is "sure" only when the same rule sets the text and the background; a text colour alone is compared with the
+    page background (`body` / `html` / `:root`, white by default) and listed apart, as "to check".
+  * Text size: `rem` and `em` counted at 16 px; `%`, `clamp()` and keywords are not measured.
+  * Script: `node --check` (parsed, never run); ids and classes looked up by the script but absent from the page.
+  * Tailwind step: share of identical words (`difflib` on the visible text), same headings and landmarks, same script
+    (the `tailwind.config` block aside), classes of the old CSS left in the markup and defined nowhere (orphans).
+- **Limits:** no rendering. Inherited colours, a background image, the real layout at 390 px and a script that fails
+  only at run time are not measured: the judge reads the code for those. "Same rendering" (Tailwind) is judged from
+  the code and the report, not from screenshots.
+
 ## Ideas to develop
 - Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.
 - Fit `SHRINK_PROMPTS` from the data (variance between models vs variance within a model).

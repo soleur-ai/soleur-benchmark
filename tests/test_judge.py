@@ -304,31 +304,89 @@ def test_run_cli_extra_files_written_as_is_and_kept_in_the_work_folder(tmp_path,
 
 def test_chained_prompt_judged_with_the_task_sent_and_the_previous_step(env, monkeypatch):
     """SAE-49 chained prompts: the judge gets the task as sent (previous answer filled in) and, in harness mode,
-    the previous answer in answer/previous/ so it can compare both pages. Without the task sent: refused, free."""
+    the previous answer in answer/previous/ so it can run both (CI/CD calling the deploy scripts). Without the task
+    sent: refused, free."""
     seen = {}
 
     async def fake_run_cli(harness, model, context, prompt, s, run_key, collector, progress=None, extra_files=None):
         seen.update(context=context, prompt=prompt, files=extra_files)
-        return RunResult(json.dumps({"scores": {"same_rendering": 4}, "issues": []}), 30.0, None, 5000, 300)
+        return RunResult(json.dumps({"scores": {"instruction_following": 4}, "issues": []}), 30.0, None, 5000, 300)
 
     monkeypatch.setattr(J, "run_cli", fake_run_cli)
     monkeypatch.setattr(J, "find_bin", lambda name: "/usr/local/bin/" + name)
     db = env["db"]
-    env["run"](prompt="eng-landing", response="<think>plan</think><html>landing v1</html>",
-               files={"index.html": "<html>v1</html>"})
-    rid = env["run"](prompt="eng-tailwind", response="<think>hidden reasoning</think><html>tailwind</html>")
+    env["run"](prompt="ops-deploy-scripts", response="<think>plan</think>deploy.sh v1",
+               files={"deploy.sh": "echo v1"})
+    rid = env["run"](prompt="ops-cicd", response="<think>hidden reasoning</think>pipeline.yml")
     r = env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
     assert r.status_code == 409 and "chained prompt" in r.json()["detail"] and not seen  # no prompt_text: refused
 
-    db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here is the landing page: <html>landing v1</html>", rid))
+    db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here are the scripts: deploy.sh v1", rid))
     assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
-    assert "Here is the landing page: <html>landing v1</html>" in seen["context"]
-    assert "hidden reasoning" not in seen["context"] and "<html>tailwind</html>" not in seen["context"]
+    assert "Here are the scripts: deploy.sh v1" in seen["context"]
+    assert "hidden reasoning" not in seen["context"] and "pipeline.yml" not in seen["context"]
     assert "previous step" in seen["context"] and "Assumption:" in seen["context"]  # template rules
     assert seen["prompt"] == J.HARNESS_TASK + J.HARNESS_PREVIOUS
-    assert seen["files"] == {"answer/response.txt": "<html>tailwind</html>",
-                             "answer/previous/response.txt": "<html>landing v1</html>",
-                             "answer/previous/files/index.html": "<html>v1</html>"}
+    assert seen["files"] == {"answer/response.txt": "pipeline.yml",
+                             "answer/previous/response.txt": "deploy.sh v1",
+                             "answer/previous/files/deploy.sh": "echo v1"}
+
+
+LANDING = """<!DOCTYPE html><html lang="en"><head><meta name="viewport" content="width=device-width">
+<style>:root{--muted:#aaaaaa} body{color:#222;background:#fff} .hero{width:1200px}
+.btn{color:#fff;background:#4A86C5} .note{color:var(--muted);font-size:.8rem}
+@media (min-width: 768px){.hero{width:1200px}} .faq-q:focus-visible{outline:2px solid #1F3F6E}</style></head>
+<body><header>DoctoAnimo <a class="btn">Book</a></header><main><section id="faq"><h2>FAQ</h2>
+<button class="faq-q" aria-expanded="false">Is it safe?</button><div class="faq-a">Yes.</div></section></main>
+<footer><p class="note">2026</p></footer><script>document.getElementById('missing').addEventListener('click', () => {
+document.querySelector('.faq-q').setAttribute('aria-expanded', 'true') })</script></body></html>"""
+
+
+def test_landing_judged_in_one_direct_call_with_the_report_of_the_app(env, monkeypatch):
+    """harness: app (eng-landing): no OpenCode; the app inspects the page and the judge reads its report, in one call."""
+    async def no_harness(*a, **k):
+        raise AssertionError("the landing page is no longer judged inside a harness")
+
+    monkeypatch.setattr(J, "run_cli", no_harness)
+    REPLY["text"] = json.dumps({"scores": {"responsive": 3, "accessibility": 2}, "issues": []})
+    rid = env["run"](prompt="eng-landing", response="Here it is:\n" + LANDING)
+    g = env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).json()
+    assert g["mode"] == "api" and g["verdict"] == "fail" and len(CALLS) == 1 and g["tokens_in"] == 1000
+    text = CALLS[0]["messages"][0]["content"]
+    assert "Report of the app:" in text and "{{inspection}}" not in text and "You run inside" not in text
+    assert "<button class=\"faq-q\"" in text  # the page itself is still sent: the judge reads the code
+    assert ".btn: text #ffffff on #4a86c5 = 3.81:1" in text  # contrast measured (WCAG)
+    assert "~12.8 px" in text and "  - missing" in text  # var() resolved for the small text; missing id
+    assert ".hero: width 1200px" in text and "(min-width: 768px)" in text
+    assert "ACCORDION LIKELY BROKEN" not in text
+    # <summary> click flipping details.open by hand: the native toggle undoes it (found by a judge in Chromium)
+    broken = LANDING.replace('<button class="faq-q" aria-expanded="false">Is it safe?</button><div class="faq-a">Yes.</div>',
+                             '<details><summary>Is it safe?</summary>Yes.</details>').replace(
+        "document.querySelector('.faq-q').setAttribute('aria-expanded', 'true')",
+        "const d = document.querySelector('details'); d.open = !d.open")
+    env["c"].post(f"/api/runs/{env['run'](prompt='eng-landing', response=broken)}/judge", json={"judge": "glm-5.3"})
+    assert "ACCORDION LIKELY BROKEN" in CALLS[-1]["messages"][0]["content"]
+    # a placeholder written in the page by a model is never replaced
+    rid = env["run"](prompt="eng-landing", response=LANDING.replace("FAQ</h2>", "{{inspection}}</h2>"))
+    env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert "<h2>{{inspection}}</h2>" in CALLS[-1]["messages"][0]["content"]
+
+
+def test_tailwind_page_compared_with_the_previous_page(env):
+    db = env["db"]
+    env["run"](prompt="eng-landing", response=LANDING)
+    after = (LANDING.replace('<style>', '<script src="https://cdn.tailwindcss.com"></script><script>tailwind.config = '
+                             '{theme:{extend:{colors:{primary:"#1F3F6E",accent:"#4A86C5"}}}}</script><style>')
+             .replace('class="btn"', 'class="btn bg-accent md:px-4"').replace("Yes.", "Yes, always."))
+    rid = env["run"](prompt="eng-tailwind", response=after)
+    db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here is the landing page: " + LANDING, rid))
+    REPLY["text"] = json.dumps({"scores": {"same_rendering": 4}, "issues": []})
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    text = CALLS[-1]["messages"][0]["content"]
+    assert "Texts of the previous page missing or changed" in text and "  - Yes." in text
+    assert "tailwind.config: found; declares #1F3F6E: yes, #4A86C5: yes" in text
+    assert "Script (tailwind.config left aside): unchanged" in text and "Tailwind prefixes used: md" in text
+    assert "@apply: none" in text and "same tags, headings and order" in text
 
 
 def test_long_chained_task_cut():
