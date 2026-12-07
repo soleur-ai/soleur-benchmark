@@ -1,0 +1,2983 @@
+{
+ "format": 1,
+ "pc": "pc-d46703",
+ "author": "SunFry",
+ "app_commit": "de7577e",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.6-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 9,
+  "name": "Produit, Ventes & Support avec Qwen (Juge : Deepseek)",
+  "created_at": "2026-12-07T11:44:49+00:00",
+  "finished_at": "2026-12-07T13:09:30+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "qwen3.5-397b-a17b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "prod-pestel",
+    "prod-market",
+    "sales-sequence",
+    "sales-stats",
+    "sales-invoice",
+    "support-ticket",
+    "support-faq",
+    "support-prospect"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 211,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "prod-pestel",
+   "domain": "product",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:44:49+00:00",
+   "ended_at": "2026-12-07T11:47:26+00:00",
+   "latency_s": 156.16428275100043,
+   "ttft_s": 146.21094034499947,
+   "tokens_in": 1064,
+   "tokens_out": 5561,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0237567,
+   "response": "\n\n| Factor | Item | Opportunity/Threat |\n| :--- | :--- | :--- |\n| Political | Government support for digital health deserts could increase clinic demand. | Opportunity |\n| Political | Potential changes in veterinary practice laws regarding remote diagnosis limits. | Threat |\n| Political | National Order of Veterinarians partnership legitimizes platform against regulatory scrutiny. | Opportunity |\n| Economic | Inflation may reduce pet owners' disposable income for non-urgent consultations. | Threat |\n| Economic | SaaS model offers clinics predictable costs compared to hiring extra staff. | Opportunity |\n| Economic | Insurer partnerships could enable direct reimbursement, boosting booking volume. | Opportunity |\n| Social | Growing pet humanization trend increases willingness to pay for health services. | Opportunity |\n| Social | Reluctance among older pet owners to adopt video consultation technology. | Threat |\n| Social | Demand for evening and night access matches modern owner schedules. | Opportunity |\n| Technological | HDS certification requirement limits cloud provider choices and increases costs. | Threat |\n| Technological | Video reliability supports simultaneous consultations, enhancing clinic throughput capacity. | Opportunity |\n| Technological | Intuitive interface design reduces support costs and increases adoption rates. | Opportunity |\n| Environmental | Teleconsultation reduces carbon footprint by eliminating owner travel to clinics. | Opportunity |\n| Environmental | HDS data centers consume significant energy, challenging sustainability commitments. | Threat |\n| Environmental | Eco-conscious pet owners may prefer digital services over physical travel. | Opportunity |\n| Legal | GDPR compliance mandates strict user consent management for health data. | Threat |\n| Legal | Professional liability regulations require clear triage between remote and physical care. | Threat |\n| Legal | 0% commission model avoids legal disputes over medical fee sharing regulations. | Opportunity |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "18 lignes de tableau (min 18)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:50:02",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "factor_coverage",
+       "label": "Six factors",
+       "score": 5
+      },
+      {
+       "id": "item_specificity",
+       "label": "Specific to DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "factor_placement",
+       "label": "Items in the right factor",
+       "score": 4
+      },
+      {
+       "id": "opportunity_threat",
+       "label": "One justified label",
+       "score": 5
+      },
+      {
+       "id": "uncertain_as_trend",
+       "label": "Uncertain facts as trends",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "item_specificity: Some rows are generic (intuitive interface, GDPR consent) rather than clearly DoctoAnimo-specific.",
+      "factor_placement: HDS certification requirement is primarily legal/regulatory, not technological.",
+      "uncertain_as_trend: Several uncertain causal claims are stated as facts ('reduces', 'supports', 'increases', 'consume', 'avoids') instead of trends.",
+      "instruction_following: Format and counts are correct, but the explicit trend-phrasing instruction is not fully respected.",
+      "factual_accuracy: Some legal/technical claims are overbroad or unsupported (GDPR consent, HDS energy, 0% commission avoiding disputes).",
+      "language_quality: Minor awkward phrasing/missing articles ('legitimizes platform', 'throughput capacity').",
+      "usability: Usable, but needs edits to qualify uncertain claims and sharpen specificity/placement."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2040,
+     "tokens_out": 5059,
+     "cost_usd": 0.01188,
+     "latency_s": 44.27
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "prod-pestel",
+   "domain": "product",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:47:26+00:00",
+   "ended_at": "2026-12-07T11:50:49+00:00",
+   "latency_s": 203.60330385000088,
+   "ttft_s": 193.02528973600056,
+   "tokens_in": 1064,
+   "tokens_out": 7317,
+   "tokens_estimated": 0,
+   "cost_usd": 0.03102654,
+   "response": "\n\n| Factor | Item | Opportunity/Threat |\n| :--- | :--- | :--- |\n| Political | Partnership with French National Order of Veterinarians legitimizes platform. | Opportunity |\n| Political | Government push for digital health services expands telemedicine acceptance. | Opportunity |\n| Political | Potential stricter state control on veterinary online prescriptions limits services. | Threat |\n| Economic | Pet owners seek cost-effective alternatives to physical clinic visits. | Opportunity |\n| Economic | Inflation reduces disposable income for non-urgent veterinary consultations. | Threat |\n| Economic | Competitors like Liv'Vet charge higher fees, offering price advantage. | Opportunity |\n| Social | Growing pet humanization increases demand for accessible health services. | Opportunity |\n| Social | Reluctance toward novelty makes teleconsultation seen as less reliable. | Threat |\n| Social | Aging population prefers simple apps for managing pet health. | Opportunity |\n| Technological | HDS-certified hosting required for health data increases infrastructure costs. | Threat |\n| Technological | Reliable video infrastructure allows simultaneous consultations without quality loss. | Opportunity |\n| Technological | Complex tech barriers exclude older pet owners from using app. | Threat |\n| Environmental | Reduced travel for consultations lowers carbon footprint, appealing to eco-conscious owners. | Opportunity |\n| Environmental | Increased server energy consumption for video hosting impacts sustainability goals. | Threat |\n| Environmental | Digital storage reduces paper waste compared to traditional clinic files. | Opportunity |\n| Legal | GDPR compliance mandatory for storing secure pet health records. | Threat |\n| Legal | Professional liability regulations restrict veterinarians' online prescription capabilities. | Threat |\n| Legal | 0% commission model avoids legal disputes over medical fee sharing. | Opportunity |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "18 lignes de tableau (min 18)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:50:59",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "factor_coverage",
+       "label": "Six factors",
+       "score": 5
+      },
+      {
+       "id": "item_specificity",
+       "label": "Specific to DoctoAnimo",
+       "score": 3
+      },
+      {
+       "id": "factor_placement",
+       "label": "Items in the right factor",
+       "score": 5
+      },
+      {
+       "id": "opportunity_threat",
+       "label": "One justified label",
+       "score": 5
+      },
+      {
+       "id": "uncertain_as_trend",
+       "label": "Uncertain facts as trends",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "item_specificity: Several items are generic macro trends rather than DoctoAnimo-specific; Social aging/simple apps overlaps with Technological older-owner barriers.",
+      "uncertain_as_trend: Unsupported claims such as aging population app preference and Liv'Vet higher fees are stated as facts rather than trends.",
+      "instruction_following: Format, counts and word limits are respected, but the explicit specificity/no-duplicate instruction is not fully met.",
+      "factual_accuracy: Liv'Vet 'higher fees' price advantage is not supported by the context; 'without quality loss' is an overclaim.",
+      "language_quality: Minor article/grammar issues such as 'legitimizes platform' and 'using app'.",
+      "usability: The table is usable but needs edits to make items more DoctoAnimo-specific and remove unsupported claims."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2031,
+     "tokens_out": 5505,
+     "cost_usd": 0.012797,
+     "latency_s": 56.41
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "prod-pestel",
+   "domain": "product",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:50:49+00:00",
+   "ended_at": "2026-12-07T11:54:04+00:00",
+   "latency_s": 194.57112937900092,
+   "ttft_s": 186.15282784100054,
+   "tokens_in": 1064,
+   "tokens_out": 6535,
+   "tokens_estimated": 0,
+   "cost_usd": 0.027789059999999997,
+   "response": "\n\n| Factor | Item | Opportunity/Threat |\n| :--- | :--- | :--- |\n| Political | National Order partnership validates platform credibility for clinic prospecting. | Opportunity |\n| Political | Regulated activity status increases administrative burden for platform compliance. | Threat |\n| Political | Professional conventions like AFVAC offer direct clinic acquisition channels. | Opportunity |\n| Economic | €59 subscription model is cheaper than CaptainVet's €69 for clinics. | Opportunity |\n| Economic | Low monthly revenue versus expenses risks cash flow sustainability. | Threat |\n| Economic | Pet owners may resist additional €2.90 booking fee on top of consultation. | Threat |\n| Social | Pet humanization drives demand for accessible evening and night care. | Opportunity |\n| Social | Customer barrier: teleconsultation perceived as less reliable than physical visits. | Threat |\n| Social | Interface simplicity required to accommodate older pet owner demographics. | Opportunity |\n| Technological | HDS certification requirement limits cloud provider choices and increases costs. | Threat |\n| Technological | Stable video infrastructure enables scaling to hundreds of simultaneous consultations. | Opportunity |\n| Technological | Doctolib market entry threat requires accelerated feature development and retention. | Threat |\n| Environmental | Remote consultations reduce travel emissions for pet owners and veterinarians. | Opportunity |\n| Environmental | Hosting health data on cloud servers increases digital carbon footprint. | Threat |\n| Environmental | Reduced clinic waste from avoided unnecessary in-person triage appointments. | Opportunity |\n| Legal | GDPR mandates strict consent management for pet health data storage. | Threat |\n| Legal | Veterinary liability laws define limits of remote diagnosis and prescription. | Opportunity |\n| Legal | Regulatory changes could mandate physical visits before specific treatments. | Threat |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "18 lignes de tableau (min 18)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:52:11",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "factor_coverage",
+       "label": "Six factors",
+       "score": 5
+      },
+      {
+       "id": "item_specificity",
+       "label": "Specific to DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "factor_placement",
+       "label": "Items in the right factor",
+       "score": 3
+      },
+      {
+       "id": "opportunity_threat",
+       "label": "One justified label",
+       "score": 4
+      },
+      {
+       "id": "uncertain_as_trend",
+       "label": "Uncertain facts as trends",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "item_specificity: a few items are generic or speculative rather than tightly DoctoAnimo-specific (cloud carbon footprint, clinic waste, 'hundreds of simultaneous consultations').",
+      "factor_placement: several items sit under questionable factors (regulated activity/admin burden and AFVAC conventions under Political; HDS under Technological; Doctolib under Technological).",
+      "opportunity_threat: labels are mostly defensible but some are debatable, e.g. liability limits as Opportunity and interface simplicity as Opportunity.",
+      "uncertain_as_trend: Doctolib entry and 'hundreds of simultaneous consultations' are stated as facts rather than trends or potentials.",
+      "factual_accuracy: 'hundreds of simultaneous consultations' is unsupported by the context; Doctolib entry is only potential; some environmental claims are speculative.",
+      "usability: the table is usable but needs edits for factor placement and unsupported or speculative claims."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2035,
+     "tokens_out": 4484,
+     "cost_usd": 0.010686,
+     "latency_s": 71.48
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "prod-market",
+   "domain": "product",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:54:04+00:00",
+   "ended_at": "2026-12-07T11:56:10+00:00",
+   "latency_s": 126.22852363899983,
+   "ttft_s": 113.49742079399948,
+   "tokens_in": 1065,
+   "tokens_out": 5343,
+   "tokens_estimated": 0,
+   "cost_usd": 0.022854869999999996,
+   "response": "\n\n**1. Addressable Market**\n**Clinics (SaaS):** 3,000 total clinics (estimate) × €59/month (confirmed) = €177,000/month (estimate).\n**Pet Owners (Fees):** 15 million households (estimate) × €2.90/booking (confirmed) = €43.5 million potential (estimate).\n**Current SAM:** 40 clinics (confirmed) × €59/month (confirmed) = €2,360/month (confirmed).\n\n**2. Segmentation**\n**Clinics:** Independent structures (high flexibility) vs. corporate groups (centralized decisions). Urban areas (high connectivity) vs. rural zones (teleconsult necessity).\n**Owners:** Urgent needs (nights/weekends) vs. preventive advice. Tech-adopters vs. traditionalists preferring physical visits.\n\n**3. Competitor Table**\n| Competitor | Positioning | Known Price | Strength | Weakness | Threat (/5) |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| Vestoria | Clinic software | data not available | Management focus | No teleconsult | 3 |\n| Liv'Vet | Teleconsultation | €23.70-€47.40 (confirmed) | Specialized | High owner cost | 4 |\n| CaptainVet | Appointment booking | €69/mo (confirmed) | Booking niche | No teleconsult | 3 |\n| Physical Practices | In-person care | data not available | High trust | Limited hours | 5 |\n| Doctolib | General health | data not available | Brand power | Not vet-specific | 4 |\n| Rover | Pet services | data not available | Large user base | Non-medical | 2 |\n\n**4. Differentiating Positioning**\nDoctoAnimo integrates teleconsultation directly into clinic workflows via SaaS, unlike standalone telemedicine apps. It preserves vet margins with 0% commission on medical fees, aligning incentives with practices.\n\n**5. Risks**\n1. **Regulatory:** Legal changes could restrict remote diagnosis capabilities for veterinarians.\n2. **Adoption:** Veterinarians may resist teleconsultation due to perceived lower reliability than in-person visits.\n3. **Financial:** Cash runway is 8 months (€60k/€7.5k), requiring rapid growth to avoid insolvency.\n\nAssumption: Total French veterinary clinics estimated at 3,000 and pet-owning households at 15 million based on industry standards.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 6.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "301 mots (max 520)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "6 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:52:45",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 2
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 4
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 4
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 4
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "addressable_market: Pet-owner calculation treats 15M households as one booking each and gives no period; 3,000 clinics and 15M households are invented estimates.",
+      "competitor_table: Threat scores are subjective and Vestoria 'no teleconsult' is not confirmed in the context.",
+      "segmentation: Segments are generic and not prioritized or sized for action.",
+      "positioning: Clear two-sentence differentiation but omits HDS/all-age simplicity levers.",
+      "risks: Cash runway of 8 months ignores €4,100 monthly revenue; net burn gives about 17.6 months.",
+      "no_invention: Invents 3,000 clinics and 15M pet-owning households as estimates despite the rule to use 'data not available'.",
+      "instruction_following: Format, sections and word limit are respected, but unknown figures are estimated instead of marked 'data not available'.",
+      "factual_accuracy: Market-size figures are unsourced/invented; cash runway is wrong; pet-owner fee potential is ambiguous.",
+      "language_quality: Minor awkward phrasing such as 'teleconsult necessity' and 'Current SAM'.",
+      "usability: Core market sizing and runway need correction before the team can use it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2241,
+     "tokens_out": 4160,
+     "cost_usd": 0.010157,
+     "latency_s": 34.02
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "prod-market",
+   "domain": "product",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:56:10+00:00",
+   "ended_at": "2026-12-07T11:57:41+00:00",
+   "latency_s": 90.67485166799997,
+   "ttft_s": 78.94133396300094,
+   "tokens_in": 1065,
+   "tokens_out": 4261,
+   "tokens_estimated": 0,
+   "cost_usd": 0.018375389999999995,
+   "response": "\n\n**1. Addressable Market**\nClinics (12-month target): 150 × €59 = €8,850/mo (Estimate). Total French clinics: data not available.\nPet Owners (Current volume): 600 × €2.90 = €1,740/mo (Confirmed). Total pet owners: data not available.\n\n**2. Segmentation**\nB2B: Independent clinics, veterinary groups requiring digital integration and appointment management.\nB2C: Owners seeking urgency, night access, follow-up, or advice before travel.\n\n**3. Competitor Table**\n| Competitor | Positioning | Price | Strength | Weakness | Threat /5 |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| Vestoria | Management | data not available | Established | No teleconsult | 3 |\n| Liv'Vet | Teleconsult | €23.70-€47.40 | Direct access | No clinic link | 4 |\n| CaptainVet | Booking | €69/mo | Booking focus | No teleconsult | 2 |\n| Physical | In-person | Variable | Trust | Limited hours | 3 |\n| Doctolib | General Health | data not available | Brand power | Not vet-specific | 4 |\n| Rover | Pet Services | data not available | Global scale | Not medical | 2 |\n\n**4. Differentiating Positioning**\nDoctoAnimo combines teleconsultation with seamless in-person referral while charging 0% commission on medical acts. This hybrid model ensures clinical continuity unlike pure telehealth competitors.\n\n**5. Risks**\n1. Regulatory shifts on remote diagnosis limits.\n2. Client preference for physical examinations over video.\n3. Market entry by major platforms like Doctolib or Rover.\n\nAssumption: 12-month goal of 150 clinics defines the Serviceable Addressable Market for this analysis.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "253 mots (max 520)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "6 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:53:32",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 3
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 4
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 4
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 4
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "addressable_market: Pet-owner side gives current service-fee revenue, not an addressable market; unknown totals are not tagged confirmed/estimate.",
+      "competitor_table: Physical-practice price is 'Variable' instead of 'data not available'; several weaknesses are unsupported.",
+      "segmentation: Segments are broad and not sized/prioritized; the clinic group segment is not grounded in the context.",
+      "positioning: Uses the unproven promise 'ensures clinical continuity'.",
+      "risks: Risks are plausible but generic; vet-adoption risk is missing.",
+      "instruction_following: Pet-owner addressable market is not fully calculated and the physical-practice price does not follow the 'data not available' rule.",
+      "factual_accuracy: Unsupported competitor feature claims (e.g. Vestoria/CaptainVet 'No teleconsult', Liv'Vet 'No clinic link', physical 'Limited hours') and 'ensures clinical continuity'.",
+      "usability: Needs verification/edits on competitor claims and the pet-owner market before team use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2115,
+     "tokens_out": 6612,
+     "cost_usd": 0.015146,
+     "latency_s": 46.34
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "prod-market",
+   "domain": "product",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:57:41+00:00",
+   "ended_at": "2026-12-07T11:59:44+00:00",
+   "latency_s": 123.10142743000142,
+   "ttft_s": 109.08838881300107,
+   "tokens_in": 1065,
+   "tokens_out": 4347,
+   "tokens_estimated": 0,
+   "cost_usd": 0.018731429999999997,
+   "response": "\n\n**Market Analysis: DoctoAnimo**\n\n**1. Addressable Market**\n*   **Clinics (SaaS Subscription):**\n    *   Total Addressable (France): ~5,500 clinics (estimate) × €59 = €324,500/mo (estimate).\n    *   Serviceable (12-mo Goal): 150 clinics × €59 = €8,850/mo (estimate).\n    *   Current Revenue: 40 clinics × €59 = €2,360/mo (confirmed).\n*   **Pet Owners (Service Fee):**\n    *   Current Volume: 600 bookings × €2.90 = €1,740/mo (confirmed).\n    *   Total Market Size: data not available.\n\n**2. Segmentation**\n*   **B2B:** Independent veterinary clinics and groups seeking digital expansion without high commissions.\n*   **B2C:** Pet owners requiring urgent advice, night/weekend access, or triage before physical visits.\n\n**3. Competitor Table**\n| Competitor | Positioning | Price | Strength | Weakness | Threat /5 |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| Vestoria | Clinic management software | data not available | Established base | Lacks teleconsultation focus | 3 |\n| Liv'Vet | Direct vet teleconsultation | €23.70-€47.40 | 24/7 Availability | High cost for owners | 4 |\n| CaptainVet | Online appointment booking | €69/mo | Booking network | No remote consultation | 2 |\n| Physical Practices | In-person veterinary care | Variable | Physical examination | Limited hours/availability | 3 |\n| Doctolib/Rover | General booking/Pet services | data not available | Strong brand recognition | Not specialized for vets (yet) | 2 |\n\n**4. Differentiating Positioning**\nDoctoAnimo empowers clinics to offer teleconsultations without commission on medical acts, ensuring vets retain full pricing control. It uniquely combines remote triage with seamless in-person referrals, prioritizing care continuity over direct-to-consumer disruption.\n\n**5. Risks**\n1.  **Financial Sustainability:** Monthly expenses (€7,500) significantly exceed revenue (€4,100), risking cash depletion.\n2.  **Adoption Barriers:** Veterinarians may resist telemedicine due to perceived reliability issues or regulatory complexity.\n3.  **Regulatory Changes:** Shifts in animal health laws could restrict remote diagnosis or prescription capabilities.\n\nAssumption: Total number of veterinary clinics in France is estimated at 5,500 based on general industry knowledge.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 1.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "319 mots (max 520)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": false,
+     "detail": "5 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:53:56",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 3
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 3
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 4
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 4
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "addressable_market: the 5,500-clinic total is an invented estimate rather than 'data not available'; calculations are shown and most figures are tagged.",
+      "competitor_table: Doctolib and Rover are combined into one row, so the required six competitors are not listed separately; some qualitative claims are unsupported.",
+      "segmentation: segments are actionable but very brief and lack finer clinic/owner sub-segments.",
+      "positioning: two sentences and key differentiators are present, but HDS/all-age simplicity are omitted and 'uniquely' is unproven.",
+      "risks: three relevant risks are given, but financial sustainability is company-specific and adoption/regulation overlap.",
+      "no_invention: 5,500 clinics is a made-up estimate despite the rule; '24/7', 'established base' and 'strong brand recognition' are unverified.",
+      "instruction_following: the competitor table must list six competitors separately; Doctolib/Rover are merged, though format and length are otherwise respected.",
+      "factual_accuracy: invented 5,500 clinics; Liv'Vet 24/7 availability and Vestoria established base are not supported by the context.",
+      "usability: needs edits to remove the invented figure, split competitor rows, and qualify unsupported claims before team use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2274,
+     "tokens_out": 3262,
+     "cost_usd": 0.008321,
+     "latency_s": 24.49
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:59:44+00:00",
+   "ended_at": "2026-12-07T12:02:51+00:00",
+   "latency_s": 187.57284710900058,
+   "ttft_s": 178.626516712,
+   "tokens_in": 1081,
+   "tokens_out": 7917,
+   "tokens_estimated": 0,
+   "cost_usd": 0.03352227,
+   "response": "\n\n[\n  {\n    \"day\": 0,\n    \"subject\": \"Proposition de démonstration DoctoAnimo\",\n    \"body\": \"Bonjour,\\n\\nJe suis Alexandre, CEO de DoctoAnimo. Nous aidons les cliniques vétérinaires à proposer des téléconsultations sécurisées, complétant votre offre de soins en présentiel.\\n\\nNotre plateforme permet de fidéliser votre clientèle et d'offrir une disponibilité accrue, sans remplacer vos consultations physiques.\\n\\nSeriez-vous disponible pour une démonstration de 20 minutes afin d'échanger sur vos besoins ?\\n\\nCordialement,\\n\\nAlexandre, DoctoAnimo\"\n  },\n  {\n    \"day\": 3,\n    \"subject\": \"Re: Proposition de démonstration DoctoAnimo\",\n    \"body\": \"Bonjour,\\n\\nJe me permets de revenir vers vous concernant DoctoAnimo.\\n\\nNotre modèle est conçu pour soutenir votre activité : aucun commissionnement sur les actes médicaux, vous fixez et encaissez vos honoraires.\\n\\nL'abonnement clinique est de 59 € HT/mois. C'est une opportunité de générer un revenu complémentaire tout en renforçant le lien avec vos patients.\\n\\nSouhaitez-vous planifier cet échange de 20 minutes ?\\n\\nCordialement,\\n\\nAlexandre, DoctoAnimo\"\n  },\n  {\n    \"day\": 7,\n    \"subject\": \"Re: Proposition de démonstration DoctoAnimo\",\n    \"body\": \"Bonjour,\\n\\nDernier message de ma part.\\n\\nLa sécurité des données est notre priorité : hébergement HDS certifié et conformité RGPD garanties pour vos dossiers patients.\\n\\nNotre infrastructure vidéo assure des consultations fiables, même en simultané.\\n\\nSeriez-vous disponible mardi à 10h ou jeudi à 14h pour un bref échange ?\\n\\nCordialement,\\n\\nAlexandre, DoctoAnimo\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 1.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « body » [58, 65, 52] (max 120)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:54:42",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 5
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 3
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 5
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "goal_demo: D+7 asks for a 'bref échange' but does not explicitly request the 20-minute demo.",
+      "constraints: the signature uses an invented first name 'Alexandre' instead of the required '[First name], DoctoAnimo' placeholder/actual first name, and no assumption is stated.",
+      "instruction_following: the signature format is not respected exactly; D+7 also omits the explicit 20-minute demo request.",
+      "usability: the sequence needs minor edits to restore the explicit 20-minute demo in D+7 and to fix the signature."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2195,
+     "tokens_out": 5478,
+     "cost_usd": 0.012854,
+     "latency_s": 45.09
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:02:52+00:00",
+   "ended_at": "2026-12-07T12:05:42+00:00",
+   "latency_s": 170.43899968000005,
+   "ttft_s": 159.38069183699918,
+   "tokens_in": 1081,
+   "tokens_out": 6389,
+   "tokens_estimated": 0,
+   "cost_usd": 0.027196349999999998,
+   "response": "\n\n[\n  {\n    \"day\": 0,\n    \"subject\": \"Enhance your practice with secure teleconsultation\",\n    \"body\": \"Dear Practice Manager,\\n\\nDoctoAnimo enables veterinary clinics to offer secure remote consultations alongside in-person visits. Our platform manages appointments, video calls, and health records while complying with HDS standards.\\n\\nWe help you extend your reach to pet owners seeking advice outside standard hours, without interfering with your existing pricing structure.\\n\\nCould we schedule a 20-minute demonstration to show how DoctoAnimo integrates with your workflow?\\n\\nBest regards,\\n\\n[First name], DoctoAnimo\"\n  },\n  {\n    \"day\": 3,\n    \"subject\": \"Grow revenue with 0% commission on consultations\",\n    \"body\": \"Dear Practice Manager,\\n\\nFollowing my previous message, I wanted to highlight our economic model. DoctoAnimo charges no commission on medical services; you set and collect your consultation fees directly.\\n\\nOur subscription is simply €59 excl. VAT per month. This allows you to generate extra revenue through teleconsultations while maintaining full control over your pricing.\\n\\nWould you be available for a brief 20-minute demo this week to discuss this further?\\n\\nBest regards,\\n\\n[First name], DoctoAnimo\"\n  },\n  {\n    \"day\": 7,\n    \"subject\": \"Final note regarding secure veterinary teleconsultation\",\n    \"body\": \"Dear Practice Manager,\\n\\nI understand you are busy. I wish to emphasize that DoctoAnimo is hosted on HDS-certified infrastructure, ensuring full GDPR compliance and data confidentiality for your patients.\\n\\nOur video infrastructure is robust, supporting multiple simultaneous consultations reliably.\\n\\nWould Tuesday at 10 AM or Thursday at 2 PM work for a 20-minute demonstration?\\n\\nBest regards,\\n\\n[First name], DoctoAnimo\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 2.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « body » [69, 74, 59] (max 120)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:55:18",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 5
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 4
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "sequence_progression: HDS is introduced in D+0 and repeated in D+7, slightly reducing the no-repetition progression.",
+      "factual_accuracy: 'ensuring full GDPR compliance' overstates what HDS-certified hosting alone guarantees.",
+      "usability: minor edit needed to soften the GDPR compliance claim."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2132,
+     "tokens_out": 6094,
+     "cost_usd": 0.014086,
+     "latency_s": 35.9
+    }
+   ]
+  },
+  {
+   "id": 219,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:05:42+00:00",
+   "ended_at": "2026-12-07T12:08:39+00:00",
+   "latency_s": 177.09161912499985,
+   "ttft_s": 164.37193771800048,
+   "tokens_in": 1081,
+   "tokens_out": 6307,
+   "tokens_estimated": 0,
+   "cost_usd": 0.026856869999999998,
+   "response": "\n\n[\n  {\n    \"day\": 0,\n    \"subject\": \"Enhance your practice with secure teleconsultation\",\n    \"body\": \"Dear Practice Manager,\\n\\nDoctoAnimo enables veterinary clinics to offer remote consultations alongside in-person visits. Our platform manages appointments, secure video calls, and health records while respecting GDPR and HDS standards.\\n\\nWe help you extend your reach without compromising care quality. Veterinarians set their own fees, and we handle the technical infrastructure.\\n\\nCould we schedule a 20-minute demo to show how this fits your workflow? I am available next week.\\n\\nBest regards,\\n\\n[First name], DoctoAnimo\"\n  },\n  {\n    \"day\": 3,\n    \"subject\": \"Grow revenue with 0% commission on consultations\",\n    \"body\": \"Dear Practice Manager,\\n\\nFollowing up on my previous message, I wanted to highlight our economic model. DoctoAnimo charges no commission on medical services; you keep 100% of your consultation fees.\\n\\nOur subscription is €59 excl. VAT/month, covering unlimited teleconsultations. This creates a new revenue stream without increasing overheads. Pet owners pay a small booking fee, ensuring accessibility.\\n\\nWould you be open to a brief 20-minute demonstration to discuss potential gains for your clinic?\\n\\nSincerely,\\n\\n[First name], DoctoAnimo\"\n  },\n  {\n    \"day\": 7,\n    \"subject\": \"Secure health data and reliable video for your clinic\",\n    \"body\": \"Dear Practice Manager,\\n\\nI understand you are busy. I will not persist indefinitely.\\n\\nDoctoAnimo is HDS-certified and fully GDPR compliant, ensuring maximum confidentiality for patient data. Our video infrastructure is robust, designed for multiple simultaneous consultations without interruption.\\n\\nSecurity and reliability are our priorities. Is Tuesday at 10 AM or Thursday at 2 PM suitable for a 20-minute demo?\\n\\nRespectfully,\\n\\n[First name], DoctoAnimo\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « body » [74, 77, 63] (max 120)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:55:47",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 5
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 4
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "sequence_progression: D+0 already mentions GDPR/HDS and secure video, so D+7 repeats the security angle instead of being fully non-repetitive.",
+      "instruction_following: The brief says the emails should not repeat; D+0 pre-empts D+7's HDS/GDPR angle, and 'unlimited teleconsultations' is an unasked product claim.",
+      "factual_accuracy: 'Unlimited teleconsultations' is not in the context; 'DoctoAnimo is HDS-certified' overstates the context, which says the cloud host is HDS-certified; 'fully GDPR compliant' is also a strong legal claim not established.",
+      "usability: Needs edits to remove the unsupported 'unlimited' claim and reword the HDS certification claim; otherwise close."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2158,
+     "tokens_out": 5426,
+     "cost_usd": 0.012721,
+     "latency_s": 29.2
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-stats",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:08:39+00:00",
+   "ended_at": "2026-12-07T12:11:27+00:00",
+   "latency_s": 168.151907423,
+   "ttft_s": 155.64886889599984,
+   "tokens_in": 1110,
+   "tokens_out": 5928,
+   "tokens_estimated": 0,
+   "cost_usd": 0.025307819999999998,
+   "response": "\n\n| Indicator | Value | Formula |\n| :--- | :--- | :--- |\n| Monthly Leads | 130 | Sum(W1-W4 Leads) |\n| Monthly Demos | 52 | Sum(W1-W4 Demos) |\n| Monthly Signatures | 10 | Sum(W1-W4 Signatures) |\n| Monthly Cancellations | 2 | Sum(W1-W4 Cancellations) |\n| Lead→Demo Rate | 40.00% | (Monthly Demos / Monthly Leads) * 100 |\n| Demo→Signature Rate | 19.23% | (Monthly Signatures / Monthly Demos) * 100 |\n| Lead→Signature Rate | 7.69% | (Monthly Signatures / Monthly Leads) * 100 |\n| Net Change in Clinics | +8 | Monthly Signatures - Monthly Cancellations |\n| Final Customer Base | 48 | Base 30/09 + Net Change in Clinics |\n| MRR Added | €590 | Monthly Signatures * €59 |\n| MRR Lost | €118 | Monthly Cancellations * €59 |\n| Churn Rate | 5.00% | (Monthly Cancellations / Base 30/09) * 100 |\n\n1. The lead-to-demo conversion rate reached 40.00% (52 demos for 130 leads), indicating effective prospecting performance.\n2. The demo-to-signature conversion rate stands at 19.23% (10 signatures for 52 demos), representing the primary bottleneck compared to the 40.00% upstream rate.\n3. A 5.00% churn rate (2 cancellations on 40 clinics) offset 20.00% of the 10 new signatures, resulting in a net gain of 8 clinics and €472 net MRR growth.\n\nRecommendation: Prioritize sales training or demo script optimization to increase the 19.23% demo-to-signature rate by at least 5 percentage points to maximize ROI on the 130 monthly leads.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "5/5 valeurs attendues"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 19[.,]2\\s*%"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 7[.,]7\\s*%"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:56:22",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 5
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 2151,
+     "tokens_out": 5072,
+     "cost_usd": 0.011983,
+     "latency_s": 34.66
+    }
+   ]
+  },
+  {
+   "id": 221,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-stats",
+   "domain": "sales",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:11:27+00:00",
+   "ended_at": "2026-12-07T12:13:49+00:00",
+   "latency_s": 142.20372690300064,
+   "ttft_s": 132.44264505400133,
+   "tokens_in": 1110,
+   "tokens_out": 4632,
+   "tokens_estimated": 0,
+   "cost_usd": 0.019942380000000003,
+   "response": "\n\n| Indicator | Value | Formula |\n| :--- | :--- | :--- |\n| Total Leads | 130 | Sum of weekly leads (30+34+28+38) |\n| Total Demos | 52 | Sum of weekly demos (12+14+10+16) |\n| Total Signatures | 10 | Sum of weekly signatures (2+3+2+3) |\n| Total Cancellations | 2 | Sum of weekly cancellations (0+1+0+1) |\n| Lead→Demo Rate | 40.0% | Total Demos / Total Leads (52/130) |\n| Demo→Signature Rate | 19.2% | Total Signatures / Total Demos (10/52) |\n| Lead→Signature Rate | 7.7% | Total Signatures / Total Leads (10/130) |\n| Net Change in Clinics | +8 | Total Signatures - Total Cancellations (10-2) |\n| Final Customer Base | 48 | Start Base + Net Change (40+8) |\n| MRR Added | €590 | Total Signatures × Price (10 × €59) |\n| MRR Lost | €118 | Total Cancellations × Price (2 × €59) |\n| Churn Rate | 5.0% | Total Cancellations / Start Base (2/40) |\n\n**Findings**\n1. The lead-to-demo conversion rate is 40.0%, generating 52 demos from 130 leads.\n2. The net change in clinics is +8, increasing the customer base from 40 to 48 clinics.\n3. The churn rate is 5.0%, representing €118 in MRR lost against €590 in MRR added.\n\n**Recommendation**\n1. Prioritize improving the demo-to-signature rate of 19.2% to maximize acquisition from the existing 130 leads.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "5/5 valeurs attendues"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 19[.,]2\\s*%"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 7[.,]7\\s*%"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:56:41",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 3
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "mrr_right: MRR added and lost are correct, but net MRR +€472 is not reported; MRR lost is shown as €118 rather than -€118.",
+      "findings: the recommendation is vague ('prioritize improving') and does not specify a concrete actionable lever.",
+      "instruction_following: the required double computation / independent recalculation for each indicator is not shown.",
+      "usability: the deliverable would need edits to add net MRR, show the required verification, and sharpen the recommendation."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2134,
+     "tokens_out": 2168,
+     "cost_usd": 0.00596,
+     "latency_s": 19.12
+    }
+   ]
+  },
+  {
+   "id": 222,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-stats",
+   "domain": "sales",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:13:49+00:00",
+   "ended_at": "2026-12-07T12:15:52+00:00",
+   "latency_s": 122.76199741100027,
+   "ttft_s": 111.25383065299866,
+   "tokens_in": 1110,
+   "tokens_out": 4213,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01820772,
+   "response": "\n\n| Indicator | Value | Formula |\n| :--- | :--- | :--- |\n| Monthly Leads | 130 | Sum(W1-W4 Leads) |\n| Monthly Demos | 52 | Sum(W1-W4 Demos) |\n| Monthly Signatures | 10 | Sum(W1-W4 Signatures) |\n| Monthly Cancellations | 2 | Sum(W1-W4 Cancellations) |\n| Lead→Demo Rate | 40.00% | Monthly Demos / Monthly Leads |\n| Demo→Signature Rate | 19.23% | Monthly Signatures / Monthly Demos |\n| Lead→Signature Rate | 7.69% | Monthly Signatures / Monthly Leads |\n| Net Change in Clinics | 8 | Monthly Signatures - Monthly Cancellations |\n| Final Customer Base | 48 | Base 30/09 + Net Change in Clinics |\n| MRR Added | €590 | Monthly Signatures * €59 |\n| MRR Lost | €118 | Monthly Cancellations * €59 |\n| Churn Rate | 5.00% | Monthly Cancellations / Base 30/09 |\n\n1. The lead-to-demo conversion rate is 40.00% (52 demos / 130 leads), indicating strong initial prospecting efficiency.\n2. The demo-to-signature conversion rate is 19.23% (10 signatures / 52 demos), representing the primary bottleneck in the sales funnel.\n3. Net growth reached 8 clinics (10 signatures - 2 cancellations), resulting in a net MRR gain of €472 (€590 added - €118 lost).\n\nRecommendation: Prioritize sales training to increase the demo-to-signature rate from 19.23% to 25%, which would add 2 extra clinics per month and accelerate progress toward the 150-clinic annual goal.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 2.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "5/5 valeurs attendues"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 19[.,]2\\s*%"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 7[.,]7\\s*%"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:57:08",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 5
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "findings: the recommendation's arithmetic is wrong: 25% of 52 demos would be 13 signatures, i.e. +3 vs 10, not +2 extra clinics.",
+      "instruction_following: the answer does not evidence the required independent recalculation/double-check of each indicator, even though the displayed values are correct.",
+      "factual_accuracy: the claim that raising demo-to-signature from 19.23% to 25% would add 2 extra clinics per month is arithmetically incorrect; it would add 3.",
+      "usability: the table is usable, but the recommendation needs correction before the team can rely on it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2116,
+     "tokens_out": 2332,
+     "cost_usd": 0.006287,
+     "latency_s": 26.24
+    }
+   ]
+  },
+  {
+   "id": 223,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-invoice",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:15:52+00:00",
+   "ended_at": "2026-12-07T12:17:58+00:00",
+   "latency_s": 125.38240601299913,
+   "ttft_s": 82.42728394000005,
+   "tokens_in": 1168,
+   "tokens_out": 4600,
+   "tokens_estimated": 0,
+   "cost_usd": 0.019849919999999997,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Facture DA-2026-10-0001</title>\n</head>\n<body style=\"margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 12px; color: #000; background-color: #fff;\">\n    <div style=\"width: 210mm; min-height: 297mm; margin: 0 auto; padding: 20mm; box-sizing: border-box;\">\n        \n        <!-- Header -->\n        <div style=\"display: flex; justify-content: space-between; margin-bottom: 40px;\">\n            <div>\n                <h1 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 24px;\">[COMPANY NAME]</h1>\n                <p style=\"margin: 0;\">[ADDRESS]</p>\n                <p style=\"margin: 0;\">SIREN : [SIREN]</p>\n                <p style=\"margin: 0;\">TVA Intracom. : [VAT NUMBER]</p>\n            </div>\n            <div style=\"text-align: right;\">\n                <h2 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 20px;\">FACTURE</h2>\n                <p style=\"margin: 0;\"><strong>N° :</strong> DA-2026-10-0001</p>\n                <p style=\"margin: 5px 0;\"><strong>Date d'émission :</strong> 01/10/2026</p>\n                <p style=\"margin: 0;\"><strong>Date d'échéance :</strong> 15/10/2026</p>\n            </div>\n        </div>\n\n        <!-- Customer -->\n        <div style=\"margin-bottom: 40px; border-top: 2px solid #1F3F6E; padding-top: 20px;\">\n            <h3 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 14px;\">Client :</h3>\n            <p style=\"margin: 0;\"><strong>Clinique des Lices</strong></p>\n            <p style=\"margin: 0;\">[ADDRESS]</p>\n            <p style=\"margin: 0;\">Rennes</p>\n            <p style=\"margin: 0;\">SIREN : [SIREN]</p>\n            <p style=\"margin: 0;\">TVA Intracom. : [VAT NUMBER]</p>\n        </div>\n\n        <!-- Table -->\n        <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 30px;\">\n            <thead>\n                <tr style=\"background-color: #1F3F6E; color: #fff;\">\n                    <th style=\"padding: 10px; text-align: left;\">Description</th>\n                    <th style=\"padding: 10px; text-align: center;\">Qty</th>\n                    <th style=\"padding: 10px; text-align: right;\">Prix unit. HT</th>\n                    <th style=\"padding: 10px; text-align: center;\">TVA</th>\n                    <th style=\"padding: 10px; text-align: right;\">Total HT</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr style=\"border-bottom: 1px solid #ccc;\">\n                    <td style=\"padding: 10px;\">DoctoAnimo subscription — October 2026</td>\n                    <td style=\"padding: 10px; text-align: center;\">1</td>\n                    <td style=\"padding: 10px; text-align: right;\">59.00 €</td>\n                    <td style=\"padding: 10px; text-align: center;\">20%</td>\n                    <td style=\"padding: 10px; text-align: right;\">59.00 €</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <!-- Totals -->\n        <div style=\"display: flex; justify-content: flex-end; margin-bottom: 40px;\">\n            <div style=\"width: 50%;\">\n                <table style=\"width: 100%; border-collapse: collapse;\">\n                    <tr>\n                        <td style=\"padding: 5px; text-align: right; border-bottom: 1px solid #000;\">Total HT :</td>\n                        <td style=\"padding: 5px; text-align: right; border-bottom: 1px solid #000;\">59.00 €</td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding: 5px; text-align: right; border-bottom: 1px solid #000;\">TVA (20%) :</td>\n                        <td style=\"padding: 5px; text-align: right; border-bottom: 1px solid #000;\">11.80 €</td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding: 5px; text-align: right; font-weight: bold; color: #1F3F6E;\">Total TTC :</td>\n                        <td style=\"padding: 5px; text-align: right; font-weight: bold; color: #1F3F6E;\">70.80 €</td>\n                    </tr>\n                </table>\n            </div>\n        </div>\n\n        <!-- Mentions -->\n        <div style=\"border-top: 1px solid #ccc; padding-top: 20px; font-size: 10px; color: #555;\">\n            <p style=\"margin: 5px 0;\"><strong>Conditions de paiement :</strong> Paiement à réception de facture.</p>\n            <p style=\"margin: 5px 0;\"><strong>Escompte pour paiement anticipé :</strong> Néant.</p>\n            <p style=\"margin: 5px 0;\"><strong>Pénalités de retard :</strong> 3 fois le taux d'intérêt légal.</p>\n            <p style=\"margin: 5px 0;\"><strong>Indemnité forfaitaire pour frais de recouvrement :</strong> 40 € en cas de retard de paiement.</p>\n        </div>\n\n        <!-- Assumption Comment -->\n        <!-- Assumption: Invoice number suffix is 0001 for October 2026. -->\n    </div>\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 2.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 70[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 11[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b40\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T13:58:07",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 5
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 5
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "print_layout: no @page size/margin declaration and a rigid 210mm x 297mm min-height box; printed without explicit A4 page size Chrome defaults to Letter and produces 2 pages, and on A4 the content is silently shrunk to fit, which is fragile",
+      "language_quality: mixed languages in an otherwise French invoice — the table header uses English 'Qty' next to French 'Prix unit. HT'/'Total HT', and the line item stays in English (though that wording was dictated by the task)",
+      "usability: minor edits needed — 'Paiement à réception de facture' contradicts the 15/10/2026 due date, and the header row should be made consistently French",
+      "print_layout: large unused white space in the lower third of the page; layout is clean but visually unbalanced"
+     ],
+     "answer_cut": false,
+     "tokens_in": 97715,
+     "tokens_out": 4484,
+     "cost_usd": 0.076705,
+     "latency_s": 59.1
+    }
+   ]
+  },
+  {
+   "id": 224,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-invoice",
+   "domain": "sales",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:17:58+00:00",
+   "ended_at": "2026-12-07T12:19:47+00:00",
+   "latency_s": 109.67360526899938,
+   "ttft_s": 60.92002661799961,
+   "tokens_in": 1168,
+   "tokens_out": 3776,
+   "tokens_estimated": 0,
+   "cost_usd": 0.016438559999999998,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Facture DA-2026-10-0001</title>\n</head>\n<body style=\"margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 12pt; color: #333; background-color: #fff;\">\n    <div style=\"width: 210mm; min-height: 297mm; margin: 0 auto; padding: 20mm; box-sizing: border-box; position: relative;\">\n        \n        <!-- Header -->\n        <header style=\"border-bottom: 2px solid #1F3F6E; padding-bottom: 20px; margin-bottom: 30px; overflow: hidden;\">\n            <div style=\"float: left; width: 50%;\">\n                <h1 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 24pt;\">[COMPANY NAME]</h1>\n                <p style=\"margin: 0;\">[ADDRESS]</p>\n                <p style=\"margin: 0;\">SIREN : [SIREN]</p>\n                <p style=\"margin: 0;\">TVA Intracommunautaire : [VAT NUMBER]</p>\n            </div>\n            <div style=\"float: right; width: 50%; text-align: right;\">\n                <h2 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 20pt;\">FACTURE</h2>\n                <p style=\"margin: 5px 0;\"><strong>N° :</strong> DA-2026-10-0001</p>\n                <p style=\"margin: 5px 0;\"><strong>Date d'émission :</strong> 01/10/2026</p>\n                <p style=\"margin: 5px 0;\"><strong>Date d'échéance :</strong> 15/10/2026</p>\n            </div>\n        </header>\n\n        <!-- Customer -->\n        <section style=\"margin-bottom: 30px;\">\n            <h3 style=\"color: #1F3F6E; border-bottom: 1px solid #1F3F6E; padding-bottom: 5px; display: inline-block;\">Client</h3>\n            <p style=\"margin: 10px 0;\"><strong>Clinique des Lices</strong></p>\n            <p style=\"margin: 0;\">Rennes</p>\n            <p style=\"margin: 0;\">[ADDRESS]</p>\n            <p style=\"margin: 0;\">SIREN : [SIREN]</p>\n            <p style=\"margin: 0;\">TVA : [VAT NUMBER]</p>\n        </section>\n\n        <!-- Table -->\n        <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 30px;\">\n            <thead>\n                <tr style=\"background-color: #1F3F6E; color: #fff;\">\n                    <th style=\"padding: 10px; text-align: left;\">Description</th>\n                    <th style=\"padding: 10px; text-align: center;\">Qté</th>\n                    <th style=\"padding: 10px; text-align: right;\">Prix unit. HT</th>\n                    <th style=\"padding: 10px; text-align: center;\">TVA</th>\n                    <th style=\"padding: 10px; text-align: right;\">Total HT</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr style=\"border-bottom: 1px solid #ddd;\">\n                    <td style=\"padding: 10px;\">DoctoAnimo subscription — October 2026</td>\n                    <td style=\"padding: 10px; text-align: center;\">1</td>\n                    <td style=\"padding: 10px; text-align: right;\">59.00 €</td>\n                    <td style=\"padding: 10px; text-align: center;\">20%</td>\n                    <td style=\"padding: 10px; text-align: right;\">59.00 €</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <!-- Totals -->\n        <div style=\"float: right; width: 50%; margin-bottom: 40px;\">\n            <table style=\"width: 100%; border-collapse: collapse;\">\n                <tr>\n                    <td style=\"padding: 5px; text-align: right; border-top: 1px solid #333;\">Total HT :</td>\n                    <td style=\"padding: 5px; text-align: right; border-top: 1px solid #333;\">59.00 €</td>\n                </tr>\n                <tr>\n                    <td style=\"padding: 5px; text-align: right;\">Total TVA (20%) :</td>\n                    <td style=\"padding: 5px; text-align: right;\">11.80 €</td>\n                </tr>\n                <tr style=\"background-color: #1F3F6E; color: #fff; font-weight: bold;\">\n                    <td style=\"padding: 5px; text-align: right;\">Net à payer TTC :</td>\n                    <td style=\"padding: 5px; text-align: right;\">70.80 €</td>\n                </tr>\n            </table>\n        </div>\n        <div style=\"clear: both;\"></div>\n\n        <!-- Payment Terms & Legal Mentions -->\n        <section style=\"border-top: 1px solid #ccc; padding-top: 20px; font-size: 10pt; color: #555;\">\n            <p style=\"margin: 5px 0;\"><strong>Conditions de paiement :</strong> Paiement dû au 15/10/2026.</p>\n            <p style=\"margin: 5px 0;\"><strong>Escompte pour paiement anticipé :</strong> Aucun escompte pour paiement anticipé.</p>\n            <p style=\"margin: 5px 0;\"><strong>Pénalités de retard :</strong> En cas de retard de paiement, une pénalité égale à 3 fois le taux d'intérêt légal sera appliquée.</p>\n            <p style=\"margin: 5px 0;\"><strong>Frais de recouvrement :</strong> Une indemnité forfaitaire pour frais de recouvrement de 40 € sera due en cas de retard de paiement.</p>\n        </section>\n\n        <!-- Assumption Comment -->\n        <!-- Assumption: Invoice number suffix NNNN assumed as 0001; standard legal penalty rates applied as specific rates were not provided. -->\n    </div>\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 70[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 11[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b40\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:00:11",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 5
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 5
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "print_layout: rendered in headless Chrome to A4, the invoice spills onto a second, completely blank page (fixed 297mm min-height plus 20mm padding, no @page rule / no print box reset); content only fills ~65% of page 1, so it does not fit on one A4 sheet as printed",
+      "print_layout: no @page size/margin declaration, no print media handling; layout relies on floats and relies on 'print background graphics' being enabled for the blue header and totals band",
+      "instruction_following: rather than leaving the late-payment penalty rate as a placeholder, a specific rate ('3 fois le taux d'intérêt légal') was invented, i.e. unrequested legal/contractual content, only partially covered by the assumption comment",
+      "factual_accuracy: '3 fois le taux d'intérêt légal' is a legal/rate reference not supplied by the task and is questionable for B2B invoices (the statutory floor is the ECB rate + 10 points); it should have been a placeholder",
+      "language_quality: French typographic convention not respected — '59.00 €' / 'Total HT :' with decimal point instead of '59,00 €'; 'Escompte pour paiement anticipé : Aucun escompte pour paiement anticipé.' is redundant",
+      "usability: needs a fix for the blank second page (and ideally decimal commas) before it can be mailed or filed as-is"
+     ],
+     "answer_cut": false,
+     "tokens_in": 93888,
+     "tokens_out": 3768,
+     "cost_usd": 0.072582,
+     "latency_s": 123.03
+    }
+   ]
+  },
+  {
+   "id": 225,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "sales-invoice",
+   "domain": "sales",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:19:47+00:00",
+   "ended_at": "2026-12-07T12:22:22+00:00",
+   "latency_s": 154.49291968000034,
+   "ttft_s": 97.84156325200092,
+   "tokens_in": 1168,
+   "tokens_out": 5274,
+   "tokens_estimated": 0,
+   "cost_usd": 0.022640279999999995,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Facture DA-2026-10-0001</title>\n</head>\n<body style=\"margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 12px; color: #000; background-color: #fff;\">\n    <div style=\"width: 210mm; min-height: 297mm; margin: 0 auto; padding: 20mm; box-sizing: border-box; position: relative;\">\n        \n        <!-- Header -->\n        <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 40px;\">\n            <tr>\n                <td style=\"width: 50%; vertical-align: top;\">\n                    <h1 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 24px;\">DoctoAnimo</h1>\n                    <p style=\"margin: 0;\"><strong>[COMPANY NAME]</strong></p>\n                    <p style=\"margin: 0;\">[ADDRESS]</p>\n                    <p style=\"margin: 0;\">SIREN : [SIREN]</p>\n                    <p style=\"margin: 0;\">TVA Intracom. : [VAT NUMBER]</p>\n                </td>\n                <td style=\"width: 50%; vertical-align: top; text-align: right;\">\n                    <h2 style=\"color: #1F3F6E; margin: 0 0 10px 0; font-size: 20px;\">FACTURE</h2>\n                    <p style=\"margin: 0;\"><strong>N° :</strong> DA-2026-10-0001</p>\n                    <p style=\"margin: 0;\"><strong>Date d'émission :</strong> 01/10/2026</p>\n                    <p style=\"margin: 0;\"><strong>Date d'échéance :</strong> 15/10/2026</p>\n                </td>\n            </tr>\n        </table>\n\n        <!-- Customer -->\n        <div style=\"margin-bottom: 40px; border: 1px solid #1F3F6E; padding: 15px; border-radius: 4px;\">\n            <p style=\"margin: 0 0 5px 0; color: #1F3F6E; font-weight: bold;\">Client :</p>\n            <p style=\"margin: 0;\"><strong>Clinique des Lices</strong></p>\n            <p style=\"margin: 0;\">Rennes</p>\n            <p style=\"margin: 0;\">[ADDRESS]</p>\n            <p style=\"margin: 0;\">SIREN : [SIREN]</p>\n            <p style=\"margin: 0;\">TVA Intracom. : [VAT NUMBER]</p>\n        </div>\n\n        <!-- Table -->\n        <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 40px;\">\n            <thead>\n                <tr style=\"background-color: #1F3F6E; color: #fff;\">\n                    <th style=\"padding: 10px; text-align: left;\">Description</th>\n                    <th style=\"padding: 10px; text-align: center;\">Qty</th>\n                    <th style=\"padding: 10px; text-align: right;\">Unit price excl. VAT</th>\n                    <th style=\"padding: 10px; text-align: center;\">VAT</th>\n                    <th style=\"padding: 10px; text-align: right;\">Total excl. VAT</th>\n                </tr>\n            </thead>\n            <tbody>\n                <tr style=\"border-bottom: 1px solid #ccc;\">\n                    <td style=\"padding: 10px;\">DoctoAnimo subscription — October 2026</td>\n                    <td style=\"padding: 10px; text-align: center;\">1</td>\n                    <td style=\"padding: 10px; text-align: right;\">59.00 €</td>\n                    <td style=\"padding: 10px; text-align: center;\">20%</td>\n                    <td style=\"padding: 10px; text-align: right;\">59.00 €</td>\n                </tr>\n            </tbody>\n        </table>\n\n        <!-- Totals -->\n        <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 40px;\">\n            <tr>\n                <td style=\"width: 70%;\"></td>\n                <td style=\"width: 30%; padding: 5px 0; border-top: 2px solid #1F3F6E;\">\n                    <table style=\"width: 100%; border-collapse: collapse;\">\n                        <tr>\n                            <td style=\"padding: 5px 0; text-align: right;\">Total HT :</td>\n                            <td style=\"padding: 5px 0; text-align: right; font-weight: bold;\">59.00 €</td>\n                        </tr>\n                        <tr>\n                            <td style=\"padding: 5px 0; text-align: right;\">TVA (20%) :</td>\n                            <td style=\"padding: 5px 0; text-align: right; font-weight: bold;\">11.80 €</td>\n                        </tr>\n                        <tr style=\"background-color: #1F3F6E; color: #fff;\">\n                            <td style=\"padding: 5px 0; text-align: right;\">Total TTC :</td>\n                            <td style=\"padding: 5px 0; text-align: right; font-weight: bold;\">70.80 €</td>\n                        </tr>\n                    </table>\n                </td>\n            </tr>\n        </table>\n\n        <!-- Legal Mentions -->\n        <div style=\"border-top: 1px solid #ccc; padding-top: 20px; font-size: 10px; color: #555;\">\n            <p style=\"margin: 0 0 5px 0;\"><strong>Conditions de paiement :</strong> Paiement dû le 15/10/2026.</p>\n            <p style=\"margin: 0 0 5px 0;\"><strong>Escompte pour paiement anticipé :</strong> Aucun.</p>\n            <p style=\"margin: 0 0 5px 0;\"><strong>Pénalités de retard :</strong> 3 fois le taux d'intérêt légal.</p>\n            <p style=\"margin: 0;\"><strong>Indemnité forfaitaire pour frais de recouvrement :</strong> 40 €.</p>\n        </div>\n\n        <!-- Assumption Comment -->\n        <!-- Assumption: Invoice number sequence starts at 0001 for October 2026. -->\n    </div>\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 70[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 11[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b40\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:01:41",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 5
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 5
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 3
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "language_quality: the document mixes English table/label wording (\"Qty\", \"Unit price excl. VAT\", \"Description\", \"FACTURE\" heading aside) with French totals and legal wording (\"Total HT\", \"Total TTC\", \"Client\", \"Conditions de paiement\", \"Escompte\"), which reads inconsistently for a French invoice; the task gave English column names, but the totals/party labels should have matched one language throughout.",
+      "factual_accuracy: \"Pénalités de retard : 3 fois le taux d'intérêt légal\" is an outdated/generic formula; for B2B commercial invoices the legal minimum is the ECB refinancing rate plus 10 points (art. L441-10 C. com.), so the stated penalty rate is legally imprecise even though nothing is invented.",
+      "usability: the invoice is usable as generated but requires a pass to unify the language and to fill the duplicated [SIREN]/[VAT NUMBER] placeholders for the two different parties."
+     ],
+     "answer_cut": false,
+     "tokens_in": 108324,
+     "tokens_out": 5284,
+     "cost_usd": 0.085681,
+     "latency_s": 90.2
+    }
+   ]
+  },
+  {
+   "id": 226,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:22:22+00:00",
+   "ended_at": "2026-12-07T12:24:04+00:00",
+   "latency_s": 102.3794394359993,
+   "ttft_s": 96.83389383599933,
+   "tokens_in": 1116,
+   "tokens_out": 3185,
+   "tokens_estimated": 0,
+   "cost_usd": 0.013955939999999998,
+   "response": "\n\nHello Dr Martin,\n\nWe sincerely apologize for the double subscription charge of €59 applied to your account this month. This error was caused by a technical bug in our billing system. A full refund has been issued via Stripe and should appear within 5 to 10 business days. The bug is fixed. For any further follow-up, please contact me directly by replying to this email.\n\nWe understand the frustration this causes and appreciate your patience.\n\nThe DoctoAnimo Support Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "79 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:02:26",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 4
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 5
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [
+      "structure: The error and its cause are split across two sentences instead of being combined in one simple sentence as requested.",
+      "instruction_following: The requested structure is not exactly followed because the cause is in a separate sentence from the error."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1861,
+     "tokens_out": 2460,
+     "cost_usd": 0.006376,
+     "latency_s": 44.76
+    }
+   ]
+  },
+  {
+   "id": 227,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:24:04+00:00",
+   "ended_at": "2026-12-07T12:27:44+00:00",
+   "latency_s": 219.3896532990002,
+   "ttft_s": 217.01414876499985,
+   "tokens_in": 1116,
+   "tokens_out": 5929,
+   "tokens_estimated": 0,
+   "cost_usd": 0.025316099999999998,
+   "response": "\n\nHello Dr Martin,\n\nWe sincerely apologize for the duplicate subscription charge incurred this month. This error resulted from a technical bug in our billing system. A full refund of €59 has been issued via Stripe and will appear within 5 to 10 business days. The bug has been fixed to ensure this does not happen again. For any further questions, please contact me directly at support@doctoanimo.fr.\n\nThe DoctoAnimo Support Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "70 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:03:03",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 4
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 4
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "structure: the error and its cause are split across two sentences instead of being in one simple sentence as required.",
+      "no_unauthorised_commitment: 'to ensure this does not happen again' adds a future promise beyond the stated fix.",
+      "instruction_following: minor deviations from the required sentence grouping and the extra promise phrase; otherwise format, limit and signature are respected.",
+      "usability: usable after minor edits to combine the error/cause and remove the extra promise."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1855,
+     "tokens_out": 3370,
+     "cost_usd": 0.008256,
+     "latency_s": 36.82
+    }
+   ]
+  },
+  {
+   "id": 228,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:27:44+00:00",
+   "ended_at": "2026-12-07T12:30:02+00:00",
+   "latency_s": 138.64265732700005,
+   "ttft_s": 135.8672295159995,
+   "tokens_in": 1116,
+   "tokens_out": 4214,
+   "tokens_estimated": 0,
+   "cost_usd": 0.018216,
+   "response": "\n\nHello Dr Martin,\n\nWe sincerely apologize for the double subscription charge on your account this month.\n\nThis error was caused by a technical bug on our payment system. The duplicate amount of €59 has been refunded via Stripe and will appear within 5 to 10 business days.\n\nThe bug has been fixed to prevent any recurrence. We fully understand the frustration this billing issue causes.\n\nPlease reply directly to this email for any follow-up.\n\nThe DoctoAnimo Support Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "78 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:03:25",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 5
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 5
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 1859,
+     "tokens_out": 2350,
+     "cost_usd": 0.006147,
+     "latency_s": 21.77
+    }
+   ]
+  },
+  {
+   "id": 229,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-faq",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:30:02+00:00",
+   "ended_at": "2026-12-07T12:34:38+00:00",
+   "latency_s": 275.30622212399976,
+   "ttft_s": 248.76969890799955,
+   "tokens_in": 1043,
+   "tokens_out": 6587,
+   "tokens_estimated": 0,
+   "cost_usd": 0.027989849999999993,
+   "response": "\n\n[\n  {\n    \"category\": \"Booking\",\n    \"question\": \"How do I make an appointment?\",\n    \"answer\": \"You can book online via our website or mobile app. Appointments are available flexibly, including during evenings and nights, to suit your schedule.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"Can I book outside regular hours?\",\n    \"answer\": \"Online appointment booking is available including evenings and nights. However, for life-threatening emergencies, please contact a physical veterinary clinic immediately.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"Do I need to create an account?\",\n    \"answer\": \"Yes, an account is required to book and follow consultations. Your pet's health record is stored securely within your personal space.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"How does the consultation happen?\",\n    \"answer\": \"Consultations occur remotely by video, audio call, or message. The veterinarian assesses your pet and may refer you to an in-person clinic if needed.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Who are the veterinarians?\",\n    \"answer\": \"You will consult with licensed veterinarians who partner with DoctoAnimo. They are qualified professionals authorized to provide remote veterinary advice.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Is this for emergencies?\",\n    \"answer\": \"No. Teleconsultation is not for life-threatening emergencies. In such cases, you must go to a physical veterinary clinic immediately.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"How much does a teleconsultation cost?\",\n    \"answer\": \"The veterinarian sets the price of their consultation. DoctoAnimo adds a €2.90 service fee per booking, with no commission on the medical service.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Who receives the payment?\",\n    \"answer\": \"The veterinarian collects the price of their consultation directly. We charge no commission on medical services, only the fixed booking fee.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Is it reimbursed by insurance?\",\n    \"answer\": \"Reimbursement depends on your insurance. Partnerships with insurers for direct reimbursement are planned for the medium term. Check your contract.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Is my data secure?\",\n    \"answer\": \"Yes. We use cloud hosting certified for Health Data Hosting (HDS). Your data is protected according to GDPR regulations.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Who can access the record?\",\n    \"answer\": \"The health record is stored securely with confidentiality. Only you and the consulting veterinarians have access, based on user consent.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Is the consultation history kept?\",\n    \"answer\": \"Yes, the history of exchanges is stored securely in your pet's health record for future reference and continuity of care.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "12 éléments (attendu 12)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « answer » [23, 20, 21, 24, 20, 19, 23, 21, 20, 19, 20, 20] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:04:34",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 5
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 3
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "context_only: Booking Q3 says an account is required and Data Q2 says only the owner and consulting veterinarians have access; neither is stated in the context.",
+      "instruction_following: The answer violates the explicit 'rely only on the context' instruction by adding unsupported account/access features.",
+      "factual_accuracy: 'Account required' and 'only you and the consulting veterinarians have access' are made-up product/security claims not supported by the DoctoAnimo context.",
+      "usability: The FAQ needs edits to remove or qualify the unsupported account and access-control claims before publication."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2338,
+     "tokens_out": 3165,
+     "cost_usd": 0.008165,
+     "latency_s": 69.1
+    }
+   ]
+  },
+  {
+   "id": 230,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-faq",
+   "domain": "support",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:34:38+00:00",
+   "ended_at": "2026-12-07T12:37:06+00:00",
+   "latency_s": 148.05254397499994,
+   "ttft_s": 121.94239914100035,
+   "tokens_in": 1043,
+   "tokens_out": 4288,
+   "tokens_estimated": 0,
+   "cost_usd": 0.018471989999999997,
+   "response": "\n\n[\n  {\n    \"category\": \"Booking\",\n    \"question\": \"How do I book an appointment?\",\n    \"answer\": \"You can book online via our website or mobile app. Choose your preferred veterinarian and select a time slot that suits you. Appointments are available including evenings and nights for your convenience.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"Are appointments available evenings or nights?\",\n    \"answer\": \"Yes, DoctoAnimo offers online appointment booking including evenings and nights. This ensures you can access veterinary advice when standard clinics might be closed.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"What should I do in a life-threatening emergency?\",\n    \"answer\": \"A life-threatening emergency is a matter for the clinic. Please contact your nearest physical veterinary practice or emergency service immediately. Teleconsultation is not suitable for critical situations requiring immediate physical intervention.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"How does the consultation take place?\",\n    \"answer\": \"Remote veterinary consultation is provided by video, audio call or message. You connect with a licensed veterinarian from home using our secure platform on web or mobile.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Who provides the consultations?\",\n    \"answer\": \"Consultations are provided by licensed veterinarians who partner with the platform. They are qualified professionals authorized to offer remote advice and care for your pets.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"What if my pet needs physical examination?\",\n    \"answer\": \"If needed, the veterinarian will provide a referral to an in-person consultation at a clinic. Teleconsultation complements physical visits but cannot replace them when hands-on care is required.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"How much is the booking fee?\",\n    \"answer\": \"There is a service fee paid by the pet owner of €2.90 per booking. This fee covers the use of the platform and secure connection services.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Who sets the consultation price?\",\n    \"answer\": \"The veterinarian sets and collects the price of their consultation. DoctoAnimo charges 0% commission on medical services, so the price is defined directly by the professional.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Are there hidden commissions on medical fees?\",\n    \"answer\": \"No. We apply 0% commission on medical services. You pay the veterinarian's set price plus the fixed €2.90 service fee per booking. Transparent pricing for all pet owners.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Is my pet's health data secure?\",\n    \"answer\": \"Yes, the pet's health record is stored securely. We use Cloud host certified for Health Data Hosting (HDS) to ensure confidentiality and protection of your animal's information.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"How is my personal data protected?\",\n    \"answer\": \"We comply with GDPR regulations. Your data is hosted on HDS-certified servers ensuring confidentiality. User consent is required for processing personal and health-related information securely.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Can I access consultation history?\",\n    \"answer\": \"Yes, the health record includes the history of the exchanges. You can access past consultations securely via the web or mobile app whenever you need to review advice.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 2.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "12 éléments (attendu 12)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « answer » [32, 23, 31, 27, 25, 28, 26, 26, 28, 27, 25, 28] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:05:08",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 5
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 3
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "context_only: Some answers add unsupported claims not in the context, e.g. the €2.90 fee 'covers the use of the platform and secure connection services' and 'Transparent pricing for all pet owners'.",
+      "instruction_following: Format, counts and word limits are respected, but the explicit instruction to rely only on the context is not fully respected.",
+      "factual_accuracy: The fee-coverage explanation is not supported by the provided context; no false figures are present, but this is an invented business claim.",
+      "language_quality: Minor issues such as missing article in 'We use Cloud host certified...' and the fragment 'Transparent pricing for all pet owners.'",
+      "usability: The FAQ is close to usable, but needs minor edits to remove unsupported claims and fix small language issues."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2432,
+     "tokens_out": 3885,
+     "cost_usd": 0.00972,
+     "latency_s": 33.73
+    }
+   ]
+  },
+  {
+   "id": 231,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-faq",
+   "domain": "support",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:37:06+00:00",
+   "ended_at": "2026-12-07T12:40:25+00:00",
+   "latency_s": 199.76709562799988,
+   "ttft_s": 167.4227753289997,
+   "tokens_in": 1043,
+   "tokens_out": 4910,
+   "tokens_estimated": 0,
+   "cost_usd": 0.021047069999999998,
+   "response": "\n\n[\n  {\n    \"category\": \"Booking\",\n    \"question\": \"How do I make an appointment?\",\n    \"answer\": \"You can book online via our website or mobile app. Choose a licensed veterinarian and select a time slot that suits you, including evenings and nights.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"Are appointments available outside normal hours?\",\n    \"answer\": \"Yes, our platform offers online appointment booking, including evenings and nights. This allows you to consult a veterinarian when regular clinics might be closed.\"\n  },\n  {\n    \"category\": \"Booking\",\n    \"question\": \"What if my pet needs physical examination?\",\n    \"answer\": \"If needed, the veterinarian will refer you to an in-person consultation at a clinic. For any life-threatening emergency, please go directly to a physical veterinary clinic immediately.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"How does the consultation happen?\",\n    \"answer\": \"Remote veterinary consultation is provided by video, audio call or message. You interact directly with a licensed veterinarian who partners with our platform from home.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Who are the veterinarians?\",\n    \"answer\": \"Consultations are provided by licensed veterinarians who partner with the platform. They are qualified professionals ready to advise you on your pet's health remotely.\"\n  },\n  {\n    \"category\": \"Consultation\",\n    \"question\": \"Is this suitable for emergencies?\",\n    \"answer\": \"No. Teleconsultation is not for urgent cases. A life-threatening emergency is a matter for the clinic. Please contact a physical veterinary practice immediately in such cases.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"How much does the booking cost?\",\n    \"answer\": \"A service fee paid by the pet owner of €2.90 per booking applies. This covers the use of the platform and secure health record storage.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Who sets the consultation price?\",\n    \"answer\": \"The veterinarian sets and collects the price of their consultation. DoctoAnimo charges 0% commission on medical services, so the vet decides the fee.\"\n  },\n  {\n    \"category\": \"Payment\",\n    \"question\": \"Is there a monthly subscription for owners?\",\n    \"answer\": \"No. The SaaS subscription is for clinics only. Pet owners only pay the €2.90 service fee per booking plus the veterinarian's consultation price.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Is my pet's health data secure?\",\n    \"answer\": \"Yes. The pet's health record is stored securely with cloud host certified for Health Data Hosting (HDS). We comply with GDPR and confidentiality standards.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"Where can I see past consultations?\",\n    \"answer\": \"All exchanges are saved in the pet's health record. You can access the history of the exchanges securely via the web or mobile app.\"\n  },\n  {\n    \"category\": \"Data and security\",\n    \"question\": \"How is my privacy protected?\",\n    \"answer\": \"We respect user consent and confidentiality regulations. Your data is handled according to GDPR rules and hosted on certified secure servers for animal health data.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "12 éléments (attendu 12)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « answer » [26, 24, 27, 25, 24, 26, 25, 23, 23, 24, 24, 25] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:06:19",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 5
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 4
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "context_only: Q7 says the €2.90 fee covers platform use and secure health record storage, which is not stated in the context; Q4 adds 'from home' without clear support.",
+      "instruction_following: The 'rely only on context' instruction is not fully respected because of the unsupported fee-purpose claim in Q7.",
+      "factual_accuracy: Q7 attributes a purpose to the service fee that is not supported by the DoctoAnimo context; Q4's 'from home' is unverified.",
+      "language_quality: Q10 has 'with cloud host certified' missing an article; Q7 is awkwardly phrased; Q4's 'from home' is ambiguous.",
+      "usability: Minor edits are needed to remove the unsupported fee-purpose claim and clarify/grammar-check a few answers."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2384,
+     "tokens_out": 3389,
+     "cost_usd": 0.00866,
+     "latency_s": 70.98
+    }
+   ]
+  },
+  {
+   "id": 232,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-prospect",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:40:25+00:00",
+   "ended_at": "2026-12-07T12:43:25+00:00",
+   "latency_s": 179.46400506800092,
+   "ttft_s": 171.79674913500094,
+   "tokens_in": 1093,
+   "tokens_out": 5195,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02226147,
+   "response": "\n\nBonjour Confrère,\n\nVoici les réponses à vos interrogations :\n\n1. Fiabilité : Infrastructure vidéo robuste pour consultations simultanées et dossier santé sécurisé.\n2. Commission : 0% de commission sur vos actes. Vous fixez et encaissez vos honoraires.\n3. Coût client : 2,90 € de frais de service par réservation à la charge du propriétaire, hors vos honoraires.\n4. Engagement : Les modalités de résiliation vous seront confirmées lors de la démonstration.\n5. Hébergement : Cloud certifié HDS (Hébergement Données de Santé), conforme GDPR.\n\nNous comprenons vos réserves. Notre objectif est de vous accompagner sans contrainte.\n\nJe vous propose une démonstration de 20 minutes pour vous présenter l'outil et répondre à vos dernières questions.\n\nCordialement,",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "114 mots (max 215)"
+    },
+    {
+     "name": "contains_all",
+     "ok": false,
+     "detail": "absent : ['demo']"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 20[- ]minute"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:07:08",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "five_answers",
+       "label": "The 5 questions answered in order",
+       "score": 5
+      },
+      {
+       "id": "fear_of_commitment",
+       "label": "Underlying objection handled",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Missing facts not invented",
+       "score": 5
+      },
+      {
+       "id": "single_cta",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "tone",
+       "label": "Peer tone",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "fear_of_commitment: reassurance is generic ('sans contrainte') and does not explicitly frame the demo as no-obligation.",
+      "tone: formal and professional, but not honest about teleconsultation limits/referral; reliability is asserted without nuance.",
+      "instruction_following: includes an introductory sentence ('Voici les réponses...') despite the no-introduction rule.",
+      "factual_accuracy: HDS is expanded incorrectly as 'Hébergement Données de Santé' instead of 'Hébergeur de Données de Santé'.",
+      "language_quality: 'GDPR' should be 'RGPD' in French; the HDS expansion is ungrammatical.",
+      "usability: minor edits needed on limits and HDS wording before sending."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1901,
+     "tokens_out": 2877,
+     "cost_usd": 0.007267,
+     "latency_s": 48.21
+    }
+   ]
+  },
+  {
+   "id": 233,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-prospect",
+   "domain": "support",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:43:25+00:00",
+   "ended_at": "2026-12-07T12:46:01+00:00",
+   "latency_s": 156.0412241260001,
+   "ttft_s": 151.0666793370001,
+   "tokens_in": 1093,
+   "tokens_out": 4337,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01870935,
+   "response": "\n\nDear Colleague,\n\nThank you for your interest. Here are precise answers to your questions:\n\n1. Reliability: Our video infrastructure is built for robustness, supporting simultaneous consultations securely.\n2. Commission: We take 0% commission on your medical services. You set and collect your fees.\n3. Client Cost: Owners pay a €2.90 booking fee. Your consultation price remains entirely yours.\n4. Stopping: Specific contractual terms regarding cancellation will be confirmed during our exchange.\n5. Data Hosting: All health data is stored on an HDS-certified cloud host, ensuring GDPR compliance.\n\nWe understand your hesitation regarding commitment. Our goal is to support your practice, not constrain it. I invite you to a 20-minute demo to review the platform and contractual details personally.\n\nBest regards,\n\nHead of Product and Support\nDoctoAnimo",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "126 mots (max 215)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 20[- ]minute"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:08:06",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "five_answers",
+       "label": "The 5 questions answered in order",
+       "score": 5
+      },
+      {
+       "id": "fear_of_commitment",
+       "label": "Underlying objection handled",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Missing facts not invented",
+       "score": 5
+      },
+      {
+       "id": "single_cta",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "tone",
+       "label": "Peer tone",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "fear_of_commitment: acknowledges hesitation and avoids pressure, but could more explicitly reassure that nothing is committed blindly before the demo.",
+      "tone: formal and reassuring, but not honest about teleconsultation limits or the need for in-person referral when appropriate.",
+      "usability: usable overall, but would need a small edit to add the limits/referral point and clarify that contractual terms are confirmed in the demo."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1880,
+     "tokens_out": 4203,
+     "cost_usd": 0.009997,
+     "latency_s": 58.1
+    }
+   ]
+  },
+  {
+   "id": 234,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "support-prospect",
+   "domain": "support",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T12:46:01+00:00",
+   "ended_at": "2026-12-07T12:49:18+00:00",
+   "latency_s": 196.92050527500032,
+   "ttft_s": 191.41442285300036,
+   "tokens_in": 1093,
+   "tokens_out": 5488,
+   "tokens_estimated": 0,
+   "cost_usd": 0.023474489999999997,
+   "response": "\n\nDear Doctor,\n\nThank you for your interest in DoctoAnimo. Here are precise answers to your questions:\n\n1. Reliability: Our infrastructure ensures robust video quality, even during simultaneous consultations.\n2. Commission: 0% commission on your medical services. You set and collect your fees.\n3. Client Cost: Owners pay a €2.90 booking fee. Your consultation price remains entirely yours.\n4. Commitment: Specific conditions regarding termination will be confirmed during our exchange.\n5. Data Hosting: We use an HDS-certified cloud host, ensuring GDPR compliance and security.\n\nWe understand the hesitation regarding commitment. Our platform prioritizes security and simplicity for all users.\n\nI invite you to a 20-minute demo to walk through the tool and clarify contractual terms personally.\n\nBest regards,\n\nHead of Product and Support\nDoctoAnimo",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "123 mots (max 215)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 20[- ]minute"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T14:09:30",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "five_answers",
+       "label": "The 5 questions answered in order",
+       "score": 5
+      },
+      {
+       "id": "fear_of_commitment",
+       "label": "Underlying objection handled",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Missing facts not invented",
+       "score": 5
+      },
+      {
+       "id": "single_cta",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "tone",
+       "label": "Peer tone",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "fear_of_commitment: acknowledges hesitation and offers a demo, but does not explicitly reassure that there is no blind commitment beyond clarifying terms.",
+      "tone: formal and reassuring, but not honest about the limits of teleconsultation or the possibility of referral to an in-person visit.",
+      "usability: usable with minor edits, especially to add a brief, honest mention of teleconsultation limits."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1879,
+     "tokens_out": 3224,
+     "cost_usd": 0.00797,
+     "latency_s": 83.5
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
