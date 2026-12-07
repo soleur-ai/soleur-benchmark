@@ -1879,7 +1879,70 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:50:36",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 3
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 5
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 2
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "scoring_table: C has the highest total score (17), but the answer merges A+B without explaining why that choice follows from the scores.",
+      "palette_rules: Several contrast ratios are incorrect: #1F3F6E vs white is about 10.5:1, not 13.8:1; #4A86C5 vs white is about 3.8:1, not 4.5:1; #FDF6E3 vs #1F3F6E is about 9.8:1, not 14.5:1; #E67E22 and #4CAF50 are also overstated.",
+      "brand_fit: The direction is broadly reassuring and usable, but some accent/button contrasts are too low for reliable all-age readability.",
+      "factual_accuracy: Multiple technical contrast claims are false, which makes the palette guidance factually unreliable.",
+      "usability: The team would need to correct contrast ratios and re-check accessibility before using the guidelines as-is."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2460,
+     "tokens_out": 3798,
+     "cost_usd": 0.009559,
+     "latency_s": 30.1
+    }
+   ]
   },
   {
    "id": 17,
