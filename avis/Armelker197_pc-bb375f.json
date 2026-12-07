@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "author": "Armelker197",
+ "pc": "pc-bb375f",
+ "reviews": [
+  {
+   "prompt_id": "eng-landing",
+   "model": "gemma-4-26b-a4b-it",
+   "harness": "direct",
+   "pc": "pc-bb375f",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "while dollars are written $2.90, euros are written 2.90€, not €2.90",
+   "updated_at": "2026-12-07T12:03:59+00:00"
+  }
+ ]
+}
