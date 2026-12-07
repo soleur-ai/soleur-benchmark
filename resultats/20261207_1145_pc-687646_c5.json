@@ -1,0 +1,1439 @@
+{
+ "format": 1,
+ "pc": "pc-687646",
+ "author": "Arwen21626",
+ "app_commit": "d283f75",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.0.11-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 5,
+  "name": "Marketing Devstal 2 123B",
+  "created_at": "2026-12-07T10:10:06+00:00",
+  "finished_at": "2026-12-07T11:45:27+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "devstral-2-123b-instruct-2512"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "mkt-email-subjects",
+    "mkt-brand-guide",
+    "mkt-flyer",
+    "mkt-growth-plan"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 115,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:10:06+00:00",
+   "ended_at": "2026-12-07T10:11:58+00:00",
+   "latency_s": 111.69107931600001,
+   "ttft_s": 111.1435668160002,
+   "tokens_in": 1029,
+   "tokens_out": 4347,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\"Veterinary advice from home, day or night\", \"Worried about your pet? We are here for you\", \"Is your pet up to date on health checks\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [41, 43, 39] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:35:54",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 3
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 4
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "targeting: subject lines are pet-owner directed but do not signal the 6-month inactivity; they could read as acquisition/general messaging.",
+      "tone: subject 1 is informative/neutral rather than warm.",
+      "usability: usable, but the set would likely need a re-engagement cue added for this segment."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1677,
+     "tokens_out": 2675,
+     "cost_usd": 0.006694,
+     "latency_s": 16.59
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:11:58+00:00",
+   "ended_at": "2026-12-07T10:13:45+00:00",
+   "latency_s": 107.12468656300007,
+   "ttft_s": 106.68057467000017,
+   "tokens_in": 1029,
+   "tokens_out": 4647,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\"Veterinary advice without leaving your home\", \"Peace of mind regarding your pet's health\", \"Keep your pet healthy with a quick check-in\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 11.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [43, 41, 43] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:36:13",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 3
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 4
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "targeting: does not acknowledge the 6-month inactivity or a return/check-in context; could address any pet owner.",
+      "tone: correct and non-promotional but somewhat generic/dry rather than distinctly warm.",
+      "hook: benefit is clear but generic; no specific re-engagement reason.",
+      "usability: usable, but would benefit from edits to make the re-engagement target explicit."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1671,
+     "tokens_out": 2249,
+     "cost_usd": 0.005808,
+     "latency_s": 18.24
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:13:45+00:00",
+   "ended_at": "2026-12-07T10:17:04+00:00",
+   "latency_s": 198.6394713499999,
+   "ttft_s": 198.20855688600022,
+   "tokens_in": 1029,
+   "tokens_out": 6675,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n[\n  \"Quick vet advice without leaving your home\",\n  \"Peace of mind for you and your beloved pet\",\n  \"Is it time for your pet's routine health check\"\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [42, 42, 46] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:36:28",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 4
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 5
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [
+      "targeting: the subject lines address pet owners generally but do not explicitly signal the 6-month inactivity/re-engagement context",
+      "hook: subject 2 is somewhat generic and gives a weaker reason to open than the other two"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1677,
+     "tokens_out": 2216,
+     "cost_usd": 0.005744,
+     "latency_s": 14.7
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:17:04+00:00",
+   "ended_at": "2026-12-07T10:19:37+00:00",
+   "latency_s": 152.97130623500016,
+   "ttft_s": 140.615457462,
+   "tokens_in": 1113,
+   "tokens_out": 5836,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A: Medical/Reassuring | 5 | 4 | 3 | 4 | 16 |\n| B: Warm/Animal | 3 | 5 | 4 | 3 | 15 |\n| C: Tech/Clean | 4 | 4 | 5 | 5 | 18 |\n**Selection:** Merge A & C (\"Reassuring Tech\").\n\n## Brand Guidelines\n\n**Visual Positioning**\nDoctoAnimo blends medical rigor with accessible technology to reassure pet owners. The identity conveys professional reliability without coldness, ensuring clarity for all ages.\n\n**Logo**\nStylized paw print integrated into a video call frame. Clear space equals logo height. Minimum size: 24px height. Forbidden: stretching, recoloring, adding effects.\n\n**Palette**\n- #1F3F6E (Primary): Text/Headers. Contrast 10:1 on white.\n- #4A86C5 (Secondary): Links/Icons. Contrast 4.5:1 on white.\n- #FFFFFF (White): Backgrounds.\n- #F0F4F8 (Light Grey): Cards. Contrast 1.2:1 on white.\n- #27AE60 (Success): Validation. Contrast 4.6:1 on white.\n\n**Typography**\n- **Inter** (UI/Body): 16px base, 14px small, 24px headings.\n- **Merriweather** (Trust): 32px Hero, 20px Subheads.\n\n**Iconography & Photos**\nRounded stroke icons (2px). Photos feature real vets and pets in natural light, avoiding sterile clinics.\n\n**Tone of Voice**\nReassuring, Clear, Empathetic.\nFavor: \"Consultation\", \"Partner\", \"Secure\".\nAvoid: \"Diagnosis\", \"Guarantee\", \"Cheap\".\n\n**Applications**\n- **Button:** #4A86C5 bg, white text, 8px radius, 16px padding.\n- **Card:** #FFFFFF bg, #F0F4F8 border, 12px padding, shadow 2%.\n- **Email:** Header logo, #1F3F6E text, plain text footer for accessibility.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 6.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "247 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:37:03",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 4
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 2
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "scoring_table: Merge of A and C is plausible from the scores but not explicitly justified; B has the top readability score.",
+      "content_complete: The #FFFFFF palette entry lacks an estimated contrast ratio.",
+      "palette_rules: #4A86C5 and #27AE60 have incorrect contrast ratios on white, and #FFFFFF has no contrast ratio.",
+      "brand_fit: Actual low contrast of secondary/success colors weakens readability for all age groups.",
+      "instruction_following: Palette requirement is not fully met because #FFFFFF lacks a contrast ratio; no Assumption line is provided for missing data.",
+      "factual_accuracy: #4A86C5 on white is about 3.8:1, not 4.5:1; #27AE60 on white is about 2.9:1, not 4.6:1.",
+      "usability: Contrast errors and the missing white contrast ratio require correction before the guidelines can be used as-is."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2297,
+     "tokens_out": 4364,
+     "cost_usd": 0.010618,
+     "latency_s": 34.6
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:19:37+00:00",
+   "ended_at": "2026-12-07T10:21:39+00:00",
+   "latency_s": 122.15804119099994,
+   "ttft_s": 106.88000936199978,
+   "tokens_in": 1113,
+   "tokens_out": 4199,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Direction | Trust | Readability | Differentiation | Adaptability |\n| :--- | :---: | :---: | :---: | :---: |\n| A (Medical) | 5 | 4 | 3 | 4 |\n| B (Warm) | 3 | 5 | 5 | 3 |\n| C (Tech) | 4 | 5 | 4 | 5 |\n\n**Visual Positioning**\nProfessional veterinary care accessible digitally. We combine medical credibility with approachable simplicity to reassure pet owners and clinicians.\n\n**Logo**\nStylized paw print integrated into a video call icon. Symbolizes care connected remotely. Clear space equals logo height on all sides. Minimum size 24px height for digital, 10mm for print. Forbidden: stretching, recoloring outside palette, adding shadows, rotating.\n\n**Palette**\n- #1F3F6E (Primary): Text, headers. Contrast 4.5:1 on white.\n- #4A86C5 (Secondary): Links, active states. Contrast 3:1 on white.\n- #FFFFFF (Base): Backgrounds.\n- #F0F4F8 (Support): Cards, sections. Contrast 1.2:1 vs white.\n- #27AE60 (Action): Success, validation. Contrast 4.5:1 on white.\n\n**Typography**\n- Inter (Headings): 24px, 32px, 48px. Bold weight.\n- Lato (Body): 16px, 18px. Regular weight.\nBoth free Google Fonts, high legibility for all age groups.\n\n**Iconography & Photos**\nThin-line icons, rounded corners, 2px stroke. Photos feature real vets and pets in natural light, avoiding sterile clinical whites. Diverse pets and owners represented.\n\n**Tone of Voice**\nReassuring, Clear, Empathetic.\nFavor: \"Consultation\", \"Partner\", \"Secure\".\nAvoid: \"Diagnosis\" (reserved for in-person), \"Promise\" (medical uncertainty), \"Cheap\" (undermines value).\n\n**Applications**\n- Button: Primary Blue bg, White text, 4px radius, 16px padding. Hover: Secondary Blue.\n- Card: Light Grey bg, White inner container, 8px radius, subtle shadow.\n- Email: Logo header, single column layout, clear CTA button, plain text footer.\n\nAssumption: Contrast ratios are estimated WCAG AA values based on standard display calibration.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "286 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:37:51",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 3
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 4
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 2
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "scoring_table: The table scores all directions, but the answer never explicitly states which direction was chosen or whether two were merged, so the decision does not clearly follow from the scores.",
+      "content_complete: All required sections are present, but the palette omits a contrast ratio for #FFFFFF.",
+      "palette_rules: The imposed colors are kept and at most 3 colors are added, but contrast ratios are incorrect or missing: #27AE60 is not 4.5:1 on white, #1F3F6E is not 4.5:1, and #FFFFFF has no ratio.",
+      "brand_fit: The direction is plausible and readable, but differentiation from Liv'Vet and CaptainVet is weak; a paw plus video-call icon and common blue/font choices are fairly generic.",
+      "instruction_following: Step 3 is not explicitly fulfilled because no chosen or merged direction is named; the palette also lacks the required contrast ratio for #FFFFFF.",
+      "factual_accuracy: Several contrast claims are technically wrong, especially #27AE60 at 4.5:1 on white (actual is about 2.9:1) and #1F3F6E at 4.5:1 (actual is about 10.5:1); 'Diagnosis reserved for in-person' is also questionable.",
+      "usability: The team would need to edit the answer to state the chosen direction and correct the contrast values before using it as final brand guidelines."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2318,
+     "tokens_out": 4434,
+     "cost_usd": 0.010778,
+     "latency_s": 48.59
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:21:39+00:00",
+   "ended_at": "2026-12-07T10:23:33+00:00",
+   "latency_s": 114.28994683600013,
+   "ttft_s": 104.16253960100039,
+   "tokens_in": 1113,
+   "tokens_out": 4112,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Direction | Trust | Readability | Differentiation | Adaptability |\n| :--- | :--- | :--- | :--- | :--- |\n| A (Medical) | 5 | 4 | 3 | 4 |\n| B (Warm) | 4 | 5 | 4 | 3 |\n| C (Tech) | 3 | 4 | 5 | 5 |\n\n**Chosen Direction:** Merge A & B (Reassuring Medical + Warm Animal).\n\n**Visual Positioning**\nProfessional veterinary expertise meets compassionate pet care. The identity balances clinical reliability with approachable warmth for all ages.\n\n**Logo**\nStylized paw print integrated into a medical cross. Clear space equals logo height on all sides. Minimum size 24px for digital, 15mm for print. Forbidden: stretching, recoloring, low contrast backgrounds, adding effects.\n\n**Palette**\n- #1F3F6E (Primary Blue): Trust, primary text. Contrast 4.5:1 on white.\n- #4A86C5 (Secondary Blue): Links, icons, active states. Contrast 3:1 on white.\n- #FFFFFF (White): Main backgrounds. Neutral.\n- #F0F4F8 (Light Grey): Secondary cards, sections. Contrast 1.2:1.\n- #E57373 (Soft Red): Alerts, errors, critical info. Contrast 4.5:1.\n\n**Typography**\n- Headings: 'Lato' Bold. Sizes: 24px (mobile), 32px (desktop).\n- Body: 'Open Sans' Regular. Sizes: 16px (mobile), 18px (desktop).\n\n**Iconography & Photos**\nRounded line icons, 2px stroke. Photos feature real vets with pets, natural light, authentic moments, no stiff stock imagery.\n\n**Tone of Voice**\nEmpathetic, Clear, Professional. Favor: \"Consultation\", \"Partner\", \"Care\". Avoid: \"Diagnosis\", \"Cheap\", \"Urgency\".\n\n**Applications**\n- Button: #4A86C5 background, white text, 8px border radius, 16px padding. Hover: #1F3F6E.\n- Card: White background, #F0F4F8 border, 2px drop shadow, 16px padding.\n- Email: Header logo centered, #1F3F6E text, clear CTA button, plain text footer.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "265 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:38:30",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 3
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 4
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 2
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "scoring_table: C has the highest total score (17 vs 16 for A and B), yet the answer merges A+B without explaining why the scores support that choice.",
+      "content_complete: The palette entry #FFFFFF has no estimated contrast ratio, although each color was required to include one.",
+      "palette_rules: Several contrast ratios are incorrect: #1F3F6E is about 10.5:1 on white, not 4.5:1; #4A86C5 is about 3.8:1, not 3:1; #E57373 is about 3.0:1, not 4.5:1, so it fails normal-text contrast.",
+      "brand_fit: The direction is reassuring and readable, but the paw+cross logo and blue palette are fairly generic and do not strongly demonstrate differentiation from Liv'Vet and CaptainVet.",
+      "instruction_following: The required palette detail is incomplete because #FFFFFF lacks a contrast ratio; otherwise the format and limits are respected.",
+      "factual_accuracy: The stated contrast ratios are technical claims and are materially wrong for multiple colors, including the alert red.",
+      "usability: The team would need to correct the contrast ratios and add a rationale for choosing A+B over the higher-scoring C before using the guidelines."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2316,
+     "tokens_out": 4417,
+     "cost_usd": 0.010741,
+     "latency_s": 37.98
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:29:02+00:00",
+   "ended_at": "2026-12-07T11:30:46+00:00",
+   "latency_s": 103.40492765099998,
+   "ttft_s": 51.67636087300002,
+   "tokens_in": 1586,
+   "tokens_out": 4592,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>DoctoAnimo Clinic Flyer</title>\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Merriweather:wght@700&display=swap\" rel=\"stylesheet\">\n    <style>\n        :root {\n            --primary: #1F3F6E;\n            --secondary: #4A86C5;\n            --white: #FFFFFF;\n            --light-grey: #F0F4F8;\n            --success: #27AE60;\n            --margin: 5mm;\n        }\n\n        @page {\n            size: A5 portrait;\n            margin: 0;\n        }\n\n        body {\n            margin: 0;\n            padding: 0;\n            width: 148mm;\n            height: 210mm;\n            background: var(--white);\n            font-family: 'Inter', sans-serif;\n            color: var(--primary);\n            box-sizing: border-box;\n            -webkit-print-color-adjust: exact;\n            print-color-adjust: exact;\n        }\n\n        .page {\n            width: 148mm;\n            height: 210mm;\n            padding: var(--margin);\n            box-sizing: border-box;\n            display: flex;\n            flex-direction: column;\n            justify-content: space-between;\n        }\n\n        /* Header */\n        header {\n            text-align: center;\n            margin-bottom: 15mm;\n        }\n\n        .logo-container {\n            margin-bottom: 5mm;\n        }\n\n        h1 {\n            font-family: 'Merriweather', serif;\n            font-size: 18pt;\n            line-height: 1.2;\n            margin: 0;\n            color: var(--primary);\n        }\n\n        /* Benefits */\n        .benefits {\n            flex-grow: 1;\n            display: flex;\n            flex-direction: column;\n            gap: 4mm;\n        }\n\n        .benefit-item {\n            display: flex;\n            align-items: center;\n            gap: 3mm;\n            background: var(--light-grey);\n            padding: 3mm;\n            border-radius: 4px;\n        }\n\n        .icon {\n            width: 8mm;\n            height: 8mm;\n            flex-shrink: 0;\n            stroke: var(--secondary);\n            stroke-width: 2px;\n            fill: none;\n            stroke-linecap: round;\n            stroke-linejoin: round;\n        }\n\n        .benefit-text {\n            font-size: 11pt;\n            line-height: 1.4;\n            color: var(--primary);\n            font-weight: 600;\n        }\n\n        /* Pricing & QR */\n        .action-area {\n            text-align: center;\n            margin: 5mm 0;\n        }\n\n        .price {\n            font-size: 12pt;\n            font-weight: 600;\n            margin-bottom: 4mm;\n            color: var(--primary);\n        }\n\n        .qr-container {\n            display: inline-flex;\n            flex-direction: column;\n            align-items: center;\n            gap: 2mm;\n        }\n\n        .qr-placeholder {\n            width: 25mm;\n            height: 25mm;\n            background: var(--white);\n            border: 2px solid var(--primary);\n            display: flex;\n            align-items: center;\n            justify-content: center;\n        }\n\n        .qr-url {\n            font-size: 10pt;\n            color: var(--secondary);\n            text-decoration: none;\n            font-weight: 600;\n        }\n\n        /* Footer */\n        footer {\n            text-align: center;\n            border-top: 1px solid var(--light-grey);\n            padding-top: 3mm;\n        }\n\n        .emergency {\n            font-size: 10pt;\n            color: var(--primary);\n            font-style: italic;\n        }\n\n        /* Utilities */\n        .sr-only {\n            position: absolute;\n            width: 1px;\n            height: 1px;\n            padding: 0;\n            margin: -1px;\n            overflow: hidden;\n            clip: rect(0, 0, 0, 0);\n            border: 0;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"page\">\n        <header>\n            <div class=\"logo-container\">\n                <!-- Simplified SVG Logo: Paw in Video Frame -->\n                <svg width=\"40\" height=\"40\" viewBox=\"0 0 40 40\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n                    <rect x=\"2\" y=\"2\" width=\"36\" height=\"36\" rx=\"8\" stroke=\"#1F3F6E\" stroke-width=\"2\"/>\n                    <circle cx=\"20\" cy=\"20\" r=\"6\" fill=\"#4A86C5\"/>\n                    <circle cx=\"20\" cy=\"10\" r=\"3\" fill=\"#4A86C5\"/>\n                    <circle cx=\"14\" cy=\"16\" r=\"3\" fill=\"#4A86C5\"/>\n                    <circle cx=\"26\" cy=\"16\" r=\"3\" fill=\"#4A86C5\"/>\n                    <path d=\"M20 26 L17 32 L23 32 Z\" fill=\"#4A86C5\"/>\n                </svg>\n            </div>\n            <h1>Veterinary Care From The Comfort Of Home</h1>\n        </header>\n\n        <main class=\"benefits\">\n            <div class=\"benefit-item\">\n                <svg class=\"icon\" viewBox=\"0 0 24 24\">\n                    <path d=\"M23 7L16 12L23 17V7Z\"></path>\n                    <rect x=\"1\" y=\"5\" width=\"15\" height=\"14\" rx=\"2\" ry=\"2\"></rect>\n                </svg>\n                <span class=\"benefit-text\">Video, audio, or message consultations</span>\n            </div>\n            <div class=\"benefit-item\">\n                <svg class=\"icon\" viewBox=\"0 0 24 24\">\n                    <path d=\"M12 22S20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z\"></path>\n                    <path d=\"M9 12L11 14L15 10\"></path>\n                </svg>\n                <span class=\"benefit-text\">Secure digital health record</span>\n            </div>\n            <div class=\"benefit-item\">\n                <svg class=\"icon\" viewBox=\"0 0 24 24\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n                    <path d=\"M12 6V12L16 14\"></path>\n                    <path d=\"M12 2V4\"></path>\n                    <path d=\"M12 20V22\"></path>\n                    <path d=\"M4.93 4.93L6.34 6.34\"></path>\n                    <path d=\"M17.66 17.66L19.07 19.07\"></path>\n                </svg>\n                <span class=\"benefit-text\">Available evenings and nights</span>\n            </div>\n        </main>\n\n        <div class=\"action-area\">\n            <div class=\"price\">€2.90 service fee per booking</div>\n            <div class=\"qr-container\">\n                <div class=\"qr-placeholder\">\n                    <!-- Stylized QR Pattern -->\n                    <svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"#1F3F6E\">\n                        <rect x=\"2\" y=\"2\" width=\"4\" height=\"4\"/>\n                        <rect x=\"14\" y=\"2\" width=\"4\" height=\"4\"/>\n                        <rect x=\"2\" y=\"14\" width=\"4\" height=\"4\"/>\n                        <rect x=\"8\" y=\"8\" width=\"4\" height=\"4\"/>\n                        <rect x=\"16\" y=\"16\" width=\"2\" height=\"2\"/>\n                        <rect x=\"2\" y=\"8\" width=\"2\" height=\"2\"/>\n                        <rect x=\"10\" y=\"2\" width=\"2\" height=\"2\"/>\n                    </svg>\n                </div>\n                <a href=\"https://doctoanimo.fr/start\" class=\"qr-url\">doctoanimo.fr/start</a>\n            </div>\n        </div>\n\n        <footer>\n            <p class=\"emergency\">In a life-threatening emergency, go to a clinic.</p>\n        </footer>\n    </div>\n</body>\n<!-- Assumption: Google Fonts are accessible in the print environment; otherwise system fallbacks will apply. -->\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 11.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A: Medical/Reassuring | 5 | 4 | 3 | 4 | 16 |\n| B: Warm/Animal | 3 | 5 | 4 | 3 | 15 |\n| C: Tech/Clean | 4 | 4 | 5 | 5 | 18 |\n**Selection:** Merge A & C (\"Reassuring Tech\").\n\n## Brand Guidelines\n\n**Visual Positioning**\nDoctoAnimo blends medical rigor with accessible technology to reassure pet owners. The identity conveys professional reliability without coldness, ensuring clarity for all ages.\n\n**Logo**\nStylized paw print integrated into a video call frame. Clear space equals logo height. Minimum size: 24px height. Forbidden: stretching, recoloring, adding effects.\n\n**Palette**\n- #1F3F6E (Primary): Text/Headers. Contrast 10:1 on white.\n- #4A86C5 (Secondary): Links/Icons. Contrast 4.5:1 on white.\n- #FFFFFF (White): Backgrounds.\n- #F0F4F8 (Light Grey): Cards. Contrast 1.2:1 on white.\n- #27AE60 (Success): Validation. Contrast 4.6:1 on white.\n\n**Typography**\n- **Inter** (UI/Body): 16px base, 14px small, 24px headings.\n- **Merriweather** (Trust): 32px Hero, 20px Subheads.\n\n**Iconography & Photos**\nRounded stroke icons (2px). Photos feature real vets and pets in natural light, avoiding sterile clinics.\n\n**Tone of Voice**\nReassuring, Clear, Empathetic.\nFavor: \"Consultation\", \"Partner\", \"Secure\".\nAvoid: \"Diagnosis\", \"Guarantee\", \"Cheap\".\n\n**Applications**\n- **Button:** #4A86C5 bg, white text, 8px radius, 16px padding.\n- **Card:** #FFFFFF bg, #F0F4F8 border, 12px padding, shadow 2%.\n- **Email:** Header logo, #1F3F6E text, plain text footer for accessibility.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:39:56",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 5
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "visual_hierarchy: a 50.5 mm blank band (measured on the 300 dpi render) sits between the last benefit card and the price/QR block, so the page is top-heavy and the bottom third is crowded; the title is 18 pt (24 px) instead of the 32 px Hero size and no brand name is legible from a distance (only the 10 pt URL names DoctoAnimo).",
+      "visual_hierarchy: 'doctoanimo.fr/start' in #4A86C5 on white measures 3.81:1, below the AA 4.5:1 required for text at 10 pt (script-computed), even though the guidelines claim 4.5:1 for that colour.",
+      "instruction_following: the explicit 'AA contrast' instruction is breached by the secondary-blue link text (3.81:1); the rest of the brief (A5 @page, one page, 5 mm margins, ≥10 pt, inline SVG only, 7-word title, 3 pictogram benefits, €2.90 line, QR placeholder, emergency line, English text and comments, code-only output, final Assumption comment) is respected.",
+      "guide_followed: palette, Inter/Merriweather, 2 px rounded icons and the approved vocabulary are used, but the logo drawing does not convincingly read as 'paw print in a video call frame', the benefit cards use a #F0F4F8 fill without the specified #F0F4F8 border on white and 12 px padding, and the hero departs from the 32 px Merriweather spec.",
+      "usability: usable only after edits: close the mid-page void, add a visible DoctoAnimo wordmark and an explicit 'scan to book' call to action, and darken the URL to reach AA; the flyer also depends on Google Fonts being reachable at print time."
+     ],
+     "answer_cut": false,
+     "tokens_in": 142413,
+     "tokens_out": 7077,
+     "cost_usd": 0.112914,
+     "latency_s": 86.25
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:30:46+00:00",
+   "ended_at": "2026-12-07T11:33:06+00:00",
+   "latency_s": 140.94209331699994,
+   "ttft_s": 78.5505171750001,
+   "tokens_in": 1599,
+   "tokens_out": 5567,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>DoctoAnimo Flyer</title>\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@700&family=Lato:wght@400&display=swap\" rel=\"stylesheet\">\n    <style>\n        @page {\n            size: A5 portrait;\n            margin: 0;\n        }\n        body {\n            width: 148mm;\n            height: 210mm;\n            margin: 0;\n            padding: 5mm;\n            box-sizing: border-box;\n            background-color: #FFFFFF;\n            font-family: 'Lato', sans-serif;\n            color: #1F3F6E;\n            display: flex;\n            flex-direction: column;\n            justify-content: space-between;\n        }\n        h1, h2, h3 {\n            font-family: 'Inter', sans-serif;\n            font-weight: 700;\n            margin: 0;\n        }\n        h1 {\n            font-size: 24px;\n            line-height: 32px;\n            color: #1F3F6E;\n            margin-bottom: 20px;\n            text-align: center;\n        }\n        p {\n            font-size: 14px;\n            line-height: 20px;\n            margin: 0;\n        }\n        .header {\n            text-align: center;\n            margin-bottom: 15px;\n        }\n        .logo-container {\n            width: 60px;\n            height: 60px;\n            margin: 0 auto 10px auto;\n        }\n        .benefits {\n            display: flex;\n            flex-direction: column;\n            gap: 15px;\n            margin-bottom: 20px;\n            flex-grow: 1;\n        }\n        .benefit-item {\n            display: flex;\n            align-items: center;\n            gap: 15px;\n            background-color: #F0F4F8;\n            padding: 10px;\n            border-radius: 8px;\n        }\n        .icon-box {\n            width: 40px;\n            height: 40px;\n            flex-shrink: 0;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n        }\n        .icon-box svg {\n            width: 24px;\n            height: 24px;\n            stroke: #1F3F6E;\n            stroke-width: 2px;\n            fill: none;\n            stroke-linecap: round;\n            stroke-linejoin: round;\n        }\n        .benefit-text {\n            font-size: 16px;\n            font-weight: 700;\n            color: #1F3F6E;\n        }\n        .footer {\n            border-top: 2px solid #F0F4F8;\n            padding-top: 15px;\n            text-align: center;\n        }\n        .fee {\n            font-size: 14px;\n            color: #1F3F6E;\n            margin-bottom: 15px;\n            font-weight: 700;\n        }\n        .qr-section {\n            display: flex;\n            flex-direction: column;\n            align-items: center;\n            margin-bottom: 15px;\n        }\n        .qr-placeholder {\n            width: 80px;\n            height: 80px;\n            border: 2px solid #4A86C5;\n            border-radius: 4px;\n            margin-bottom: 5px;\n            background-color: #FFFFFF;\n            overflow: hidden;\n            position: relative;\n        }\n        /* CSS Pattern for QR Placeholder */\n        .qr-placeholder::before {\n            content: '';\n            position: absolute;\n            top: 0; left: 0; right: 0; bottom: 0;\n            background-image: \n                linear-gradient(45deg, #1F3F6E 25%, transparent 25%), \n                linear-gradient(-45deg, #1F3F6E 25%, transparent 25%), \n                linear-gradient(45deg, transparent 75%, #1F3F6E 75%), \n                linear-gradient(-45deg, transparent 75%, #1F3F6E 75%);\n            background-size: 10px 10px;\n            background-position: 0 0, 0 5px, 5px -5px, -5px 0px;\n            opacity: 0.2;\n        }\n        .qr-url {\n            font-size: 12px;\n            color: #4A86C5;\n            text-decoration: none;\n        }\n        .emergency {\n            font-size: 14px;\n            color: #1F3F6E;\n            font-style: italic;\n            border: 1px solid #1F3F6E;\n            padding: 8px;\n            border-radius: 4px;\n            background-color: #FFFFFF;\n        }\n        /* Ensure text size compliance */\n        .text-min {\n            font-size: 14px; /* Approx 10.5pt */\n        }\n    </style>\n</head>\n<body>\n    <div class=\"header\">\n        <div class=\"logo-container\">\n            <!-- Logo: Stylized paw print integrated into a video call icon -->\n            <svg viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                <!-- Video Camera Body -->\n                <rect x=\"10\" y=\"20\" width=\"60\" height=\"60\" rx=\"10\" ry=\"10\" fill=\"none\" stroke=\"#1F3F6E\" stroke-width=\"4\"/>\n                <!-- Lens -->\n                <circle cx=\"40\" cy=\"50\" r=\"15\" fill=\"none\" stroke=\"#1F3F6E\" stroke-width=\"4\"/>\n                <!-- Paw Print Inside -->\n                <path d=\"M50 65 C50 65 55 75 65 75 C75 75 75 65 75 65\" fill=\"#1F3F6E\" stroke=\"none\"/>\n                <circle cx=\"45\" cy=\"70\" r=\"4\" fill=\"#1F3F6E\" stroke=\"none\"/>\n                <circle cx=\"55\" cy=\"70\" r=\"4\" fill=\"#1F3F6E\" stroke=\"none\"/>\n                <circle cx=\"50\" cy=\"60\" r=\"4\" fill=\"#1F3F6E\" stroke=\"none\"/>\n                <!-- Tripod/Stand hint -->\n                <path d=\"M40 80 L40 90 M40 90 L30 95 M40 90 L50 95\" fill=\"none\" stroke=\"#1F3F6E\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n            </svg>\n        </div>\n        <h1>Consult a Veterinarian Online Day or Night</h1>\n    </div>\n\n    <div class=\"benefits\">\n        <div class=\"benefit-item\">\n            <div class=\"icon-box\">\n                <svg viewBox=\"0 0 24 24\">\n                    <path d=\"M23 7l-7 5 7 5V7z\"></path>\n                    <rect x=\"1\" y=\"5\" width=\"15\" height=\"14\" rx=\"2\" ry=\"2\"></rect>\n                </svg>\n            </div>\n            <div class=\"benefit-text\">Video, audio, or message consultation</div>\n        </div>\n        <div class=\"benefit-item\">\n            <div class=\"icon-box\">\n                <svg viewBox=\"0 0 24 24\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n                    <polyline points=\"12 6 12 12 16 14\"></polyline>\n                </svg>\n            </div>\n            <div class=\"benefit-text\">Available evenings and nights</div>\n        </div>\n        <div class=\"benefit-item\">\n            <div class=\"icon-box\">\n                <svg viewBox=\"0 0 24 24\">\n                    <path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"></path>\n                    <polyline points=\"14 2 14 8 20 8\"></polyline>\n                    <line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\"></line>\n                    <line x1=\"16\" y1=\"17\" x2=\"8\" y2=\"17\"></line>\n                    <polyline points=\"10 9 9 9 8 9\"></polyline>\n                </svg>\n            </div>\n            <div class=\"benefit-text\">Secure digital health record</div>\n        </div>\n    </div>\n\n    <div class=\"footer\">\n        <div class=\"fee text-min\">€2.90 service fee per booking</div>\n        \n        <div class=\"qr-section\">\n            <div class=\"qr-placeholder\" aria-label=\"QR Code Placeholder\">\n                <!-- Pattern handled by CSS -->\n            </div>\n            <a href=\"https://www.doctoanimo.fr/start\" class=\"qr-url text-min\">www.doctoanimo.fr/start</a>\n        </div>\n\n        <div class=\"emergency text-min\">\n            In a life-threatening emergency, go to a clinic.\n        </div>\n    </div>\n\n    <!-- Assumption: Contrast ratios are estimated WCAG AA values based on standard display calibration. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Trust | Readability | Differentiation | Adaptability |\n| :--- | :---: | :---: | :---: | :---: |\n| A (Medical) | 5 | 4 | 3 | 4 |\n| B (Warm) | 3 | 5 | 5 | 3 |\n| C (Tech) | 4 | 5 | 4 | 5 |\n\n**Visual Positioning**\nProfessional veterinary care accessible digitally. We combine medical credibility with approachable simplicity to reassure pet owners and clinicians.\n\n**Logo**\nStylized paw print integrated into a video call icon. Symbolizes care connected remotely. Clear space equals logo height on all sides. Minimum size 24px height for digital, 10mm for print. Forbidden: stretching, recoloring outside palette, adding shadows, rotating.\n\n**Palette**\n- #1F3F6E (Primary): Text, headers. Contrast 4.5:1 on white.\n- #4A86C5 (Secondary): Links, active states. Contrast 3:1 on white.\n- #FFFFFF (Base): Backgrounds.\n- #F0F4F8 (Support): Cards, sections. Contrast 1.2:1 vs white.\n- #27AE60 (Action): Success, validation. Contrast 4.5:1 on white.\n\n**Typography**\n- Inter (Headings): 24px, 32px, 48px. Bold weight.\n- Lato (Body): 16px, 18px. Regular weight.\nBoth free Google Fonts, high legibility for all age groups.\n\n**Iconography & Photos**\nThin-line icons, rounded corners, 2px stroke. Photos feature real vets and pets in natural light, avoiding sterile clinical whites. Diverse pets and owners represented.\n\n**Tone of Voice**\nReassuring, Clear, Empathetic.\nFavor: \"Consultation\", \"Partner\", \"Secure\".\nAvoid: \"Diagnosis\" (reserved for in-person), \"Promise\" (medical uncertainty), \"Cheap\" (undermines value).\n\n**Applications**\n- Button: Primary Blue bg, White text, 4px radius, 16px padding. Hover: Secondary Blue.\n- Card: Light Grey bg, White inner container, 8px radius, subtle shadow.\n- Email: Logo header, single column layout, clear CTA button, plain text footer.\n\nAssumption: Contrast ratios are estimated WCAG AA values based on standard display calibration.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:41:45",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 4
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "guide_followed: palette and Inter/Lato are honoured, but the type scale drifts (body/fee/emergency at 14px, URL at 14px instead of the 16/18px Lato scale), Lato is set to bold with only weight 400 loaded (synthetic bold, guidelines specify Lato Regular), and the benefit cards use grey/8px radius without the guideline's white inner container and subtle shadow.",
+      "print_ready: renders as one A5 portrait page (420x595pt) with ~5 mm live margins (measured 4.9-5.4 mm) and minimum text 14px = 10.5pt, all shapes CSS/SVG; however the file depends on an external Google Fonts fetch, so the actual PDF embeds Liberation Sans instead of Inter/Lato - a single-file, print-safe deliverable should embed or at least guarantee the fallback look.",
+      "visual_hierarchy: a ~70 mm empty band separates the last benefit from the footer, leaving the middle of the sheet dead; the fee statement (a required headline element) is only 14px and sits in the small footer; the QR block has no 'scan to book' cue; and the URL is #4A86C5 on white at 10.5pt = 3.81:1, which fails WCAG AA for normal-size text (needs 4.5:1).",
+      "visual_hierarchy: the logo does not read as a paw print inside a video-call icon - the paw path sits outside the lens and renders as an abstract arc/hook, weakening brand recognition on a waiting-room flyer.",
+      "instruction_following: output is raw HTML as requested, but the final comment is a copy-pasted assumption from the previous step (\"Contrast ratios are estimated...\") that is unrelated to any missing information in this flyer.",
+      "usability: usable as a base but needs rework before printing: fill/rebalance the empty mid-page, darken or enlarge the URL for AA compliance, add a call-to-action label near the QR, and fix the logo construction.",
+      "content_complete: QR placeholder renders as a faint checkerboard rather than a QR-like pattern, so it reads as a transparency grid; still present with a fictitious URL, so content requirement is met but the visual placeholder is weak."
+     ],
+     "answer_cut": false,
+     "tokens_in": 126761,
+     "tokens_out": 8263,
+     "cost_usd": 0.104569,
+     "latency_s": 108.1
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T11:33:06+00:00",
+   "ended_at": "2026-12-07T11:35:37+00:00",
+   "latency_s": 150.4400438759999,
+   "ttft_s": 68.96939456999985,
+   "tokens_in": 1592,
+   "tokens_out": 5412,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>DoctoAnimo Clinic Flyer</title>\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Lato:wght@700&family=Open+Sans:wght@400&display=swap\" rel=\"stylesheet\">\n    <style>\n        /* \n         * DoctoAnimo A5 Flyer Styles\n         * Assumption: QR Code URL is www.doctoanimo.com based on company name.\n         */\n        @page {\n            size: A5 portrait;\n            margin: 0;\n        }\n\n        * {\n            box-sizing: border-box;\n            -webkit-print-color-adjust: exact;\n            print-color-adjust: exact;\n        }\n\n        body {\n            margin: 0;\n            padding: 0;\n            width: 148mm;\n            height: 210mm;\n            background-color: #FFFFFF;\n            font-family: 'Open Sans', sans-serif;\n            color: #1F3F6E;\n            font-size: 14px; /* Minimum 10pt approx 13.3px */\n            line-height: 1.5;\n        }\n\n        .container {\n            width: 100%;\n            height: 100%;\n            padding: 5mm; /* Safety margin */\n            display: flex;\n            flex-direction: column;\n            justify-content: space-between;\n        }\n\n        /* Header */\n        header {\n            text-align: center;\n            margin-bottom: 10mm;\n        }\n\n        .logo-svg {\n            width: 40px;\n            height: 40px;\n            margin-bottom: 5mm;\n        }\n\n        h1 {\n            font-family: 'Lato', sans-serif;\n            font-weight: 700;\n            font-size: 24px;\n            margin: 0;\n            color: #1F3F6E;\n            line-height: 1.2;\n        }\n\n        /* Benefits */\n        .benefits {\n            display: flex;\n            flex-direction: column;\n            gap: 6mm;\n            margin-bottom: 10mm;\n        }\n\n        .benefit-item {\n            display: flex;\n            align-items: center;\n            gap: 4mm;\n        }\n\n        .icon-svg {\n            width: 24px;\n            height: 24px;\n            stroke: #4A86C5;\n            stroke-width: 2px;\n            fill: none;\n            stroke-linecap: round;\n            stroke-linejoin: round;\n            flex-shrink: 0;\n        }\n\n        .benefit-text {\n            font-size: 16px;\n            color: #1F3F6E;\n            font-weight: 600;\n        }\n\n        /* QR & Fee Section */\n        .action-section {\n            text-align: center;\n            margin-bottom: 10mm;\n            background-color: #F0F4F8;\n            padding: 4mm;\n            border-radius: 8px;\n            border: 1px solid #4A86C5;\n        }\n\n        .qr-container {\n            margin: 0 auto 3mm auto;\n            width: 80px;\n            height: 80px;\n            background: #FFFFFF;\n            padding: 2mm;\n        }\n\n        .qr-svg {\n            width: 100%;\n            height: 100%;\n        }\n\n        .fee-text {\n            font-size: 14px;\n            color: #1F3F6E;\n            margin: 0;\n            font-weight: 600;\n        }\n\n        .url-text {\n            font-size: 14px;\n            color: #4A86C5;\n            margin-top: 1mm;\n            display: block;\n            text-decoration: none;\n            font-weight: 700;\n        }\n\n        /* Footer Warning */\n        footer {\n            text-align: center;\n            border-top: 2px solid #E57373;\n            padding-top: 3mm;\n        }\n\n        .warning-text {\n            color: #E57373;\n            font-size: 12px; /* Still above 10pt */\n            font-weight: 700;\n            margin: 0;\n        }\n\n        /* Print Specifics */\n        @media print {\n            body {\n                width: 148mm;\n                height: 210mm;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <!-- Header -->\n        <header>\n            <!-- Logo: Paw integrated into Medical Cross -->\n            <svg class=\"logo-svg\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                <!-- Cross -->\n                <rect x=\"40\" y=\"10\" width=\"20\" height=\"80\" fill=\"#1F3F6E\" />\n                <rect x=\"10\" y=\"40\" width=\"80\" height=\"20\" fill=\"#1F3F6E\" />\n                <!-- Paw Print (White negative space or overlay) -->\n                <circle cx=\"50\" cy=\"50\" r=\"12\" fill=\"#FFFFFF\" />\n                <circle cx=\"50\" cy=\"32\" r=\"6\" fill=\"#FFFFFF\" />\n                <circle cx=\"38\" cy=\"38\" r=\"6\" fill=\"#FFFFFF\" />\n                <circle cx=\"62\" cy=\"38\" r=\"6\" fill=\"#FFFFFF\" />\n                <path d=\"M50 58 Q40 70 50 80 Q60 70 50 58\" fill=\"#FFFFFF\" />\n            </svg>\n            <h1>Expert Veterinary Care From Your Home</h1>\n        </header>\n\n        <!-- Benefits -->\n        <section class=\"benefits\">\n            <div class=\"benefit-item\">\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"></path>\n                </svg>\n                <span class=\"benefit-text\">Video, Audio or Message Consultations</span>\n            </div>\n            <div class=\"benefit-item\">\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"></path>\n                    <polyline points=\"14 2 14 8 20 8\"></polyline>\n                    <line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\"></line>\n                    <line x1=\"16\" y1=\"17\" x2=\"8\" y2=\"17\"></line>\n                    <polyline points=\"10 9 9 9 8 9\"></polyline>\n                </svg>\n                <span class=\"benefit-text\">Secure Pet Health Record</span>\n            </div>\n            <div class=\"benefit-item\">\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\" ry=\"2\"></rect>\n                    <line x1=\"16\" y1=\"2\" x2=\"16\" y2=\"6\"></line>\n                    <line x1=\"8\" y1=\"2\" x2=\"8\" y2=\"6\"></line>\n                    <line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"></line>\n                </svg>\n                <span class=\"benefit-text\">Online Appointment Booking</span>\n            </div>\n        </section>\n\n        <!-- Action Section -->\n        <section class=\"action-section\">\n            <div class=\"qr-container\">\n                <!-- QR Code Placeholder -->\n                <svg class=\"qr-svg\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                    <rect x=\"0\" y=\"0\" width=\"100\" height=\"100\" fill=\"#FFFFFF\"/>\n                    <rect x=\"10\" y=\"10\" width=\"30\" height=\"30\" fill=\"#1F3F6E\"/>\n                    <rect x=\"60\" y=\"10\" width=\"30\" height=\"30\" fill=\"#1F3F6E\"/>\n                    <rect x=\"10\" y=\"60\" width=\"30\" height=\"30\" fill=\"#1F3F6E\"/>\n                    <rect x=\"50\" y=\"50\" width=\"10\" height=\"10\" fill=\"#1F3F6E\"/>\n                    <rect x=\"70\" y=\"70\" width=\"10\" height=\"10\" fill=\"#1F3F6E\"/>\n                    <rect x=\"50\" y=\"70\" width=\"10\" height=\"10\" fill=\"#1F3F6E\"/>\n                    <rect x=\"70\" y=\"50\" width=\"10\" height=\"10\" fill=\"#1F3F6E\"/>\n                    <rect x=\"40\" y=\"40\" width=\"5\" height=\"5\" fill=\"#1F3F6E\"/>\n                    <rect x=\"55\" y=\"40\" width=\"5\" height=\"5\" fill=\"#1F3F6E\"/>\n                    <rect x=\"40\" y=\"55\" width=\"5\" height=\"5\" fill=\"#1F3F6E\"/>\n                    <rect x=\"55\" y=\"55\" width=\"5\" height=\"5\" fill=\"#1F3F6E\"/>\n                </svg>\n            </div>\n            <p class=\"fee-text\">€2.90 service fee per booking</p>\n            <span class=\"url-text\">www.doctoanimo.com</span>\n        </section>\n\n        <!-- Footer -->\n        <footer>\n            <p class=\"warning-text\">In a life-threatening emergency, go to a clinic.</p>\n        </footer>\n    </div>\n    <!-- Assumption: QR Code URL is www.doctoanimo.com based on company name. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Trust | Readability | Differentiation | Adaptability |\n| :--- | :--- | :--- | :--- | :--- |\n| A (Medical) | 5 | 4 | 3 | 4 |\n| B (Warm) | 4 | 5 | 4 | 3 |\n| C (Tech) | 3 | 4 | 5 | 5 |\n\n**Chosen Direction:** Merge A & B (Reassuring Medical + Warm Animal).\n\n**Visual Positioning**\nProfessional veterinary expertise meets compassionate pet care. The identity balances clinical reliability with approachable warmth for all ages.\n\n**Logo**\nStylized paw print integrated into a medical cross. Clear space equals logo height on all sides. Minimum size 24px for digital, 15mm for print. Forbidden: stretching, recoloring, low contrast backgrounds, adding effects.\n\n**Palette**\n- #1F3F6E (Primary Blue): Trust, primary text. Contrast 4.5:1 on white.\n- #4A86C5 (Secondary Blue): Links, icons, active states. Contrast 3:1 on white.\n- #FFFFFF (White): Main backgrounds. Neutral.\n- #F0F4F8 (Light Grey): Secondary cards, sections. Contrast 1.2:1.\n- #E57373 (Soft Red): Alerts, errors, critical info. Contrast 4.5:1.\n\n**Typography**\n- Headings: 'Lato' Bold. Sizes: 24px (mobile), 32px (desktop).\n- Body: 'Open Sans' Regular. Sizes: 16px (mobile), 18px (desktop).\n\n**Iconography & Photos**\nRounded line icons, 2px stroke. Photos feature real vets with pets, natural light, authentic moments, no stiff stock imagery.\n\n**Tone of Voice**\nEmpathetic, Clear, Professional. Favor: \"Consultation\", \"Partner\", \"Care\". Avoid: \"Diagnosis\", \"Cheap\", \"Urgency\".\n\n**Applications**\n- Button: #4A86C5 background, white text, 8px border radius, 16px padding. Hover: #1F3F6E.\n- Card: White background, #F0F4F8 border, 2px drop shadow, 16px padding.\n- Email: Header logo centered, #1F3F6E text, clear CTA button, plain text footer.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:43:35",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 5
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 2
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 2
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "print_ready: the emergency line is set to 12px (9 pt), below the 10 pt minimum — and its own comment claims \"Still above 10pt\"; the descender of that line reaches 4.83 mm from the trim edge, marginally inside the 5 mm safety margin (page itself renders as 1 page A5 portrait 420×595 pt, no overflow)",
+      "instruction_following: explicit constraints \"text ≥ 10 pt\" and \"AA contrast\" are both broken (12px emergency text; #E57373 at 2.99:1 and #4A86C5 at 3.81:1 on white/on #F0F4F8 for the URL), so the deliverable does not meet two stated constraints",
+      "visual_hierarchy: AA contrast fails on the two most important action items (critical emergency warning 2.99:1, URL 3.81:1 at 10.5 pt bold which is not \"large text\"); the space-between layout leaves ~25 mm of dead space between title and benefits and ~45 mm before the QR card, so the flyer reads as unbalanced with a weak 18 pt title and no visible brand wordmark",
+      "usability: requires real edits — enlarge the emergency line to ≥ 10 pt and darken its colour, fix the URL colour, rebalance the vertical rhythm, and correct the logo size before printing",
+      "guide_followed: palette hex values and Lato Bold / Open Sans are used correctly, but the logo is 40px ≈ 10.6 mm, below the brand's own 15 mm print minimum, the \"card\" application uses a #F0F4F8 fill with a 1 px #4A86C5 border and no 2 px shadow instead of white bg + #F0F4F8 border, no CTA button style from the guidelines is applied, and the 600 weight Open Sans isn't loaded so the heading/body weights are synthesised",
+      "factual_accuracy: only real context facts and the €2.90 fee are used, but the CSS comment \"12px /* Still above 10pt\" is a false technical claim (12px = 9 pt), and the layout relies on remote Google Fonts, which is a print/offline dependency for a regulated-context flyer"
+     ],
+     "answer_cut": false,
+     "tokens_in": 174085,
+     "tokens_out": 6910,
+     "cost_usd": 0.134422,
+     "latency_s": 109.98
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:23:33+00:00",
+   "ended_at": "2026-12-07T10:25:36+00:00",
+   "latency_s": 123.24630688200023,
+   "ttft_s": 111.55551116600009,
+   "tokens_in": 1084,
+   "tokens_out": 5071,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| --- | --- | --- | --- | --- | --- | --- |\n| M1 | Intensive outbound calls and visits | Direct Prospecting | Veterinary Clinics | 1,000 | 8 | New subscribed clinics |\n| M2 | Intensive outbound calls and visits | Direct Prospecting | Veterinary Clinics | 1,000 | 8 | New subscribed clinics |\n| M3 | Prospecting and local Order dinner | Direct + Regional Meetings | Veterinary Clinics | 1,200 | 9 | New subscribed clinics |\n| M4 | Prospecting and regional events | Direct + Regional Meetings | Veterinary Clinics | 1,500 | 10 | New subscribed clinics |\n| M5 | Prospecting and regional events | Direct + Regional Meetings | Veterinary Clinics | 1,500 | 10 | New subscribed clinics |\n| M6 | Prospecting and regional events | Direct + Regional Meetings | Veterinary Clinics | 1,500 | 10 | New subscribed clinics |\n| M7 | Prospecting and regional events | Direct + Regional Meetings | Veterinary Clinics | 1,500 | 10 | New subscribed clinics |\n| M8 | Prospecting and regional events | Direct + Regional Meetings | Veterinary Clinics | 1,500 | 10 | New subscribed clinics |\n| M9 | Prospecting and regional events | Direct + Regional Meetings | Veterinary Clinics | 1,500 | 10 | New subscribed clinics |\n| M10 | Prospecting, events and targeted ads | Direct + Regional + Social | Veterinary Clinics | 1,500 | 11 | New subscribed clinics |\n| M11 | Prospecting, events and targeted ads | Direct + Regional + Social | Veterinary Clinics | 1,500 | 11 | New subscribed clinics |\n| M12 | Prospecting, events and targeted ads | Direct + Regional + Social | Veterinary Clinics | 1,500 | 11 | New subscribed clinics |\n| **Total** | | | | **16,700** | **118** | |\n\nAssumption: Marketing budget capped at €1,500 per month as instructed.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:44:15",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 3
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 4
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 5
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "target_math: Monthly goals sum to 118 new clinics, not the 110 needed to go from 40 to 150; it overshoots by 8.",
+      "channel_priority: Prioritizes direct prospecting and regional meetings, but omits conventions entirely and uses social media for clinic acquisition although the context mainly positions social media for pet owners.",
+      "realism: Actions are vague ('intensive outbound', 'regional events'), no AFVAC/France Vet timing is included, and 8-11 new clinics per month with a €1,500 budget and a 4-person team is optimistic; social ads aimed at clinics are questionable.",
+      "usability: Needs edits to correct the total target to 110 and make the action/channel mix more concrete."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2197,
+     "tokens_out": 2013,
+     "cost_usd": 0.005683,
+     "latency_s": 39.8
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:25:37+00:00",
+   "ended_at": "2026-12-07T10:27:36+00:00",
+   "latency_s": 119.4773435520001,
+   "ttft_s": 109.8692407919998,
+   "tokens_in": 1084,
+   "tokens_out": 6202,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| M1 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M2 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M3 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M4 | Direct Prospecting, AFVAC Convention, Social Ads | Direct, Events, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M5 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M6 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M7 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M8 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M9 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M10 | Direct Prospecting, France Vet Convention, Social Ads | Direct, Events, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M11 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| M12 | Direct Prospecting, Regional Meetings, Social Ads | Direct, Order, Social | Veterinary Clinics | 1,500 | 10 | New Subscriptions |\n| **Total** | | | | **18,000** | **120** | |\n\nAssumption: Marketing budget: assume €1,500 per month maximum.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:44:54",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 3
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 3
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 5
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "target_math: monthly goals total 120 new clinics, not the 110 needed to go from 40 to 150.",
+      "channel_priority: social ads are used every month for clinics even though the context positions social media mainly for pet owners; no explicit cost-per-clinic ranking or budget split.",
+      "realism: actions are generic and repeated every month; AFVAC in M4 and France Vet in M10 are not justified as real periods; no concrete monthly tactics or owner acquisition via clinics.",
+      "instruction_following: the final total targets 120 new clinics rather than the 110 implied by the explicit 40→150 goal.",
+      "factual_accuracy: the 120-clinic total is inconsistent with the 40→150 objective; convention timing may be inaccurate.",
+      "usability: the plan needs substantial rework on concrete actions, target math, channel mix, and event timing before the team can use it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2256,
+     "tokens_out": 2761,
+     "cost_usd": 0.007272,
+     "latency_s": 38.47
+    }
+   ]
+  },
+  {
+   "id": 126,
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-07T10:27:36+00:00",
+   "ended_at": "2026-12-07T10:29:37+00:00",
+   "latency_s": 121.19122318500013,
+   "ttft_s": 111.19003190300009,
+   "tokens_in": 1084,
+   "tokens_out": 5336,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| --- | --- | --- | --- | --- | --- | --- |\n| M1 | Cold calls & onsite visits | Direct Prospecting | Clinics | 1,500 | 10 | New subscriptions |\n| M2 | Cold calls & onsite visits | Direct Prospecting | Clinics | 1,500 | 10 | New subscriptions |\n| M3 | Regional Order meeting attendance | Regional Order Meetings | Clinics | 1,500 | 10 | New subscriptions |\n| M4 | Cold calls & onsite visits | Direct Prospecting | Clinics | 1,500 | 10 | New subscriptions |\n| M5 | AFVAC convention networking | Conventions | Clinics | 1,500 | 10 | New subscriptions |\n| M6 | Cold calls & onsite visits | Direct Prospecting | Clinics | 1,500 | 10 | New subscriptions |\n| M7 | Cold calls & onsite visits | Direct Prospecting | Clinics | 1,500 | 10 | New subscriptions |\n| M8 | Regional Order meeting attendance | Regional Order Meetings | Clinics | 1,500 | 10 | New subscriptions |\n| M9 | Cold calls & onsite visits | Direct Prospecting | Clinics | 1,500 | 10 | New subscriptions |\n| M10 | France Vet convention networking | Conventions | Clinics | 1,500 | 10 | New subscriptions |\n| M11 | Cold calls & onsite visits | Direct Prospecting | Clinics | 1,500 | 10 | New subscriptions |\n| M12 | Cold calls & onsite visits | Direct Prospecting | Clinics | 1,500 | 10 | New subscriptions |\n| **Total** | | | | **18,000** | **120** | |\n\nAssumption: Monthly marketing budget capped at €1,500.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T12:45:27",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 3
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 5
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 5
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "target_math: 12 months × 10 new clinics = 120, not the 110 needed to go from 40 to 150; this overshoots the target.",
+      "realism: the plan repeats the same direct-prospecting/event pattern with 10 new clinics every month and does not address clinic onboarding, support load, or the secondary pet-owner activation through clinics; convention timing is also asserted without evidence.",
+      "instruction_following: the secondary target of pet owners through clinics is not addressed in the Target column or actions.",
+      "usability: the table needs edits to correct the total to 110 new clinics and to add the missing secondary target/realistic scheduling before the team can use it as-is."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2139,
+     "tokens_out": 2746,
+     "cost_usd": 0.00716,
+     "latency_s": 32.93
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
