@@ -8,8 +8,11 @@ How a score is computed (so that a model tested on many easy prompts does not be
   1. score of one answer = mean of its criterion scores (1-5) in the latest grade of the chosen judge;
      with "all judges", the mean of the latest grade of each judge that graded it;
   2. score of one prompt = mean of the answers of that prompt (repetitions, machines);
-  3. score of a model = mean of its prompt scores. The margin (±) is the 95 % interval of that mean
-     (1.96 × standard deviation ÷ √prompts): two models whose intervals overlap are not really apart.
+  3. raw score of a model = mean of its prompt scores. The margin (±) is the 95 % interval of that mean
+     (1.96 × standard deviation ÷ √prompts): two models whose intervals overlap are not really apart;
+  4. the score that RANKS the models is the adjusted one of app/strengths.py (same as the Overview): gap vs the other
+     models on the same tasks, weighted per department and shrunk when few prompts were graded. It also gives the
+     tags and the gaps per department and per criterion (see docs/DATA_SCIENCE.md).
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ from statistics import mean, median, pstdev
 
 from fastapi import APIRouter
 
+from .. import strengths
 from ..config import load_evaluation, load_prompts
 from ..judge import load_judges
 from ..state import settings
@@ -83,8 +87,11 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
     for r in runs:
         groups.setdefault((r["model"], r["harness"]), []).append(r)
     out = []
+    pool = []  # graded answers, for the adjusted score and the tags (app/strengths.py)
     for (model, harness), rs in groups.items():
         graded = [(r, g) for r in rs if (g := _grade(r, judge)) and (common_ids is None or r["prompt_id"] in common_ids)]
+        pool += [{"config": f"{model}|{harness}", "prompt_id": r["prompt_id"], "domain": domain_of.get(r["prompt_id"], "?"),
+                  "judge": {"scores": g["scores"]}} for r, g in graded]
         by_prompt: dict[str, list[float]] = {}
         for r, g in graded:
             by_prompt.setdefault(r["prompt_id"], []).append(g["score"])
@@ -119,10 +126,19 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             "local": ":" in model or any(r.get("vram_mb") is not None or r.get("ram_model_mb") is not None for r in rs),
             "origin": meta.get("origin"), "maker": meta.get("maker"),
         })
+    adj = strengths.compute(pool, list(dict.fromkeys(p["domain"] for p in prompts)), _common_criteria())
+    for e in out:
+        a = adj.get(f"{e['model']}|{e['harness']}")
+        e["raw_score"] = e["score"]
+        e["score"] = a["score"] if a else None
+        e["tags"] = a["tags"] if a else []
+        e["missing"] = a["missing"] if a else []
+        e["domain_gaps"] = a["domains"] if a else {}
+        e["skill_gaps"] = a["skills"] if a else {}
     total = len(common_ids) if common_ids is not None else len(prompts)
     for e in out:
         e["provisional"] = e["score"] is not None and e["prompts"] < PROVISIONAL_SHARE * total
-    out.sort(key=lambda e: (e["score"] is None, e["provisional"], -(e["score"] or 0), e["model"]))
+    out.sort(key=lambda e: (e["score"] is None, -(e["score"] or 0), e["model"]))
     rank = 0
     for e in out:
         if e["score"] is not None:
@@ -191,6 +207,7 @@ def leaderboard(judge: str | None = None, common: int = 0):
         "judges": [{"id": j, "label": judges[j], "graded": sum(1 for r in runs if j in (r.get("grades") or {}))}
                    for j in used],
         "criteria": [{"id": c["id"], "label": c["label"]} for c in _common_criteria()],
+        "min_runs": strengths.MIN_RUNS,
         "domains": list(dict.fromkeys(p["domain"] for p in prompts)),
         "entries": entries,
         # Analysis: the same ranking judge by judge, and how far the judges agree.
