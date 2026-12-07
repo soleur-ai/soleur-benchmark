@@ -2,5 +2,16 @@
  "format": 1,
  "author": "Diwezha",
  "pc": "pc-831fac",
- "reviews": []
+ "reviews": [
+  {
+   "prompt_id": "eng-landing",
+   "model": "mistral-medium-3.5-128b",
+   "harness": "direct",
+   "pc": "pc-831fac",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "The judge have graded the emergency notice to 5, but it's a little bit hidden on the page (on others try the model haven't done that).\nAlso, the model didn't close the ```html fence, so we can't see the view of the page on the webapp.",
+   "updated_at": "2026-12-07T12:05:23+00:00"
+  }
+ ]
 }
