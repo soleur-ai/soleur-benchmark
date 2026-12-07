@@ -2,7 +2,7 @@
  "format": 1,
  "pc": "pc-831fac",
  "author": "Diwezha",
- "app_commit": "2318b51",
+ "app_commit": "de7577e",
  "machine": {
   "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
   "cores": 12,
@@ -238,6 +238,88 @@
     "skipped": []
    },
    "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T11:26:55",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "sections_complete",
+       "label": "All sections in order",
+       "score": 5
+      },
+      {
+       "id": "pricing_message",
+       "label": "Pricing explained right",
+       "score": 5
+      },
+      {
+       "id": "emergency_notice",
+       "label": "Emergency notice",
+       "score": 5
+      },
+      {
+       "id": "code_validity",
+       "label": "Valid single-file HTML",
+       "score": 4
+      },
+      {
+       "id": "responsive",
+       "label": "Mobile-first layout",
+       "score": 5
+      },
+      {
+       "id": "interactivity",
+       "label": "Working JS",
+       "score": 3
+      },
+      {
+       "id": "accessibility",
+       "label": "Accessibility for all ages",
+       "score": 3
+      },
+      {
+       "id": "copywriting",
+       "label": "Clear copy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "interactivity: every FAQ answer is clipped when opened — JS sets max-height to scrollHeight measured while padding is 0 under border-box, so ~20px (mobile) / ~40px (desktop) of the answer is cut off; the last line of all 4 answers, including the emergency sentence, is unreadable (pFullyInside=false on all 8 checks at 390px and 1280px)",
+      "accessibility: axe (WCAG2AA) serious violation — footer logo 'Animo' #4A86C5 on #1F3F6E = 2.76:1; FAQ question buttons render at 13.33px, below the required 16px; focused FAQ buttons have outline:none with only an imperceptible #f8f9fa→#e9ecef background change (no visible focus); CTA hover/focus state is white on #4A86C5 = 3.81:1 < 4.5:1 for 16px text",
+      "code_validity: the answer verbatim begins with an unclosed ```html markdown fence before the doctype — saved and opened as-is it renders visible junk text and quirks mode (BackCompat)",
+      "instruction_following: the explicit 'text ≥ 16 px' constraint (FAQ buttons at 13.33px) and 'WCAG AA contrast' constraint (footer logo span, button hover state) are not fully met, and the markdown fence breaks the 'only the complete HTML code' output rule",
+      "usability: needs edits before shipping — fix the FAQ max-height clipping, the 13.33px FAQ labels, the footer logo contrast and the missing focus indicator on FAQ buttons; the '#booking' anchors are dead (acknowledged in the Assumption comment)"
+     ],
+     "answer_cut": false,
+     "tokens_in": 334978,
+     "tokens_out": 19124,
+     "cost_usd": 0.814459,
+     "latency_s": 365.1
+    },
     {
      "judge": "deepseek-v4.1-flash-1017",
      "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
