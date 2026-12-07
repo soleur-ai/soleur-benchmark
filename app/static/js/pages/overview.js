@@ -253,6 +253,7 @@ function ovGap(r) {
   return x && x.n >= strengths.min_runs ? x : null;
 }
 
+const sign = x => (x > 0 ? "+" : "") + x;
 function ovTags(r) {
   const g = strengths && strengths.configs[`${r.model}|${r.harness}`];
   return g && g.tags.length
@@ -260,10 +261,10 @@ function ovTags(r) {
         g.tags
           .map(t => {
             const name = esc(ovCat(t.axis, t.id)),
-              txt = t.kind === "strength" ? T`Good: ${name}` : T`Weak: ${name}`;
+              txt = t.kind === "strength" ? T`Stronger: ${name}` : T`Weaker: ${name}`;
             return (
               `<span class="badge ${t.kind === "strength" ? "ok" : "err"}" ` +
-              `title="${T`${(t.gap > 0 ? "+" : "") + t.gap} point(s) vs the other models, ${t.n} answers`}">${txt}</span>`
+              `title="${T`${sign(t.rel)} point(s) vs its own average level (${sign(t.gap)} vs the other models), ${t.n} answers`}">${txt}</span>`
             );
           })
           .join("") +
