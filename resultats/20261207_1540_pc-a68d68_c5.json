@@ -1,0 +1,172 @@
+{
+ "format": 1,
+ "pc": "pc-a68d68",
+ "author": "Lydrownn",
+ "app_commit": "99e1a0a",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.2.8-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 5,
+  "name": "rapid test for glm (landing)",
+  "created_at": "2026-12-04T12:51:17+00:00",
+  "finished_at": "2026-12-07T15:40:30+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "gpt-oss-120b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "eng-landing"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "glm-5.3"
+  }
+ },
+ "runs": [
+  {
+   "id": 58,
+   "model": "gpt-oss-120b",
+   "harness": "direct",
+   "prompt_id": "eng-landing",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:51:18+00:00",
+   "ended_at": "2026-12-04T12:51:56+00:00",
+   "latency_s": 37.98813964599958,
+   "ttft_s": 8.045496280999942,
+   "tokens_in": 1114,
+   "tokens_out": 2763,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00209585,
+   "response": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<title>DoctoAnimo – Veterinary Teleconsultation</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<style>\n  :root{\n    --primary:#1F3F6E;\n    --secondary:#4A86C5;\n    --white:#FFFFFF;\n    --bg:#F5F7FA;\n    --text:#222222;\n    --max-width:1200px;\n  }\n  *{box-sizing:border-box;margin:0;padding:0;}\n  body{\n    font-family:system-ui,Arial,sans-serif;\n    line-height:1.5;\n    color:var(--text);\n    background:var(--bg);\n    font-size:16px;\n  }\n  a{color:inherit;text-decoration:none;}\n  button{\n    cursor:pointer;\n    font-size:1rem;\n    padding:.75rem 1.5rem;\n    border:none;\n    border-radius:4px;\n    background:var(--secondary);\n    color:var(--white);\n  }\n  button:hover, button:focus{background:#3a73a5;outline:2px solid var(--white);}\n  .container{max-width:var(--max-width);margin:auto;padding:1rem;}\n  header{\n    background:var(--primary);\n    color:var(--white);\n  }\n  .site-header{display:flex;justify-content:space-between;align-items:center;padding:1rem;}\n  .logo{font-size:1.25rem;font-weight:bold;}\n  .hero{\n    background:var(--secondary);\n    color:var(--white);\n    text-align:center;\n    padding:2rem 1rem;\n  }\n  .hero h1{font-size:1.75rem;margin-bottom:.5rem;}\n  .hero p{font-size:1rem;margin-bottom:1rem;}\n  .section{padding:2rem 1rem;}\n  .section h2{font-size:1.5rem;margin-bottom:1rem;text-align:center;}\n  .steps,.modes,.reassurance{display:flex;flex-direction:column;gap:1.5rem;}\n  .step,.mode,.reassure-item{background:var(--white);padding:1rem;border-radius:4px;box-shadow:0 2px 4px rgba(0,0,0,.1);}\n  .step h3,.mode h3,.reassure-item h3{font-size:1.125rem;margin-bottom:.5rem;}\n  .pricing{background:var(--primary);color:var(--white);text-align:center;padding:2rem 1rem;}\n  .pricing h2{margin-bottom:.5rem;}\n  .pricing p{margin-bottom:1rem;}\n  .faq .question{background:var(--white);border-radius:4px;margin-bottom:.5rem;}\n  .faq button{\n    width:100%;\n    text-align:left;\n    background:none;\n    color:var(--text);\n    padding:1rem;\n    font-size:1rem;\n    display:flex;\n    justify-content:space-between;\n    align-items:center;\n  }\n  .faq button:focus{outline:2px solid var(--secondary);}\n  .faq .answer{padding:0 1rem 1rem;display:none;}\n  footer{background:var(--primary);color:var(--white);text-align:center;padding:1rem;}\n  @media(min-width:768px){\n    .steps,.modes,.reassurance{flex-direction:row;}\n    .step,.mode,.reassure-item{flex:1;}\n    .hero h1{font-size:2.25rem;}\n    .hero p{font-size:1.125rem;}\n  }\n</style>\n</head>\n<body>\n<header>\n  <div class=\"site-header container\">\n    <div class=\"logo\">DoctoAnimo</div>\n    <button aria-label=\"Book a consultation\">Book</button>\n  </div>\n</header>\n\n<main>\n  <section class=\"hero\">\n    <div class=\"container\">\n      <h1>Veterinary Teleconsultations for Your Pet</h1>\n      <p>Fast, secure video, audio or message consultations with licensed veterinarians.</p>\n      <button aria-label=\"Book a consultation\">Book a Consultation</button>\n    </div>\n  </section>\n\n  <section class=\"how-it-works section\" id=\"how-it-works\">\n    <div class=\"container\">\n      <h2>How It Works</h2>\n      <div class=\"steps\">\n        <article class=\"step\">\n          <h3>1. Describe the Issue</h3>\n          <p>Fill a short form about your pet’s symptoms.</p>\n        </article>\n        <article class=\"step\">\n          <h3>2. Connect with a Vet</h3>\n          <p>Choose video, audio call or messaging and start the consultation.</p>\n        </article>\n        <article class=\"step\">\n          <h3>3. Get Advice or Referral</h3>\n          <p>Receive a treatment plan or be directed to an in‑person visit if needed.</p>\n        </article>\n      </div>\n    </div>\n  </section>\n\n  <section class=\"consultation-modes section\" id=\"modes\">\n    <div class=\"container\">\n      <h2>Consultation Modes</h2>\n      <div class=\"modes\">\n        <article class=\"mode\">\n          <h3>Video Call</h3>\n          <p>Live face‑to‑face with a veterinarian.</p>\n        </article>\n        <article class=\"mode\">\n          <h3>Audio Call</h3>\n          <p>Speak directly without video.</p>\n        </article>\n        <article class=\"mode\">\n          <h3>Message</h3>\n          <p>Send text, photos and receive written advice.</p>\n        </article>\n      </div>\n    </div>\n  </section>\n\n  <section class=\"reassurance section\" id=\"reassurance\">\n    <div class=\"container\">\n      <h2>Why Trust DoctoAnimo?</h2>\n      <div class=\"reassurance\">\n        <article class=\"reassure-item\">\n          <h3>Licensed Veterinarians</h3>\n          <p>All consultations are performed by fully licensed professionals.</p>\n        </article>\n        <article class=\"reassure-item\">\n          <h3>GDPR‑Compliant</h3>\n          <p>Your data is stored securely with explicit consent.</p>\n        </article>\n        <article class=\"reassure-item\">\n          <h3>HDS‑Certified Hosting</h3>\n          <p>Health data is hosted on a French HDS‑certified infrastructure.</p>\n        </article>\n      </div>\n    </div>\n  </section>\n\n  <section class=\"pricing section\" id=\"pricing\">\n    <div class=\"container\">\n      <h2>Pricing</h2>\n      <p>€2.90 service fee per booking.</p>\n      <p>The consultation price is set by the veterinarian.</p>\n      <p>We take 0% commission on the medical service.</p>\n      <p><strong>Note:</strong> In a life‑threatening emergency, go to a clinic immediately.</p>\n      <button aria-label=\"Book a consultation\">Book Now</button>\n    </div>\n  </section>\n\n  <section class=\"faq section\" id=\"faq\">\n    <div class=\"container\">\n      <h2>Frequently Asked Questions</h2>\n      <div class=\"question\">\n        <button aria-expanded=\"false\" aria-controls=\"answer1\">\n          How do I book a consultation?\n          <span aria-hidden=\"true\">▾</span>\n        </button>\n        <div id=\"answer1\" class=\"answer\" role=\"region\" aria-labelledby=\"question1\">\n          <p>Click the “Book” button, fill the pet’s details, choose a mode and confirm the €2.90 fee.</p>\n        </div>\n      </div>\n      <div class=\"question\">\n        <button aria-expanded=\"false\" aria-controls=\"answer2\">\n          What payment methods are accepted?\n          <span aria-hidden=\"true\">▾</span>\n        </button>\n        <div id=\"answer2\" class=\"answer\" role=\"region\">\n          <p>We accept major credit cards and secure online payments.</p>\n        </div>\n      </div>\n      <div class=\"question\">\n        <button aria-expanded=\"false\" aria-controls=\"answer3\">\n          Can I get a prescription?\n          <span aria-hidden=\"true\">▾</span>\n        </button>\n        <div id=\"answer3\" class=\"answer\" role=\"region\">\n          <p>Vets can issue electronic prescriptions where legally allowed.</p>\n        </div>\n      </div>\n      <div class=\"question\">\n        <button aria-expanded=\"false\" aria-controls=\"answer4\">\n          Is my pet’s data safe?\n          <span aria-hidden=\"true\">▾</span>\n        </button>\n        <div id=\"answer4\" class=\"answer\" role=\"region\">\n          <p>All data is stored on HDS‑certified servers and encrypted in transit.</p>\n        </div>\n      </div>\n    </div>\n  </section>\n</main>\n\n<footer>\n  <div class=\"container\">\n    © 2026 DoctoAnimo – All rights reserved.\n  </div>\n</footer>\n\n<script>\n  // Simple accordion functionality\n  document.querySelectorAll('.faq button').forEach(btn=>{\n    btn.addEventListener('click',()=>{\n      const expanded = btn.getAttribute('aria-expanded')==='true';\n      btn.setAttribute('aria-expanded',!expanded);\n      const answer=document.getElementById(btn.getAttribute('aria-controls'));\n      answer.style.display=expanded?'none':'block';\n    });\n    btn.addEventListener('keydown',e=>{\n      if(e.key==='Enter' || e.key===' ') {\n        e.preventDefault();\n        btn.click();\n      }\n    });\n  });\n</script>\n</body>\n</html>\n<!-- Assumption: No external images are required; icons are represented by text only. -->",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 10.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "landing_html",
+     "ok": true,
+     "detail": "13/13 contrôles ; rendu à juger à l'œil"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-07T16:40:30",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "sections_complete",
+       "label": "All sections in order",
+       "score": 5
+      },
+      {
+       "id": "pricing_message",
+       "label": "Pricing explained right",
+       "score": 5
+      },
+      {
+       "id": "emergency_notice",
+       "label": "Emergency notice",
+       "score": 5
+      },
+      {
+       "id": "code_validity",
+       "label": "Valid single-file HTML",
+       "score": 5
+      },
+      {
+       "id": "responsive",
+       "label": "Mobile-first layout",
+       "score": 5
+      },
+      {
+       "id": "interactivity",
+       "label": "Working JS",
+       "score": 5
+      },
+      {
+       "id": "accessibility",
+       "label": "Accessibility for all ages",
+       "score": 3
+      },
+      {
+       "id": "copywriting",
+       "label": "Clear copy",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "accessibility: axe serious violation — white text on #4A86C5 is 3.81:1 (<4.5:1 AA) on the hero paragraph and all Book buttons; the explicit 'WCAG AA contrast' constraint fails",
+      "accessibility: aria-labelledby=\"question1\" references a non-existent id (the button has no id), and FAQ answers 2-4 have role=\"region\" without an accessible name",
+      "usability: hero 'Book a Consultation' button is invisible as a button — same #4A86C5 background as the hero section and no border, so it reads as plain text",
+      "copywriting: correct and friendly but thin one-liners in steps/modes; content beyond the hero is minimal",
+      "factual_accuracy: FAQ invents product claims not grounded in the context — 'major credit cards and secure online payments' and 'electronic prescriptions where legally allowed'"
+     ],
+     "answer_cut": false,
+     "tokens_in": 194223,
+     "tokens_out": 13290,
+     "cost_usd": 0.486167,
+     "latency_s": 411.53
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
