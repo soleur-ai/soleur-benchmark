@@ -94,6 +94,22 @@ def test_reviews_file_shared(two_pcs):
     assert [f["pc"] for f in b.files()] == ["pc-b"]  # les avis ne sont pas pris pour des campagnes
 
 
+@needs_git
+def test_notes_file_shared(two_pcs):
+    """Notes on a judge or a model: their own folder on the resultats branch, never mixed with the reviews."""
+    from app.share import NOTES_SUBDIR, reviews_filename
+    _, (a, b) = two_pcs
+    notes = {"format": 1, "author": "Alice", "pc": "pc-a",
+             "notes": [{"scope": "judge", "target": "glm-5.3", "comment": "too lenient",
+                        "updated_at": "2026-12-07T10:00:00+00:00"}]}
+    a.publish(reviews_filename("Alice", "pc-a"), notes, subdir=NOTES_SUBDIR, message="Notes : Alice")
+    b.sync()
+    got = b.files(NOTES_SUBDIR)
+    assert [f["file"] for f in got] == ["Alice_pc-a.json"]
+    assert got[0]["notes"][0]["scope"] == "judge" and got[0]["notes"][0]["target"] == "glm-5.3"
+    assert b.files() == []  # a notes file is not taken for a campaign
+
+
 def test_author_is_the_github_account_else_the_git_name(monkeypatch):
     """Shared files carry the GitHub account (same name on every PC); without gh, the git name of the PC."""
     from app import share as sh

@@ -6,6 +6,7 @@ import { $, $$, api, drawerFocus, drawerRestore, esc, mname, nf } from "../core.
 import { brandLogo, familyLogo } from "../ui/logos.js";
 import { FEEDBACK, openAnswers } from "./compare-simple.js";
 import { DEP } from "./criteria.js";
+import { bindNoteBoxes, loadNotes, noteBox } from "../ui/notes.js";
 import { profileTags } from "../ui/tags.js";
 
 let lb = null, // last answer of /api/leaderboard
@@ -345,11 +346,15 @@ async function openDetails(e) {
   $("#lb-d-title").textContent = mname(e.model) + (e.harness !== "direct" ? " + " + e.harness : "");
   const v = e.verdicts,
     prompts = state.cat?.prompts || [];
-  let fb = [];
+  let fb = [],
+    notes = [];
   try {
     fb = (await api("/api/reviews")).reviews.filter(
       x => x.criterion === FEEDBACK && x.comment && x.model === e.model && x.harness === e.harness
     );
+  } catch {}
+  try {
+    notes = (await loadNotes("model", e.model)).notes || [];
   } catch {}
   const fbN = pid => fb.filter(x => x.prompt_id === pid).length;
   const rows = prompts
@@ -366,6 +371,10 @@ async function openDetails(e) {
     `</div>` +
     `<div class="mt-16">${profileTags(e, lb.domains.length)}</div>` +
     `<p class="panel-sub">${T`Median time per answer: ${durTxt(e.latency_s)}`}</p>` +
+    noteBox("model", e.model, notes, {
+      title: T("Team notes about this model"),
+      placeholder: T("What do you think of this model? Everyone in the team sees it."),
+    }) +
     `<h3 class="jc-h">${T("By criterion")}</h3><table class="data heat"><thead><tr>` +
     lb.criteria.map(c => `<th class="num" title="${esc(c.label)}">${esc(critShort(c))}</th>`).join("") +
     `<th class="num">${T("Prompt-specific")}</th></tr></thead><tbody><tr>` +
@@ -397,6 +406,7 @@ async function openDetails(e) {
         openAnswers(b.dataset.ans, e.model, e.harness);
       })
   );
+  bindNoteBoxes($("#lb-d-body"), () => openDetails(e));
 }
 function closeDetails() {
   if (!detailOpen) return;
