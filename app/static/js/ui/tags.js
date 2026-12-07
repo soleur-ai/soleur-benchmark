@@ -24,15 +24,17 @@ export const sign = x => (x > 0 ? "+" : "") + x;
 // g = {tags, missing} of one model (see strengths.compute); nDomains = departments of the benchmark.
 // Blue tag: the model has no (or too few) graded answers in some departments, whatever its score says.
 export function profileTags(g, nDomains) {
+  // The tags the AI judge picked (among the computed candidates) when it wrote the profile of the model, else the top ones.
+  const tags = g && g.summary ? g.summary.tags : g && g.tags;
   const nope =
     g && g.missing.length
       ? `<span class="badge info" title="${esc(
           g.missing.map(m => `${catName("domain", m.id)} (${m.n ? T`${m.n} answers` : T("none")})`).join(", ")
         )}">${T`Not evaluated: ${g.missing.length}/${nDomains} domains`}</span>`
       : "";
-  return g && (g.tags.length || nope)
+  return g && (tags.length || nope)
     ? `<span class="lb-tags">` +
-        g.tags
+        tags
           .map(t => {
             const name = esc(catName(t.axis, t.id)),
               txt = t.kind === "strength" ? T`Stronger: ${name}` : T`Weaker: ${name}`;

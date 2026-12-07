@@ -111,6 +111,7 @@ def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
                 for a in ("domains", "skills") for i, g in res[a].items() if g["kind"]]
         cand.sort(key=lambda x: -abs(x["rel"]))
         res["tags"] = cand[:MAX_TAGS]
+        res["candidates"] = cand  # every tag that passed the guards: the AI judge may only pick among them
         # Domains with no (or too few) graded answers: the model is "not evaluated" there, whatever its score.
         res["missing"] = [{"id": d, "n": res["domains"].get(d, {}).get("n", 0)} for d in domains
                           if res["domains"].get(d, {}).get("n", 0) < MIN_RUNS]
