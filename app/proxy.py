@@ -81,8 +81,11 @@ def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
 
         def add_usage(usage: dict | None):
             if isinstance(usage, dict) and usage:  # Chat : prompt/completion_tokens ; Responses : input/output_tokens
-                st["in"] += usage.get("prompt_tokens") or usage.get("input_tokens") or 0
-                st["out"] += usage.get("completion_tokens") or usage.get("output_tokens") or 0
+                t_in = usage.get("prompt_tokens") or usage.get("input_tokens") or 0
+                t_out = usage.get("completion_tokens") or usage.get("output_tokens") or 0
+                st["in"] += t_in
+                st["out"] += t_out
+                st["steps"].append([t_in, t_out])  # per call: shows which harness step costs the most
                 st["seen_usage"] = True
 
         def usage_of(d: dict):

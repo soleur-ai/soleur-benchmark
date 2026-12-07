@@ -508,6 +508,8 @@ window.I18N_FR = {
     "can take a minute": "peut prendre une minute",
     "Judging failed: ": "Échec de la notation : ",
     "with tools (OpenCode)": "avec outils (OpenCode)",
+    "{0} calls": "{0} appels",
+    "Tokens sent / generated, call by call:": "Tokens envoyés / générés, appel par appel :",
     "text only": "texte seul",
     "prompts/evaluation.yaml changed after this grade": "prompts/evaluation.yaml a changé depuis cette note",
     "older criteria": "anciens critères",
