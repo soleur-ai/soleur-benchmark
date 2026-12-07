@@ -60,6 +60,18 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   campaign, see `config/judge.yaml`): the gaps are relative to the judge used. Few answers per category (3-12 today):
   tags will move when campaigns are added.
 
+## 3. One-line profile written by the AI judge (Overview)
+
+- **Question:** can the leaderboard say in one sentence what a model is good at, without the judge inventing anything?
+- **Method:** one judge call per model (button "Profile with the AI judge", paid API, a few hundred tokens). The judge
+  never sees answers, only the numbers of sections 1 and 2 (score, gaps, departments not evaluated, every tag that
+  passed the guards). It writes one sentence and **picks its tags only among those candidates**; a tag that is not a
+  computed candidate is dropped, the sentence is cut at 200 characters (`app/model_summary.py`).
+- **Freshness:** the profile is stored with a hash of the statistics it was written from. New grades change the hash:
+  the profile is no longer shown (and the button writes it again) instead of describing an old state.
+- **Limits:** the sentence is the judge's wording of the numbers, not a new measurement; a judge of the same family as
+  the model is refused. The profile stays on this PC (not shared on `resultats` yet).
+
 ## Ideas to develop
 - Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.
 - Fit `SHRINK_PROMPTS` from the data (variance between models vs variance within a model).
