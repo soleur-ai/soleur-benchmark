@@ -1,0 +1,17 @@
+{
+ "format": 1,
+ "author": "Arwen21626",
+ "pc": "pc-687646",
+ "reviews": [
+  {
+   "prompt_id": "eng-sql",
+   "model": "devstral-2-123b-instruct-2512",
+   "harness": "direct",
+   "pc": "pc-687646",
+   "criterion": "feedback",
+   "verdict": null,
+   "comment": "Devstral est une crotte en SQL",
+   "updated_at": "2026-12-07T12:58:56+00:00"
+  }
+ ]
+}
