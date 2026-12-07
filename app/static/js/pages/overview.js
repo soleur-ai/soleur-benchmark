@@ -22,10 +22,10 @@ const OV_DOMAIN = {
 };
 // Short names of the skills (the criteria the judge scores on every answer), for tags and the filter.
 const OV_SKILL = {
-  instruction_following: T("instructions"),
-  factual_accuracy: T("facts"),
-  language_quality: T("writing"),
-  usability: T("usability"),
+  instruction_following: T("Instructions"),
+  factual_accuracy: T("Facts"),
+  language_quality: T("Writing"),
+  usability: T("Usability"),
 };
 const ovCat = (axis, id) => (axis === "domain" ? OV_DOMAIN[id] : OV_SKILL[id]) || id;
 

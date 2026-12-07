@@ -41,4 +41,6 @@
   #ov-activity th:nth-child(3),#ov-activity td:nth-child(3),#ov-activity th:nth-child(4),#ov-activity td:nth-child(4),
   #ov-activity th:nth-child(6),#ov-activity td:nth-child(6){display:none}
   #ov-activity td{white-space:normal;overflow-wrap:anywhere}
+  /* Leaderboard: columns may shrink so the score "4.3/5" is not cut off */
+  .lb{grid-template-columns:20px minmax(0,1.5fr) minmax(30px,.5fr) 56px;gap:var(--space-2)}
 }
