@@ -137,8 +137,10 @@ def test_required_prompt_runs_the_judge_inside_opencode(env, monkeypatch):
     seen = {}
 
     async def fake_run_cli(harness, model, context, prompt, s, run_key, collector, progress=None, extra_files=None):
-        seen.update(harness=harness["id"], model=model, context=context, prompt=prompt, files=extra_files)
-        return RunResult(json.dumps({"scores": {"monthly_revenue": 2, "usability": 3}, "issues": []}), 30.0, None, 5000, 300)
+        seen.update(harness=harness["id"], model=model, context=context, prompt=prompt, files=extra_files,
+                    command=harness["command"], config=harness["files"]["opencode.json"])
+        return RunResult(json.dumps({"scores": {"monthly_revenue": 2, "usability": 3}, "issues": []}), 30.0, None, 5000, 300,
+                         extra={"llm_calls": 2, "steps": [[2000, 100], [3000, 200]]})
 
     monkeypatch.setattr(J, "run_cli", fake_run_cli)
     monkeypatch.setattr(J, "find_bin", lambda name: "/usr/local/bin/" + name)
@@ -152,6 +154,16 @@ def test_required_prompt_runs_the_judge_inside_opencode(env, monkeypatch):
     assert "| Month | Cash |" not in seen["context"] and J.HARNESS_ANSWER in seen["context"]
     assert seen["files"] == {"answer/response.txt": "| Month | Cash |", "answer/files/projection.py": "print(1)"}
     assert not CALLS  # no direct API call in harness mode
+    # The judge runs a lighter OpenCode (fewer tokens): "judge" agent, fixed title, step limit, fewer tools
+    assert seen["command"][seen["command"].index("--agent") + 1] == "judge" and "--title" in seen["command"]
+    agent = json.loads(seen["config"])["agents"]["judge"]
+    assert agent["steps"] == 20
+    assert {p["action"] for p in agent["permissions"] if p["effect"] == "deny"} >= {"webfetch", "websearch", "subagent"}
+    # ...while the benchmarked models still run OpenCode as it is
+    bench = next(h for h in J.load_harnesses(env["s"]) if h["id"] == "opencode")
+    assert "--agent" not in bench["command"] and "agents" not in bench["files"]["opencode.json"]
+    # Tokens of each judge step kept, to see which step costs the most
+    assert g["llm_calls"] == 2 and g["steps"] == [[2000, 100], [3000, 200]]
 
     monkeypatch.setattr(J, "find_bin", lambda name: None)
     monkeypatch.setattr(J.shutil, "which", lambda name: None)

@@ -79,6 +79,8 @@ CREATE TABLE IF NOT EXISTS judgments (
   tokens_out INTEGER,
   cost_usd REAL,
   latency_s REAL,
+  llm_calls INTEGER,                 -- harness mode: model calls made by the judge (steps)
+  steps_json TEXT,                   -- harness mode: [[tokens in, tokens out], ...] of each call
   PRIMARY KEY (run_id, judge)
 );
 -- One-line profile of a model written by the AI judge from the computed strengths (app/model_summary.py).
@@ -120,6 +122,10 @@ class DB:
             for col in ("share_status", "share_file", "share_error", "machine_json"):
                 if col not in ccols:
                     self._conn.execute(f"ALTER TABLE campaigns ADD COLUMN {col} TEXT")
+            jcols = {r[1] for r in self._conn.execute("PRAGMA table_info(judgments)")}
+            for col, typ in (("llm_calls", "INTEGER"), ("steps_json", "TEXT")):  # judge steps (harness mode)
+                if col not in jcols:
+                    self._conn.execute(f"ALTER TABLE judgments ADD COLUMN {col} {typ}")
             self._conn.commit()
 
     def execute(self, sql: str, params: tuple = ()) -> int:

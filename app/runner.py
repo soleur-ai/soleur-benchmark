@@ -212,7 +212,8 @@ class UsageCollector:
         # active : requêtes au modèle en cours ; cut : réponses coupées par la fenêtre de contexte ;
         # chunks : morceaux générés (≈ tokens), comptés même quand la requête n'est pas terminée.
         self._d[run_key] = {"upstream": upstream, "in": 0, "out": 0, "calls": 0, "active": 0, "cut": 0, "chunks": 0,
-                            "first_byte": None, "seen_usage": False, "num_ctx": upstream.get("num_ctx")}
+                            "first_byte": None, "seen_usage": False, "num_ctx": upstream.get("num_ctx"),
+                            "steps": []}  # [tokens in, tokens out] of each model call, in order
 
     def get(self, run_key: str) -> dict | None:
         return self._d.get(run_key)
@@ -489,7 +490,7 @@ async def run_cli(harness: dict, model: dict, context: str, prompt: str, s: Sett
             raise RuntimeError("le harnais n'a jamais appelé le modèle choisi (il a utilisé un autre modèle ou "
                                "un service déjà lancé) : réponse ignorée")
         # Réponse coupée par le contexte : signalée comme pour un appel direct (« coupée (contexte trop petit) »).
-        extra = {"llm_calls": u["calls"], "files": files, "files_skipped": skipped,
+        extra = {"llm_calls": u["calls"], "steps": u.get("steps") or [], "files": files, "files_skipped": skipped,
                  "finish_reason": "length" if u.get("cut") else None}
         if u.get("seen_usage"):
             ttft = (u["first_byte"] - t0) if u.get("first_byte") else None

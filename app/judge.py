@@ -290,15 +290,22 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
 
 async def call_harness(judge: dict, harness: dict, prompt: str, files: dict[str, str], s: Settings,
                        collector: UsageCollector, run_key: str,
-                       task: str = HARNESS_TASK) -> tuple[str, int | None, int | None]:
+                       task: str = HARNESS_TASK) -> tuple[str, int | None, int | None, list]:
     """The judge runs inside the harness (same proxy and isolation as a benchmark run): the judge prompt is
-    AGENTS.md, the answer is in answer/. The proxy adds the API key: the judge's shell never sees it."""
+    AGENTS.md, the answer is in answer/. The proxy adds the API key: the judge's shell never sees it.
+    Returns (reply, tokens in, tokens out, [[tokens in, tokens out] of each model call])."""
     try:
-        res = await run_cli(harness, {**judge, "api": "openai"}, prompt, task, s, run_key, collector,
+        res = await run_cli(judge_variant(harness), {**judge, "api": "openai"}, prompt, task, s, run_key, collector,
                             extra_files=files)
     except Exception as e:  # noqa: BLE001 — harness missing, timeout, exit code...: the grade fails, not the app
         raise JudgeError(f"judge in {harness.get('label', harness['id'])}: {e}")
-    return res.response, res.tokens_in, res.tokens_out
+    return res.response, res.tokens_in, res.tokens_out, (res.extra or {}).get("steps") or []
+
+
+def judge_variant(harness: dict) -> dict:
+    """The harness as the judge runs it: its `judge:` block (config/harnesses.yaml) replaces the command and the
+    files, to send fewer tokens (fewer tools, step limit, no title call). Benchmark runs never use it."""
+    return {**harness, **{k: v for k, v in (harness.get("judge") or {}).items() if k in ("command", "files", "env")}}
 
 
 # ---------- One answer ----------
@@ -335,7 +342,8 @@ def _out(row: dict, label: str, current_version: str | None) -> dict:
             "created_at": row["created_at"], "verdict": row["verdict"], "error": row["error"],
             "scores": json.loads(row["scores_json"]), "issues": json.loads(row["issues_json"]),
             "answer_cut": bool(row["answer_cut"]), "tokens_in": row["tokens_in"], "tokens_out": row["tokens_out"],
-            "cost_usd": row["cost_usd"], "latency_s": row["latency_s"]}
+            "cost_usd": row["cost_usd"], "latency_s": row["latency_s"], "llm_calls": row.get("llm_calls"),
+            "steps": json.loads(row["steps_json"]) if row.get("steps_json") else None}
 
 
 async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, judge_id: str) -> dict:
@@ -366,14 +374,14 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
     answer, cut = answer_text(run)
     t0 = time.perf_counter()
 
-    def store(verdict, scores, issues, error, t_in=None, t_out=None):
+    def store(verdict, scores, issues, error, t_in=None, t_out=None, steps=None):
         db.execute(
             "INSERT OR REPLACE INTO judgments (run_id, judge, mode, criteria_version, created_at, verdict, scores_json,"
-            " issues_json, error, answer_cut, tokens_in, tokens_out, cost_usd, latency_s)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " issues_json, error, answer_cut, tokens_in, tokens_out, cost_usd, latency_s, llm_calls, steps_json)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rid, judge_id, mode, version, datetime.now().isoformat(timespec="seconds"), verdict, json.dumps(scores),
              json.dumps(issues), error, int(cut), t_in, t_out, round(cost_usd(judge, t_in, t_out), 6),
-             round(time.perf_counter() - t0, 2)))
+             round(time.perf_counter() - t0, 2), len(steps) if steps else None, json.dumps(steps) if steps else None))
 
     try:
         if mode == "harness":
@@ -381,7 +389,7 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
             parent = parent_of(s, run["prompt_id"])
             previous = previous_run(db, run, parent) if parent else None
             cut = False  # the judge reads the whole answer from answer/ (never cut there)
-            text, t_in, t_out = await call_harness(
+            text, t_in, t_out, steps = await call_harness(
                 judge, harness, fill(spec["judge_prompt"], prompts["context"], task, HARNESS_ANSWER),
                 answer_files(run, previous), s, collector,
                 f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}",
@@ -389,11 +397,12 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
         else:
             text, t_in, t_out = await call_api(
                 judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, cfg["timeout"])
+            steps = None
         try:
             parsed = parse_reply(text, spec["criteria"])
         except ValueError as e:
             raise JudgeError(f"{e}. Start of the reply: {text[:200]}") from None
-        store(parsed["verdict"], parsed["scores"], parsed["issues"], None, t_in, t_out)
+        store(parsed["verdict"], parsed["scores"], parsed["issues"], None, t_in, t_out, steps)
     except JudgeError as e:
         # A failed retry never erases a good grade; otherwise the failure is visible in the answer window.
         if not db.one("SELECT 1 FROM judgments WHERE run_id=? AND judge=? AND error IS NULL", key):
