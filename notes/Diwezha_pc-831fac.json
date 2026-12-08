@@ -12,8 +12,8 @@
   {
    "scope": "model",
    "target": "mistral-medium-3.5-128b",
-   "comment": "The model didn't close the ```html fence, so we can't see the view of the page on the webapp.",
-   "updated_at": "2026-12-08T13:15:15+00:00"
+   "comment": "The model didn't close the ```html fence, so we can't see the view of the page on the webapp.\nAlso, on several prompts, the model has invented an email: support@doctoanimo.fr, which is not in the context but the same between each prompt.",
+   "updated_at": "2026-12-08T13:58:37+00:00"
   }
  ]
 }
