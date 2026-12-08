@@ -19,7 +19,9 @@ const fold = s =>
 const promptOf = id => (state.cat?.prompts || []).find(p => p.id === id) || {};
 const modelLabel = id => {
   const m = (state.cat?.models || []).find(x => x.id === id);
-  return m ? String(m.label || id).replace(/\s*\(.*\)\s*$/, "") : mname(id);
+  // A model hidden on this PC (online model without its API key here) still has a name in model_labels.
+  const label = m?.label || state.cat?.model_labels?.[id];
+  return label ? short(label) : mname(id);
 };
 const harnessLabel = id =>
   id === "direct" ? T("no harness") : ((state.cat?.harnesses || []).find(h => h.id === id) || { label: id }).label;

@@ -21,6 +21,19 @@ def stale_harness(r: dict) -> bool:
     return r.get("harness") not in (None, "direct") and bool(r.get("tokens_estimated"))
 
 
+def one_per_writer(rows: list[dict], key: tuple[str, ...]) -> list[dict]:
+    """Keep one row per writing PC and `key`: the same PC can have pushed several files under different author names
+    (its PC name before the GitHub account was found, then the account), which would show every comment twice.
+    Kept: this PC's own row, else the most recent one, else the one signed with a real name rather than the PC name."""
+    best: dict[tuple, dict] = {}
+    rank = lambda r: (bool(r.get("mine")), str(r.get("updated_at") or ""), r.get("author") != r.get("author_pc"))
+    for r in rows:
+        k = (r.get("author_pc"), *(r.get(f) for f in key))
+        if k not in best or rank(r) > rank(best[k]):
+            best[k] = r
+    return list(best.values())
+
+
 _NUMERIC = ("repetition", "num_ctx", "latency_s", "ttft_s", "tokens_in", "tokens_out", "tokens_estimated", "tokens_per_s",
             "passed", "gpu_pct", "vram_mb", "cost_usd", "attempts", "llm_calls", "cpu_pct", "gpu_util_pct", "vram_peak_mb",
             "ram_model_mb")

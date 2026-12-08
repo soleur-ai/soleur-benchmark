@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from ..share import NOTES_SUBDIR, ShareError, pc_name, reviews_filename
 from ..state import db, now, reviewer, share
+from .common import one_per_writer
 
 router = APIRouter()
 
@@ -92,6 +93,7 @@ def list_notes(scope: str | None = None, target: str | None = None):
             c = _clean_note(r, who, fpc)
             if c and (scope is None or c["scope"] == scope) and (target is None or c["target"] == target):
                 out.append(c)
+    out = one_per_writer(out, ("scope", "target"))
     return {"me": me, "pc": pc, "share": {**note_state, "available": share.available()}, "notes": out}
 
 

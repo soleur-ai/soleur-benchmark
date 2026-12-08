@@ -7,6 +7,7 @@ import re
 import yaml
 from fastapi import APIRouter
 
+from ..cloud import providers
 from ..config import is_installed, load_harnesses, load_models, load_prompts
 from ..harness_install import find_bin
 from ..state import settings
@@ -30,6 +31,24 @@ def model_display(name: str) -> str:
     return f"{repo} ({quant})" if quant else repo
 
 
+def model_labels() -> dict[str, str]:
+    """Readable name of every configured model, hidden ones included: an online model is hidden on a PC without its
+    API key, but a teammate's results and comments about it still need its name."""
+    labels: dict[str, str] = {}
+    for p in providers(settings):
+        for m in p.get("models") or []:
+            if isinstance(m, dict) and m.get("id") and m.get("label"):
+                labels[str(m["id"])] = str(m["label"])
+    try:
+        data = yaml.safe_load((settings.config_dir / "models.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        data = {}
+    for m in data.get("models") or []:
+        if isinstance(m, dict) and m.get("id") and m.get("label"):
+            labels[str(m["id"])] = str(m["label"])
+    return labels
+
+
 @router.get("/api/catalog")
 def catalog():
     p = load_prompts(settings)
@@ -41,6 +60,7 @@ def catalog():
                     "user_added": bool(m.get("user_added")), "price_unknown": bool(m.get("price_unknown")),
                     "num_ctx": int(m.get("num_ctx", 8192)) if m.get("api") == "ollama" else None}
                    for m in load_models(settings)],
+        "model_labels": model_labels(),
         "harnesses": [{"id": h["id"], "label": h.get("label", h["id"]), "type": h["type"], "min_ctx": h.get("min_ctx"),
                        "available": h["type"] == "direct" or find_bin(h["command"][0]) is not None}
                       for h in load_harnesses(settings)],

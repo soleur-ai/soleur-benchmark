@@ -143,3 +143,20 @@ def test_scrub_home_replaces_home_folder(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
     out = scrub_home({"runs": [{"error": f"cannot open {home}/x.txt", "n": 3}]})
     assert out == {"runs": [{"error": "cannot open ~/x.txt", "n": 3}]}
+
+
+def test_one_per_writer_drops_the_same_pc_under_an_old_author_name():
+    """A PC that first shared under its PC name, then under its GitHub account: each comment is shown once."""
+    from app.api.common import one_per_writer
+
+    key = ("prompt_id", "model", "harness", "pc", "criterion")
+    base = {"prompt_id": "p1", "model": "m", "harness": "direct", "pc": "pc-a", "criterion": "feedback",
+            "comment": "same text", "updated_at": "2026-12-07T10:00:00+00:00", "author_pc": "pc-a", "mine": False}
+    old_name = {**base, "author": "pc-a"}
+    real_name = {**base, "author": "Someone"}
+    other_pc = {**base, "author": "Other", "author_pc": "pc-b"}
+    out = one_per_writer([old_name, real_name, other_pc], key)
+    assert sorted(r["author"] for r in out) == ["Other", "Someone"]
+    # The most recent comment wins over the author name.
+    newer = {**old_name, "comment": "edited", "updated_at": "2026-12-08T10:00:00+00:00"}
+    assert [r["comment"] for r in one_per_writer([real_name, newer], key)] == ["edited"]
