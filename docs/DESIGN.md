@@ -194,7 +194,7 @@ neutral (grey) too. A chosen preset is "inverted" (white background, black text)
 | **New campaign** | Stacked white cards, checkboxes | One centered column, one card cut into sections, selection tables, launch bar as the card footer (see §12) |
 | **Campaigns** | Simple list | Dense table: status pill, progress bar; the detail opens in a **drawer on the right** |
 | **Compare** | 4 underlined tabs | Answers (removable model chips, equal-height columns with checks), Leaderboard (key figures + prompt × configuration matrix), Analysis and Criteria (sub-tabs, one filter bar) |
-| **Comments** *(new)* | — | Every team comment left on a model's answer in Compare › Answers, by author and by prompt |
+| **Comments** *(new)* | — | Every team comment left on an answer in Compare › Answers, plus the team notes on a model or an AI judge, with filters by type, author and prompt |
 | **History** | Table | Same table style as Campaigns, chip filters *(to do)* |
 | **Models / Harnesses** | Lists | Grid of cards: logo, size, installed or not, install button with progress *(to do)* |
 | **Benchmark** | Text | Readable layout (prompts as cards, version as a mono badge) |

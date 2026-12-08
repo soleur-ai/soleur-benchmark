@@ -4,6 +4,10 @@
 .page-comments .panel .msg:empty{display:none}
 .page-comments .panel .msg{margin:0;padding:10px 24px}
 .page-comments .panel .empty{padding:var(--space-6) var(--space-4)}
+/* The selected type is the only selected item of the page: invert it (white in dark mode, black in light) so the
+   current filter reads at a glance instead of blending into the group. */
+.page-comments .seg-f button[aria-pressed=true]{background:var(--text-strong);color:var(--bg);font-weight:600}
+.page-comments .seg-f button[aria-pressed=true]:hover{color:var(--bg)}
 .cm-list{display:flex;flex-direction:column}
 .cm-card{padding:16px 24px;border-top:1px solid var(--border)}
 .cm-card:first-child{border-top:0}
