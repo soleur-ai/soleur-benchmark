@@ -1,0 +1,28 @@
+<section id="tab-comments" class="hide page-comments">
+  <div class="page-head" translate="no">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h1 class="page-title">Team comments</h1>
+      <p class="page-sub">Every comment the team left on an answer, a model or a judge, from this PC and the team files shared on GitHub.</p>
+    </div>
+  </div>
+  <div class="fbar" translate="no">
+    <input type="search" class="cat-search" id="cm-search" placeholder="Search comments…" aria-label="Search comments">
+    <div class="seg-f" id="cm-kind" role="group" aria-label="Type of comment"><button type="button" data-kind="" aria-pressed="true">All</button><button type="button" data-kind="answer" aria-pressed="false">Answers</button><button type="button" data-kind="model" aria-pressed="false">Models</button><button type="button" data-kind="judge" aria-pressed="false">Judges</button></div>
+    <span class="fsel"><select id="cm-author" aria-label="Author"></select></span>
+    <span class="fsel"><select id="cm-prompt" aria-label="Prompt"></select></span>
+    <button class="link-btn hide" id="cm-reset" type="button">Reset filters</button>
+  </div>
+  <div class="panel flush" translate="no">
+    <div class="panel-head">
+      <div>
+        <h2>Comments</h2>
+        <p class="panel-sub" id="cm-meta"></p>
+      </div>
+    </div>
+    <div id="cm-list" class="cm-list">
+      <div class="sk-rows"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div>
+    </div>
+    <p class="msg" id="cm-msg" role="alert"></p>
+  </div>
+</section>

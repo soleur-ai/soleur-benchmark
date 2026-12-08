@@ -213,6 +213,7 @@ class Share:
 
 
 REVIEWS_SUBDIR = "avis"
+NOTES_SUBDIR = "notes"
 
 
 def reviews_filename(who: str, pc: str) -> str:

@@ -1,9 +1,13 @@
 // Compare tab › Criteria: what the AI judges grade (prompts/evaluation.yaml) and who the judges are
 // (config/judge.yaml), from /api/judge-criteria. Also the department labels used by the whole Compare tab.
 import { state } from "../state.js";
-import { $, api, esc } from "../core.js";
+import { $, $$, api, esc } from "../core.js";
+import { bindNoteBoxes, loadNotes, noteBox } from "../ui/notes.js";
 
 export const DEP = d => state.crit?.departements?.[d]?.label || d;
+
+let jcData = null, // last /api/judge-criteria answer
+  jcNotes = []; // team notes on the judges (/api/notes, scope "judge")
 
 const HARNESS_TXT = {
   required: T("Runs tools before grading"),
@@ -22,23 +26,46 @@ export async function loadCriteria() {
     $("#jc-common").innerHTML = `<p class="msg">${esc(e.message)}</p>`;
     return;
   }
-  renderJudgeCriteria(d);
+  try {
+    jcNotes = (await loadNotes("judge")).notes || [];
+  } catch {
+    jcNotes = []; // comments unavailable: the page still shows who the judges are
+  }
+  jcData = d;
+  renderJudgeCriteria(d, jcNotes);
 }
 
 const critRow = c =>
   `<div class="jc-crit"><b>${esc(c.label)}</b><code>${esc(c.id)}</code><p>${esc(c.description)}</p></div>`;
 
-function renderJudgeCriteria(d) {
+function renderJudgeCriteria(d, notes) {
+  const count = id => notes.filter(n => n.scope === "judge" && n.target === id && n.comment).length,
+    // Keep a note block open after a save (the section is drawn again to show the new note).
+    open = new Set(
+      $$("#jc-judges .note-box").filter(b => b.closest("details").open).map(b => b.dataset.noteTarget)
+    );
   $("#jc-judges").innerHTML =
     `<h3 class="jc-h">${T("The judges")}</h3><div class="jc-judges">` +
     d.judges
       .map(
         j =>
           `<div class="jc-judge"><b>${esc(j.label)}</b>${j.id === d.default ? `<span class="itag">${T("default")}</span>` : ""}` +
-          `<span class="dim">${T`Never grades its own family: ${j.families.join(", ")}`}</span></div>`
+          `<span class="dim">${T`Never grades its own family: ${j.families.join(", ")}`}</span>` +
+          `<details class="jc-note"${open.has(j.id) ? " open" : ""}><summary>${T("Team notes")}${count(j.id) ? ` · ${count(j.id)}` : ""}</summary>` +
+          noteBox("judge", j.id, notes, {
+            title: false,
+            placeholder: T("What is good or wrong with this judge? Everyone in the team sees it."),
+          }) +
+          `</details></div>`
       )
       .join("") +
     `</div><p class="hint">${T("A judge is never a model family under test and is stronger than the models it grades. Each grade costs tokens on Scaleway (Paris).")}</p>`;
+  bindNoteBoxes($("#jc-judges"), async () => {
+    try {
+      jcNotes = (await loadNotes("judge")).notes || [];
+    } catch {}
+    if (jcData) renderJudgeCriteria(jcData, jcNotes);
+  });
   $("#jc-common").innerHTML = d.common.map(critRow).join("");
   $("#jc-meta").textContent = T`${d.prompts.length} prompts, grouped by department. Open one to see what the judge checks on top of the common criteria.`;
   const byDom = {};

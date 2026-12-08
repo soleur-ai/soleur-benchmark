@@ -63,6 +63,16 @@ CREATE TABLE IF NOT EXISTS reviews (
   updated_at TEXT NOT NULL,
   PRIMARY KEY (prompt_id, model, harness, pc, criterion)
 );
+-- Team notes on one AI judge or one model (not on an answer): Compare › Criteria and the model drawer.
+-- One editable note per person (PC) and target; shared like the reviews, in notes/ on the resultats branch.
+CREATE TABLE IF NOT EXISTS notes (
+  scope TEXT NOT NULL,               -- judge | model
+  target TEXT NOT NULL,              -- judge id (config/judge.yaml) or model id
+  pc TEXT NOT NULL,
+  comment TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (scope, target, pc)
+);
 -- AI judge grades (app/judge.py): one per answer and per judge, kept on this PC.
 CREATE TABLE IF NOT EXISTS judgments (
   run_id INTEGER NOT NULL,

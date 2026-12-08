@@ -23,6 +23,7 @@ from ..state import (
 )
 from .common import clean_run, parse_files, stale_harness
 from .criteria import review_state, share_reviews
+from .notes import note_state, share_notes
 
 router = APIRouter()
 
@@ -104,9 +105,11 @@ async def refresh_team(retry: bool = True) -> None:
             for c in db.query("SELECT id, status FROM campaigns WHERE share_status='erreur'"):
                 if c["id"] not in manager.tasks:
                     await share_campaign(c["id"], c["status"], manual=True)
-            # Avis pas encore partagés (erreur réseau, ou app relancée avant l'envoi) : renvoyés.
+            # Avis et notes pas encore partagés (erreur réseau, ou app relancée avant l'envoi) : renvoyés.
             if review_state["status"] in ("erreur", None) and db.one("SELECT COUNT(*) AS n FROM reviews")["n"]:
                 await share_reviews()
+            if note_state["status"] in ("erreur", None) and db.one("SELECT COUNT(*) AS n FROM notes")["n"]:
+                await share_notes()
     finally:
         team_state["syncing"] = False
 

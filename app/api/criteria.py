@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from ..config import load_prompts
 from ..share import REVIEWS_SUBDIR, ShareError, pc_name, reviews_filename
 from ..state import db, now, reviewer, settings, share
+from .common import one_per_writer
 
 router = APIRouter()
 
@@ -303,6 +304,7 @@ def list_reviews(prompt_id: str | None = None):
             c = _clean_review(r)
             if c:
                 out.append({**c, "author": who, "author_pc": fpc, "mine": False})
+    out = one_per_writer(out, REVIEW_KEY)
     if prompt_id:
         out = [r for r in out if r["prompt_id"] == prompt_id]
     return {"me": me, "pc": pc, "share": {**review_state, "available": share.available()}, "reviews": out}

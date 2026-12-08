@@ -4,6 +4,7 @@ import { $, $$ } from "../core.js";
 import { loadBench } from "../pages/bench.js";
 import { loadCampaigns, openDetail } from "../pages/campaigns.js";
 import { cTab, showCompareTab } from "../pages/compare-simple.js";
+import { loadComments } from "../pages/comments.js";
 import { loadHarnesses } from "../pages/harnesses.js";
 import { loadResults } from "../pages/history.js";
 import { loadModels } from "../pages/models.js";
@@ -15,6 +16,7 @@ const ROUTES = {
   "new-run": "new",
   campaigns: "campaigns",
   compare: "compare",
+  comments: "comments",
   history: "results",
   models: "models",
   harnesses: "harnesses",
@@ -31,7 +33,7 @@ export const navLabel = t => {
 // Shows one tab and loads its data. Called by show() below, which also updates the address.
 export function showTab(t) {
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["overview", "new", "campaigns", "results", "compare", "bench", "models", "harnesses", "usage"].forEach(x =>
+  ["overview", "new", "campaigns", "results", "compare", "comments", "bench", "models", "harnesses", "usage"].forEach(x =>
     $("#tab-" + x).classList.toggle("hide", x !== t)
   );
   state.curTab = t;
@@ -48,6 +50,9 @@ export function showTab(t) {
   }
   if (t === "compare") {
     showCompareTab(cTab);
+  }
+  if (t === "comments") {
+    loadComments();
   }
   if (t === "bench") {
     loadBench();

@@ -94,6 +94,22 @@ def test_reviews_file_shared(two_pcs):
     assert [f["pc"] for f in b.files()] == ["pc-b"]  # les avis ne sont pas pris pour des campagnes
 
 
+@needs_git
+def test_notes_file_shared(two_pcs):
+    """Notes on a judge or a model: their own folder on the resultats branch, never mixed with the reviews."""
+    from app.share import NOTES_SUBDIR, reviews_filename
+    _, (a, b) = two_pcs
+    notes = {"format": 1, "author": "Alice", "pc": "pc-a",
+             "notes": [{"scope": "judge", "target": "glm-5.3", "comment": "too lenient",
+                        "updated_at": "2026-12-07T10:00:00+00:00"}]}
+    a.publish(reviews_filename("Alice", "pc-a"), notes, subdir=NOTES_SUBDIR, message="Notes : Alice")
+    b.sync()
+    got = b.files(NOTES_SUBDIR)
+    assert [f["file"] for f in got] == ["Alice_pc-a.json"]
+    assert got[0]["notes"][0]["scope"] == "judge" and got[0]["notes"][0]["target"] == "glm-5.3"
+    assert b.files() == []  # a notes file is not taken for a campaign
+
+
 def test_author_is_the_github_account_else_the_git_name(monkeypatch):
     """Shared files carry the GitHub account (same name on every PC); without gh, the git name of the PC."""
     from app import share as sh
@@ -127,3 +143,20 @@ def test_scrub_home_replaces_home_folder(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
     out = scrub_home({"runs": [{"error": f"cannot open {home}/x.txt", "n": 3}]})
     assert out == {"runs": [{"error": "cannot open ~/x.txt", "n": 3}]}
+
+
+def test_one_per_writer_drops_the_same_pc_under_an_old_author_name():
+    """A PC that first shared under its PC name, then under its GitHub account: each comment is shown once."""
+    from app.api.common import one_per_writer
+
+    key = ("prompt_id", "model", "harness", "pc", "criterion")
+    base = {"prompt_id": "p1", "model": "m", "harness": "direct", "pc": "pc-a", "criterion": "feedback",
+            "comment": "same text", "updated_at": "2026-12-07T10:00:00+00:00", "author_pc": "pc-a", "mine": False}
+    old_name = {**base, "author": "pc-a"}
+    real_name = {**base, "author": "Someone"}
+    other_pc = {**base, "author": "Other", "author_pc": "pc-b"}
+    out = one_per_writer([old_name, real_name, other_pc], key)
+    assert sorted(r["author"] for r in out) == ["Other", "Someone"]
+    # The most recent comment wins over the author name.
+    newer = {**old_name, "comment": "edited", "updated_at": "2026-12-08T10:00:00+00:00"}
+    assert [r["comment"] for r in one_per_writer([real_name, newer], key)] == ["edited"]

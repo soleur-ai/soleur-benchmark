@@ -894,6 +894,34 @@ def test_criteria_and_reviews(client):
 
 
 
+def test_notes_on_a_judge_and_a_model(client):
+    """Team notes: one editable note per person and target (judge or model), empty note deletes, shared like reviews."""
+    from app.api.notes import _clean_note
+    assert client.get("/api/notes", params={"scope": "judge"}).json()["notes"] == []
+    r = client.post("/api/notes", json={"scope": "judge", "target": "glm-5.3",
+                                         "comment": "  too lenient on facts  "}).json()
+    mine = [x for x in r["notes"] if x["mine"]]
+    assert len(mine) == 1 and mine[0]["target"] == "glm-5.3" and mine[0]["comment"] == "too lenient on facts"
+    assert mine[0]["author"] == r["me"] and r["share"]["available"]  # AUTO_SHARE=0: kept on this PC only
+    r = client.post("/api/notes", json={"scope": "judge", "target": "glm-5.3",
+                                         "comment": "still too lenient"}).json()  # same key: replaced
+    assert [x["comment"] for x in r["notes"] if x["mine"]] == ["still too lenient"]
+    assert client.post("/api/notes", json={"scope": "model", "target": "good-model",
+                                            "comment": "strong at SQL"}).json()["notes"]
+    assert client.get("/api/notes", params={"scope": "model", "target": "native-model"}).json()["notes"] == []
+    r = client.post("/api/notes", json={"scope": "model", "target": "good-model", "comment": " "}).json()
+    assert not [x for x in r["notes"] if x["mine"]]  # an empty note deletes it
+    assert client.get("/api/notes", params={"scope": "wrong"}).status_code == 400
+    assert client.post("/api/notes", json={"scope": "wrong", "target": "x", "comment": "y"}).status_code == 422
+    assert client.post("/api/notes", json={"scope": "judge", "target": "", "comment": "y"}).status_code == 422
+    # A note read from another PC's file is untrusted: only the expected types are kept.
+    assert _clean_note({"scope": "judge", "target": "j", "comment": "x", "updated_at": "2026-12-07T10:00:00Z"},
+                       "Alice", "pc-b")["comment"] == "x"
+    assert _clean_note({"scope": "other", "target": "j", "comment": "x"}, "Alice", "pc-b") is None
+    assert _clean_note({"scope": "judge", "target": 3, "comment": "x"}, "Alice", "pc-b") is None
+    assert _clean_note({"scope": "judge", "target": "j", "comment": "   "}, "Alice", "pc-b") is None
+
+
 def test_archive_campaigns(client):
     """History page: archive / unarchive a campaign; the most recent choice wins, also against a teammate's file."""
     import json as _json

@@ -9,12 +9,15 @@ import { loadCriteria } from "./criteria.js";
 import { loadBoard } from "./leaderboard.js";
 import { answer, filesView } from "../render.js";
 import { JUDGE_VERDICT, judgmentView } from "./campaigns.js";
+import { bindNoteBoxes, loadNotes, noteBox } from "../ui/notes.js";
 
 // ---------- Compare: Answers tab (one instruction, answers side by side) ----------
 // ---------- Comparer (vue simple) ----------
 let scRuns = [],
   scBench = null,
   scFb = [], // team feedback on the answers of this instruction (/api/reviews, criterion "feedback")
+  scNotes = [], // team notes on a model or a judge (/api/notes), shown in each answer column
+  scOpenNotes = new Set(), // note blocks kept open when the columns are drawn again
   scWant = null; // {prompt, model, harness} asked by openAnswers() (Leaderboard details)
 // Team feedback = a manual review with no verdict, shared with the team like the other reviews (avis/ on the
 // resultats branch): one comment per person for each instruction × model × harness × machine.
@@ -69,10 +72,13 @@ async function loadPrompt() {
   $("#sc-ptext").textContent = pr ? pr.prompt.trim() : "";
   let rs;
   try {
-    [rs, scFb] = await Promise.all([
+    [rs, scFb, scNotes] = await Promise.all([
       api("/api/compare/responses?prompt_id=" + encodeURIComponent(pid)),
       api("/api/reviews?prompt_id=" + encodeURIComponent(pid))
         .then(d => d.reviews.filter(x => x.criterion === FEEDBACK && x.comment))
+        .catch(() => []),
+      loadNotes()
+        .then(d => d.notes || [])
         .catch(() => []),
     ]);
   } catch (e) {
@@ -210,8 +216,20 @@ function renderChips() {
       })
   );
 }
+// A note block on the model itself or on one judge, collapsed under the model name / after its grade.
+const noteCount = (scope, target) => scNotes.filter(n => n.scope === scope && n.target === target && n.comment).length;
+function noteDetails(scope, target, title, placeholder, idSuffix) {
+  const key = `${scope}|${target}`;
+  return (
+    `<details class="ac-note" data-note-key="${esc(key)}"${scOpenNotes.has(key) ? " open" : ""}>` +
+    `<summary>${esc(title)}${noteCount(scope, target) ? ` · ${noteCount(scope, target)}` : ""}</summary>` +
+    noteBox(scope, target, scNotes, { title: false, placeholder, idSuffix }) +
+    `</details>`
+  );
+}
 // One column per chosen model: header (name, verdict, time, tokens, cost, run picker), answer, automatic checks.
 function renderSimple() {
+  scOpenNotes = new Set($$("#sc-cols details.ac-note[open]").map(d => d.dataset.noteKey).filter(Boolean));
   const order = scCombos.map(scKey),
     cols = scSel.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
   const box = $("#sc-cols");
@@ -258,6 +276,13 @@ function renderSimple() {
               `</div>`
             : "") +
           `</header>` +
+          noteDetails(
+            "model",
+            r.model,
+            T("Team notes about this model"),
+            T("What do you think of this model? Everyone in the team sees it."),
+            key
+          ) +
           `<div class="ac-body">${answer(r.response)}${filesView(r.files)}</div>` +
           (checks.length
             ? `<footer class="ac-foot"><p>${T("Automatic checks")}</p><ul>` +
@@ -265,7 +290,23 @@ function renderSimple() {
               `</ul></footer>`
             : "") +
           (grades.length
-            ? `<footer class="ac-foot ac-judge"><p>${T("AI judge")}</p>${grades.map(judgmentView).join("")}</footer>`
+            ? `<footer class="ac-foot ac-judge"><p>${T("AI judge")}</p>` +
+              grades
+                .map(
+                  g =>
+                    judgmentView(g) +
+                    (g.judge && g.judge !== "?"
+                      ? noteDetails(
+                          "judge",
+                          g.judge,
+                          T("Team notes about this judge"),
+                          T("What is good or wrong with this judge? Everyone in the team sees it."),
+                          key + "|" + g.judge
+                        )
+                      : "")
+                )
+                .join("") +
+              `</footer>`
             : "") +
           feedbackBox(r, key) +
           `</article>`
@@ -289,6 +330,12 @@ function renderSimple() {
       })
   );
   $$("#sc-cols [data-fbsave]").forEach(b => (b.onclick = () => saveFeedback(b.dataset.fbsave)));
+  bindNoteBoxes($("#sc-cols"), async () => {
+    try {
+      scNotes = (await loadNotes()).notes || [];
+    } catch {}
+    renderSimple();
+  });
 }
 
 // ---------- Team feedback, under the AI judge's reasons ----------
