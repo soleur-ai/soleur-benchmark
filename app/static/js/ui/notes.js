@@ -10,9 +10,10 @@ const when = at => {
 const noteId = (scope, target) => `note-${scope}-${encodeURIComponent(target)}`;
 
 export async function loadNotes(scope, target) {
-  const q = new URLSearchParams({ scope });
+  const q = new URLSearchParams();
+  if (scope) q.set("scope", scope);
   if (target) q.set("target", target);
-  return api("/api/notes?" + q);
+  return api("/api/notes" + (q.toString() ? "?" + q : ""));
 }
 
 // Existing notes of the team, then this person's note (editable). Empty it and save to delete it.
@@ -22,7 +23,8 @@ export function noteBox(scope, target, notes, opts = {}) {
     list = (notes || []).filter(n => n.scope === scope && n.target === target),
     mine = list.find(n => n.mine),
     others = list.filter(n => !n.mine),
-    id = noteId(scope, target);
+    // Same note drawn in several answer columns (one model with two harnesses): keep each label/textarea id unique.
+    id = noteId(scope, target) + (opts.idSuffix ? "-" + encodeURIComponent(opts.idSuffix) : "");
   return (
     `<div class="note-box" data-note-scope="${esc(scope)}" data-note-target="${esc(target)}">` +
     (title ? `<h3 class="jc-h note-title">${esc(title)}${list.length ? ` · ${list.length}` : ""}</h3>` : "") +
@@ -72,8 +74,8 @@ export function bindNoteBoxes(root, onChange) {
     b.onclick = async () => {
       b.disabled = true;
       try {
-        await saveNote(b);
-        if (onChange) await onChange();
+        const d = await saveNote(b);
+        if (onChange) await onChange(d);
       } catch (e) {
         toast(T("Note not saved: ") + e.message, "ko");
       } finally {

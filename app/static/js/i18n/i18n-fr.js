@@ -21,6 +21,7 @@ window.I18N_FR = {
     "Team feedback": "Avis de l'équipe",
     "Team notes": "Notes de l'équipe",
     "Team notes about this model": "Notes de l'équipe sur ce modèle",
+    "Team notes about this judge": "Notes de l'équipe sur ce juge",
     "Your note": "Votre note",
     "Add your note": "Ajouter votre note",
     "What should the team know? Everyone sees it.": "Que doit savoir l'équipe ? Tout le monde le voit.",
