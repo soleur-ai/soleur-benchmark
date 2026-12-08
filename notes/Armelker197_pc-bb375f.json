@@ -2,12 +2,5 @@
  "format": 1,
  "author": "Armelker197",
  "pc": "pc-bb375f",
- "notes": [
-  {
-   "scope": "judge",
-   "target": "deepseek-v4.1-flash-1017",
-   "comment": "\"```html fence despite 'only the complete HTML code'.\" : Yeah, that's normal DeepSeek, don't remove a point for that",
-   "updated_at": "2026-12-08T13:14:26+00:00"
-  }
- ]
+ "notes": []
 }
