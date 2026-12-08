@@ -2,7 +2,8 @@
 // Data: /api/team (campaigns shared by every PC), /api/summary (pass rate per configuration), /api/campaigns (this PC).
 // Shared files come from other PCs: every value is escaped (esc) before being put in the page.
 import { state } from "../state.js";
-import { $, api, esc, mname } from "../core.js";
+import { $, ask, api, esc, mname } from "../core.js";
+import { toast } from "../ui/toast.js";
 import { show } from "../ui/router.js";
 import { catName as ovCat, profileTags } from "../ui/tags.js";
 
@@ -221,7 +222,9 @@ function renderOverviewFocus() {
     opt("", T("Overall score")) +
     `<optgroup label="${T("Domain")}">${strengths.domains.map(d => opt("d:" + d, ovCat("domain", d))).join("")}</optgroup>` +
     `<optgroup label="${T("Skill")}">${strengths.skills.map(k => opt("s:" + k.id, ovCat("skill", k.id))).join("")}</optgroup>` +
-    `</select></label>`;
+    `</select></label>` +
+    `<button type="button" class="sec" id="ov-sum-btn" title="${T("The AI judge writes a one-line profile of each model from the computed statistics")}">${T("Profile with the AI judge")}</button>`;
+  $("#ov-sum-btn").onclick = writeProfiles;
   $("#ov-focus").onchange = e => {
     focus = e.target.value;
     renderOverviewBoard();
@@ -237,6 +240,39 @@ function ovGap(r) {
 }
 
 const ovTags = r => profileTags(strengths && strengths.configs[`${r.model}|${r.harness}`], strengths && strengths.domains.length);
+// One-line profile written by the AI judge, under the row (untrusted text: escaped).
+function ovSum(r) {
+  const g = strengths && strengths.configs[`${r.model}|${r.harness}`];
+  return g && g.summary ? `<span class="lb-sum" title="${esc(g.summary.judge_label)}">${esc(g.summary.text)}</span>` : "";
+}
+
+// Button: the AI judge writes a one-line profile of every model that has none (or an out-of-date one): one paid call each.
+async function writeProfiles() {
+  const todo = Object.entries(strengths.configs).filter(([, c]) => !c.summary && c.answers > 0);
+  if (!todo.length) return toast(T("Every profile is up to date"));
+  if (!(await ask(T("Write the profiles with the AI judge?"), T`${todo.length} model(s), one short call each (paid API, a few cents at most).`, T("Write")))) return;
+  const btn = $("#ov-sum-btn");
+  let done = 0,
+    failed = null;
+  for (const [k] of todo) {
+    btn.disabled = true;
+    btn.textContent = T`Writing… ${done}/${todo.length}`;
+    const [model, harness] = k.split("|");
+    try {
+      await api("/api/strengths/summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model, harness }),
+      });
+    } catch (e) {
+      failed = failed || e.message;
+    }
+    done++;
+  }
+  strengths = await api("/api/strengths").catch(() => strengths);
+  renderOverviewBoard();
+  toast(failed ? T("Some profiles failed: ") + failed : T("Profiles written"), failed ? "ko" : undefined);
+}
 
 function renderOverviewBoard() {
   const sum = boardSum;
@@ -294,7 +330,7 @@ function renderOverviewBoard() {
         `</span>
       <span class="lb-track"><i style="width:${pct}%">` +
         `</i></span>
-      <span class="lb-v" title="${T`${esc(r.judge.graded)} answer(s) graded`}">${val}</span></div>`
+      <span class="lb-v" title="${T`${esc(r.judge.graded)} answer(s) graded`}">${val}</span>${ovSum(r)}</div>`
       );
     })
     .join("");

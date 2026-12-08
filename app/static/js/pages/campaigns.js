@@ -586,6 +586,10 @@ export function judgmentView(g) {
     `${esc(T(g.verdict))}</span>` +
     ` <span class="mut fw-400">` +
     `${esc(when)} · ${g.mode === "harness" ? T("with tools (OpenCode)") : T("text only")} · $${f(g.cost_usd, 4)} · ${f(g.tokens_in, 0)} / ${f(g.tokens_out, 0)} tokens` +
+    // Harness mode: number of model calls, tokens of each call in the tooltip (which step costs the most)
+    (g.llm_calls
+      ? ` · <span title="${esc(T("Tokens sent / generated, call by call:") + " " + (g.steps || []).map(st => `${f(st[0], 0)} / ${f(st[1], 0)}`).join(" · "))}">${T`${g.llm_calls} calls`}</span>`
+      : "") +
     (g.current
       ? ""
       : ` · <span class="warn" title="${T("prompts/evaluation.yaml changed after this grade")}">${T("older criteria")}</span>`) +

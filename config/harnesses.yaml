@@ -44,6 +44,46 @@ harnesses:
           },
           "model": "bench/{model}"
         }
+    # Used only when the AI judge runs in OpenCode (app/judge.py), never for the benchmarked models: their runs
+    # measure OpenCode as it is. Each step sends the whole history again, so the judge is made lighter (measured
+    # 07/12/2026 with OpenCode 2.0.32 against a fake model: 9,300 characters sent per step instead of 22,900):
+    #   --agent judge : the "judge" agent below, with a shorter system prompt than OpenCode's default agent;
+    #   --title       : a fixed session title, so OpenCode makes no extra model call to write one;
+    #   steps         : at most 30 model calls; on the last one OpenCode removes the tools and asks for the answer
+    #                   (20 was too few: eng-tailwind reached it on 07/12/2026, most grades take 4 to 18 calls);
+    #   permissions   : the tools the judge never needs are removed (12 tools -> 6: read, write, edit, glob,
+    #                   grep, shell). Web search is not offered: prompts that need it are judged from the text.
+    judge:
+      command: ["opencode", "run", "--standalone", "--auto", "--agent", "judge", "--title", "judge",
+                "-m", "bench/{model}", "--format", "json", "{prompt}"]
+      files:
+        opencode.json: |
+          {
+            "$schema": "https://opencode.ai/config.json",
+            "provider": {
+              "bench": {
+                "npm": "@ai-sdk/openai-compatible",
+                "options": { "baseURL": "{base_url}" },
+                "models": { "{model}": {} }
+              }
+            },
+            "model": "bench/{model}",
+            "agents": {
+              "judge": {
+                "description": "Grades an answer with tools",
+                "mode": "primary",
+                "steps": 30,
+                "permissions": [
+                  { "action": "question", "resource": "*", "effect": "deny" },
+                  { "action": "skill", "resource": "*", "effect": "deny" },
+                  { "action": "subagent", "resource": "*", "effect": "deny" },
+                  { "action": "webfetch", "resource": "*", "effect": "deny" },
+                  { "action": "websearch", "resource": "*", "effect": "deny" },
+                  { "action": "execute", "resource": "*", "effect": "deny" }
+                ]
+              }
+            }
+          }
 
   # Harnais branchés le 23/11/2026, chacun vérifié contre un faux modèle via le proxy de l'app : il appelle bien
   # le modèle choisi, le contexte DoctoAnimo (AGENTS.md) arrive bien au modèle, la réponse finale est bien lue.

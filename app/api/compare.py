@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import APIRouter
 
 from .. import machine as machine_info
-from .. import strengths
+from .. import model_summary, strengths
 from ..config import load_evaluation, load_prompts
 from ..judge import good_judgments, grade_score
 from ..share import pc_name
@@ -379,8 +379,7 @@ def summary(group: str | None = None, pc: str | None = None, harness: str | None
             "failures": sorted(ffl, key=lambda f: (f["key"], f["prompt_id"], f["repetition"] or 0))}
 
 
-@router.get("/api/strengths")
-def strengths_route(group: str | None = None):
+def strengths_data(group: str | None = None) -> dict:
     """Strengths and weaknesses of every model x harness, from the AI judge grades of every PC of the team (not
     only this one). Same group of runs as the Overview leaderboard (current prompts first)."""
     runs = [r for r in _compare_runs() if not r["stale"] and r.get("judge")]
@@ -392,6 +391,14 @@ def strengths_route(group: str | None = None):
     skills = next(([{"id": c["id"], "label": c.get("label", c["id"])} for c in p["criteria"] if c.get("scope") == "common"]
                    for p in spec.values()), [])
     return {"group": sel, "domains": domains, "skills": skills, "min_runs": strengths.MIN_RUNS, "configs": strengths.compute(pool, domains, skills)}
+
+
+@router.get("/api/strengths")
+def strengths_route(group: str | None = None):
+    data = strengths_data(group)
+    for config, sm in model_summary.fresh_summaries(db, data["configs"]).items():  # AI judge profile, if made
+        data["configs"][config]["summary"] = sm
+    return data
 
 
 _meta_cache: dict = {"mtime": None, "map": {}}

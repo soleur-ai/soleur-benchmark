@@ -39,7 +39,11 @@ _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 HARNESS_TASK = ("Follow the instructions in AGENTS.md. The answer to evaluate is NOT in AGENTS.md: it is saved in the "
                 "answer/ folder. First read answer/response.txt and every file in answer/files/ (the files the "
                 "assistant wrote) in full. Run the tools listed in AGENTS.md, then reply ONLY with the JSON object "
-                "described there.")
+                "described there. You have a limited number of steps: do not run the same check twice. If you are "
+                "told that the maximum number of steps is reached, still reply ONLY with that JSON object: score what "
+                "you could check and name in \"issues\" what you could not check.")
+# The step limit (config/harnesses.yaml, opencode > judge): seen 07/12/2026 on eng-tailwind, the judge reached it and
+# wrote a summary of its work instead of the JSON, so the grade failed after 20 paid calls.
 # Harness mode: AGENTS.md is sent again with EVERY step of the harness, so the answer is not copied into it (measured
 # 04/12/2026, Llama 3.3 campaign: up to 271,000 input tokens for one grade, 86 % of the judge's cost). The judge
 # reads it once from answer/ with its tools.
@@ -52,11 +56,13 @@ _busy: set[tuple[int, str]] = set()  # grades in progress: a double click or a c
 
 
 class JudgeError(Exception):
-    """The answer could not be judged. status: 409 = refused before any call (nothing paid), 502 = the call failed."""
+    """The answer could not be judged. status: 409 = refused before any call (nothing paid), 502 = the call failed.
+    t_in, t_out, steps: what the failed grade used anyway (paid), recorded with the error."""
 
-    def __init__(self, message: str, status: int = 502):
+    def __init__(self, message: str, status: int = 502, t_in: int | None = None, t_out: int | None = None,
+                 steps: list | None = None):
         super().__init__(message)
-        self.status = status
+        self.status, self.t_in, self.t_out, self.steps = status, t_in, t_out, steps
 
 
 # ---------- Configuration ----------
@@ -290,15 +296,24 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
 
 async def call_harness(judge: dict, harness: dict, prompt: str, files: dict[str, str], s: Settings,
                        collector: UsageCollector, run_key: str,
-                       task: str = HARNESS_TASK) -> tuple[str, int | None, int | None]:
+                       task: str = HARNESS_TASK) -> tuple[str, int | None, int | None, list]:
     """The judge runs inside the harness (same proxy and isolation as a benchmark run): the judge prompt is
-    AGENTS.md, the answer is in answer/. The proxy adds the API key: the judge's shell never sees it."""
+    AGENTS.md, the answer is in answer/. The proxy adds the API key: the judge's shell never sees it.
+    Returns (reply, tokens in, tokens out, [[tokens in, tokens out] of each model call])."""
     try:
-        res = await run_cli(harness, {**judge, "api": "openai"}, prompt, task, s, run_key, collector,
+        res = await run_cli(judge_variant(harness), {**judge, "api": "openai"}, prompt, task, s, run_key, collector,
                             extra_files=files)
     except Exception as e:  # noqa: BLE001 — harness missing, timeout, exit code...: the grade fails, not the app
-        raise JudgeError(f"judge in {harness.get('label', harness['id'])}: {e}")
-    return res.response, res.tokens_in, res.tokens_out
+        u = getattr(e, "usage", None) or {}  # calls made before the failure (paid)
+        raise JudgeError(f"judge in {harness.get('label', harness['id'])}: {e}", 502,
+                         u.get("in"), u.get("out"), u.get("steps")) from None
+    return res.response, res.tokens_in, res.tokens_out, (res.extra or {}).get("steps") or []
+
+
+def judge_variant(harness: dict) -> dict:
+    """The harness as the judge runs it: its `judge:` block (config/harnesses.yaml) replaces the command and the
+    files, to send fewer tokens (fewer tools, step limit, no title call). Benchmark runs never use it."""
+    return {**harness, **{k: v for k, v in (harness.get("judge") or {}).items() if k in ("command", "files", "env")}}
 
 
 # ---------- One answer ----------
@@ -335,7 +350,8 @@ def _out(row: dict, label: str, current_version: str | None) -> dict:
             "created_at": row["created_at"], "verdict": row["verdict"], "error": row["error"],
             "scores": json.loads(row["scores_json"]), "issues": json.loads(row["issues_json"]),
             "answer_cut": bool(row["answer_cut"]), "tokens_in": row["tokens_in"], "tokens_out": row["tokens_out"],
-            "cost_usd": row["cost_usd"], "latency_s": row["latency_s"]}
+            "cost_usd": row["cost_usd"], "latency_s": row["latency_s"], "llm_calls": row.get("llm_calls"),
+            "steps": json.loads(row["steps_json"]) if row.get("steps_json") else None}
 
 
 async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, judge_id: str) -> dict:
@@ -366,14 +382,14 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
     answer, cut = answer_text(run)
     t0 = time.perf_counter()
 
-    def store(verdict, scores, issues, error, t_in=None, t_out=None):
+    def store(verdict, scores, issues, error, t_in=None, t_out=None, steps=None):
         db.execute(
             "INSERT OR REPLACE INTO judgments (run_id, judge, mode, criteria_version, created_at, verdict, scores_json,"
-            " issues_json, error, answer_cut, tokens_in, tokens_out, cost_usd, latency_s)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            " issues_json, error, answer_cut, tokens_in, tokens_out, cost_usd, latency_s, llm_calls, steps_json)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rid, judge_id, mode, version, datetime.now().isoformat(timespec="seconds"), verdict, json.dumps(scores),
              json.dumps(issues), error, int(cut), t_in, t_out, round(cost_usd(judge, t_in, t_out), 6),
-             round(time.perf_counter() - t0, 2)))
+             round(time.perf_counter() - t0, 2), len(steps) if steps else None, json.dumps(steps) if steps else None))
 
     try:
         if mode == "harness":
@@ -381,7 +397,7 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
             parent = parent_of(s, run["prompt_id"])
             previous = previous_run(db, run, parent) if parent else None
             cut = False  # the judge reads the whole answer from answer/ (never cut there)
-            text, t_in, t_out = await call_harness(
+            text, t_in, t_out, steps = await call_harness(
                 judge, harness, fill(spec["judge_prompt"], prompts["context"], task, HARNESS_ANSWER),
                 answer_files(run, previous), s, collector,
                 f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}",
@@ -389,15 +405,16 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
         else:
             text, t_in, t_out = await call_api(
                 judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, cfg["timeout"])
+            steps = None
         try:
             parsed = parse_reply(text, spec["criteria"])
-        except ValueError as e:
-            raise JudgeError(f"{e}. Start of the reply: {text[:200]}") from None
-        store(parsed["verdict"], parsed["scores"], parsed["issues"], None, t_in, t_out)
+        except ValueError as e:  # the calls were made and paid: their tokens are kept with the error
+            raise JudgeError(f"{e}. Start of the reply: {text[:200]}", 502, t_in, t_out, steps) from None
+        store(parsed["verdict"], parsed["scores"], parsed["issues"], None, t_in, t_out, steps)
     except JudgeError as e:
         # A failed retry never erases a good grade; otherwise the failure is visible in the answer window.
         if not db.one("SELECT 1 FROM judgments WHERE run_id=? AND judge=? AND error IS NULL", key):
-            store("error", [], [], str(e)[:1000])
+            store("error", [], [], str(e)[:1000], e.t_in, e.t_out, e.steps)
         raise
     finally:
         _busy.discard(key)
