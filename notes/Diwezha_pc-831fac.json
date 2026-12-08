@@ -2,12 +2,5 @@
  "format": 1,
  "author": "Diwezha",
  "pc": "pc-831fac",
- "notes": [
-  {
-   "scope": "model",
-   "target": "devstral-2-123b-instruct-2512",
-   "comment": "This comment is a test.",
-   "updated_at": "2026-12-08T12:47:18+00:00"
-  }
- ]
+ "notes": []
 }
