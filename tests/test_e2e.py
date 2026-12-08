@@ -110,7 +110,11 @@ async def chat(req: Request):
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
     import os, shutil
+    import sys
     from pathlib import Path
+
+    # app.state reads DATA_DIR, CONFIG_DIR… once, at its first import: loaded before this fixture, it would ignore them
+    assert "app.state" not in sys.modules, "app.state was imported before the e2e fixture: import it inside the test"
 
     sock = socket.socket(); sock.bind(("127.0.0.1", 0)); port = sock.getsockname()[1]; sock.close()
     server = uvicorn.Server(uvicorn.Config(fake, host="127.0.0.1", port=port, log_level="error"))
@@ -121,7 +125,6 @@ def client(tmp_path_factory):
     root = Path(__file__).resolve().parent.parent
     cfg = tmp_path_factory.mktemp("cfg")
     shutil.copy(root / "config" / "harnesses.yaml", cfg)
-    import sys
     with open(cfg / "harnesses.yaml", "a", encoding="utf-8") as f:  # faux agent qui écrit son livrable dans un fichier
         f.write(f"  - {{id: fake-agent, label: Faux agent, type: cli, "
                 f"command: [{json.dumps(sys.executable)}, {json.dumps(str(root / 'tests' / 'fake_agent.py'))}, '{{prompt}}']}}\n")
