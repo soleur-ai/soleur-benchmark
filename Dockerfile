@@ -11,6 +11,7 @@ COPY prompts ./prompts
 FROM base AS test
 RUN pip install pytest==8.3.4
 COPY tests ./tests
+COPY scripts/clean_test_campaigns.py ./scripts/
 CMD ["python", "-m", "pytest", "-q"]
 
 FROM base AS runtime
