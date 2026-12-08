@@ -2,5 +2,12 @@
  "format": 1,
  "author": "Diwezha",
  "pc": "pc-831fac",
- "notes": []
+ "notes": [
+  {
+   "scope": "judge",
+   "target": "deepseek-v4.1-flash-1017",
+   "comment": "The judge see the ```html fence and act like it's part of the html, but we have added that to see the page on the webapp. Maybe we can tell the judge that it's normal for this prompt to have that fence.",
+   "updated_at": "2026-12-08T13:14:23+00:00"
+  }
+ ]
 }
