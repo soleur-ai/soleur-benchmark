@@ -10,8 +10,8 @@
    "pc": "pc-831fac",
    "criterion": "feedback",
    "verdict": null,
-   "comment": "The judge have graded the emergency notice to 5, but it's a little bit hidden on the page (on others try the model haven't done that).\nAlso, the model didn't close the ```html fence, so we can't see the view of the page on the webapp.",
-   "updated_at": "2026-12-07T12:05:23+00:00"
+   "comment": "The judge have graded the emergency notice to 5, but it's a little bit hidden on the page (on others try the model haven't done that).",
+   "updated_at": "2026-12-08T13:15:03+00:00"
   }
  ]
 }
