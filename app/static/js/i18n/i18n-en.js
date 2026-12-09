@@ -781,7 +781,6 @@ window.I18N_EN = {
   "Réponse vide": "Empty answer",
   "réponse vide": "empty answer",
   "sortie vide": "empty output",
-  "souvent un modèle qui « réfléchit » sans conclure : relancer, ou agrandir la fenêtre de contexte": "often a model that “thinks” without concluding: re-run, or enlarge the context window",
   "Sortie du harnais illisible": "Unreadable harness output",
   "version du harnais différente de celle prévue (onglet Harnais)": "harness version different from the expected one (Harnesses tab)",
   "Serveur de modèles injoignable ou en erreur": "Model server unreachable or failing",

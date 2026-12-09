@@ -100,3 +100,16 @@ def test_live_error_falls_back_to_catalog(tmp_path, monkeypatch):
     c, _, _ = _client(tmp_path, monkeypatch, live=None)  # 401
     r = c.get("/api/cloud/search", params={"q": "mistral"}).json()
     assert r["providers"][0]["error"] == "clé refusée (401)" and r["items"]
+
+
+def test_per_model_settings_override_the_provider():
+    """config/cloud-catalog.yaml: max_tokens and reasoning_effort of one model (GLM 5.3 never answered eng-landing
+    without reasoning_effort low); the others keep the provider's max_tokens and send no reasoning_effort."""
+    from app.cloud import to_model
+    p = {"id": "scaleway", "label": "Scaleway", "key_env": "K", "base_url": "u", "max_tokens": 16384}
+    m = to_model(p, {"id": "glm", "max_tokens": 24576, "reasoning_effort": "low"})
+    assert m["max_tokens"] == 24576 and m["reasoning_effort"] == "low"
+    m = to_model(p, {"id": "other"})
+    assert m["max_tokens"] == 16384 and "reasoning_effort" not in m
+    glm = next(e for e in cloud.providers(get_settings())[0]["models"] if e["id"] == "glm-5.3")
+    assert glm["reasoning_effort"] == "low"
