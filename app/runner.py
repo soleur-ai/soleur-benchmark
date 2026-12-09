@@ -71,7 +71,7 @@ async def run_direct(model: dict, context: str, prompt: str, s: Settings, seed: 
     url = model["base_url"].rstrip("/") + "/chat/completions"
     parts: list[str] = []
     usage: dict | None = None
-    ttft = None
+    ttft, finish, reasoned = None, None, False
     progress(phase="prompt")
     t0 = time.perf_counter()
     timeout = httpx.Timeout(s.request_timeout, connect=10)
@@ -93,19 +93,42 @@ async def run_direct(model: dict, context: str, prompt: str, s: Settings, seed: 
                 if chunk.get("usage"):
                     usage = chunk["usage"]
                 for ch in chunk.get("choices") or []:
-                    piece = (ch.get("delta") or {}).get("content")
+                    finish = ch.get("finish_reason") or finish
+                    delta = ch.get("delta") or {}
+                    piece = delta.get("content")
                     if piece:
                         if ttft is None:
                             ttft = time.perf_counter() - t0
                         parts.append(piece)
                         progress(phase="gen", tokens=len(parts))  # ~1 morceau = 1 token
+                    elif delta.get("reasoning") or delta.get("reasoning_content"):
+                        # Reasoning model (GLM, DeepSeek…): hidden reasoning comes in its own field, before the answer.
+                        reasoned = True
+                        progress(phase="think")
     latency = time.perf_counter() - t0
     text = "".join(parts)
     if not text.strip():
-        raise RuntimeError("réponse vide")
+        raise empty_answer(usage, finish, reasoned)
+    extra = {"finish_reason": finish}
     if usage:
-        return RunResult(text, latency, ttft, usage.get("prompt_tokens"), usage.get("completion_tokens"))
-    return RunResult(text, latency, ttft, estimate_tokens(context + prompt), estimate_tokens(text), True)
+        return RunResult(text, latency, ttft, usage.get("prompt_tokens"), usage.get("completion_tokens"), False, extra)
+    return RunResult(text, latency, ttft, estimate_tokens(context + prompt), estimate_tokens(text), True, extra)
+
+
+def empty_answer(usage: dict | None, finish: str | None, reasoned: bool) -> RuntimeError:
+    """Error for a direct call that streamed no text. It says why when the stream tells (a reasoning model that
+    used up max_tokens before writing anything, seen with GLM 5.3 on eng-landing: 16,384 tokens of reasoning, no
+    answer) and carries the tokens billed all the same (e.usage), so the campaign can record their cost."""
+    out = (usage or {}).get("completion_tokens")
+    if finish == "length" and reasoned:
+        e = RuntimeError(f"empty answer: the model spent all its {out or '?'} output tokens reasoning and reached "
+                         "max_tokens before answering")
+    elif finish and finish != "stop":
+        e = RuntimeError(f"empty answer (finish_reason: {finish})")
+    else:
+        e = RuntimeError("réponse vide")
+    e.usage = {"in": usage.get("prompt_tokens"), "out": out, "finish_reason": finish} if usage else None
+    return e
 
 
 async def _ollama_get(client: httpx.AsyncClient, root: str, path: str, body: dict | None = None) -> dict:

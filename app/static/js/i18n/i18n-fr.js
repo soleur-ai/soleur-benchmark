@@ -770,6 +770,9 @@ window.I18N_FR = {
     "prompts/benchmark.yaml: depends_on points to an unknown prompt: {0}": "prompts/benchmark.yaml : depends_on renvoie à un prompt inconnu : {0}",
     "sharing disabled (AUTO_SHARE=0)": "partage désactivé (AUTO_SHARE=0)",
     "no git repository here (container mode or folder copied without .git)": "pas de dépôt git ici (mode conteneur ou dossier copié sans .git)",
-    "unknown machine": "machine inconnue"
+    "unknown machine": "machine inconnue",
+    "empty answer: the model spent all its {0} output tokens reasoning and reached max_tokens before answering": "réponse vide : le modèle a passé ses {0} tokens de sortie à réfléchir et a atteint max_tokens avant de répondre",
+    "empty answer (finish_reason: {0})": "réponse vide (finish_reason : {0})",
+    "often a model that keeps reasoning without concluding: run it again; for a local model, a larger context window; for an online model, a larger max_tokens (config/cloud-catalog.yaml)": "souvent un modèle qui réfléchit sans conclure : relancer ; pour un modèle local, une fenêtre de contexte plus grande ; pour un modèle en ligne, un max_tokens plus grand (config/cloud-catalog.yaml)"
   }
 };

@@ -68,8 +68,9 @@ FAILURE_CAUSES = [
      ("jamais appelé le modèle",), "vérifier la configuration du harnais (service déjà lancé, autre modèle)"),
     ("missing", "Harnais ou modèle absent",
      ("pas installé", "introuvable", "non installé"), "installer le harnais (onglet Harnais) ou le modèle (onglet Modèles)"),
-    ("empty", "Réponse vide", ("réponse vide", "sortie vide"),
-     "souvent un modèle qui « réfléchit » sans conclure : relancer, ou agrandir la fenêtre de contexte"),
+    ("empty", "Réponse vide", ("réponse vide", "sortie vide", "empty answer"),
+     "often a model that keeps reasoning without concluding: run it again; for a local model, a larger context "
+     "window; for an online model, a larger max_tokens (config/cloud-catalog.yaml)"),
     ("output", "Sortie du harnais illisible", ("illisible",), "version du harnais différente de celle prévue (onglet Harnais)"),
     ("server", "Serveur de modèles injoignable ou en erreur",
      ("http ", "connecterror", "connection", "connexion", "all connection attempts failed", "ollama"),

@@ -266,6 +266,7 @@ class CampaignManager:
 
     async def _attempts(self, r, rid, model, harness, prompt, context, live, progress) -> None:
         error, result, attempts = "", None, 0
+        spent = {"in": 0, "out": 0, "finish_reason": None}  # tokens billed by failed attempts (no answer, still paid)
         for attempt in range(1, self.s.retries + 2):
             attempts = attempt
             live.update(attempt=attempt, tokens=0, gen_since=None)
@@ -287,11 +288,19 @@ class CampaignManager:
                 # Visible tout de suite (détail du run, suivi en direct), sans attendre la fin des nouveaux essais.
                 self.db.execute("UPDATE runs SET error=? WHERE id=?", (error, rid))
                 live["last_error"] = str(e) or type(e).__name__
+                u = getattr(e, "usage", None) or {}
+                spent["in"] += u.get("in") or 0
+                spent["out"] += u.get("out") or 0
+                spent["finish_reason"] = u.get("finish_reason") or spent["finish_reason"]
                 if isinstance(e, Unavailable):
                     break
         if result is None:
-            self.db.execute("UPDATE runs SET status='error', attempts=?, ended_at=?, error=? WHERE id=?",
-                            (attempts, now(), error, rid))
+            # Tokens and cost of the failed attempts: they show in the Usage tab (what the run cost, answer or not).
+            paid = spent["in"] or spent["out"]
+            self.db.execute("UPDATE runs SET status='error', attempts=?, ended_at=?, error=?, tokens_in=?, tokens_out=?,"
+                            " cost_usd=?, finish_reason=? WHERE id=?",
+                            (attempts, now(), error, spent["in"] if paid else None, spent["out"] if paid else None,
+                             cost_usd(model, spent["in"], spent["out"]) if paid else None, spent["finish_reason"], rid))
             return
         progress(phase="checks")
         _plausible_memory(result.extra, model)
