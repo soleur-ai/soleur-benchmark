@@ -5,6 +5,9 @@
 - Judge prompts and criteria: prompts/evaluation.yaml, read by config.load_evaluation (Benchmark tab).
   * harness "required" (run the SQL, recompute in Python, open the page): the judge runs inside the harness
     (OpenCode by default), with the answer saved in the answer/ folder, and must use the listed tools.
+  * harness "app" (pages, SQL, shell scripts, CI pipeline): the app inspects the answer itself, never running it
+    (app/code_inspect.py, app/page_inspect.py), and the judge reads its report with the answer in one direct API
+    call (3,000 to 15,000 tokens instead of 55,000 to 750,000 in OpenCode).
   * harness "optional" or "none": one direct API call, the judge reads the text only (cheaper).
 - A judge never grades an answer written by itself or by a model of its own family (self-preference bias).
 - The judge does not know which model wrote the answer (blind grading).
@@ -27,13 +30,14 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from .config import Settings, _load_yaml, load_evaluation, load_harnesses, load_prompts
+from . import code_inspect
 from .db import DB
 from .harness_install import find_bin
 from .runner import UsageCollector, cost_usd, run_cli
 
 # Longest answer sent to the judge (characters, ~50,000 tokens): a bigger answer is cut, and the cut is recorded.
 MAX_ANSWER_CHARS = 200_000
-_PLACEHOLDER = re.compile(r"\{\{(company_context|prompt|response)\}\}")
+_PLACEHOLDER = re.compile(r"\{\{(company_context|prompt|response|inspection)\}\}")
 _THINK = re.compile(r"<think>.*?</think>", re.S | re.I)
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 HARNESS_TASK = ("Follow the instructions in AGENTS.md. The answer to evaluate is NOT in AGENTS.md: it is saved in the "
@@ -124,9 +128,10 @@ def campaign_problem(s: Settings, judge_id: str, models: list[str]) -> str | Non
 
 
 # ---------- Judge prompt and reply ----------
-def fill(template: str, context: str, prompt: str, answer: str) -> str:
+def fill(template: str, context: str, prompt: str, answer: str, inspection: str = "") -> str:
     """Fills the judge prompt in ONE pass: a placeholder written inside the answer is never replaced."""
-    values = {"company_context": context.strip(), "prompt": prompt.strip(), "response": answer}
+    values = {"company_context": context.strip(), "prompt": prompt.strip(), "response": answer,
+              "inspection": inspection}
     return _PLACEHOLDER.sub(lambda m: values[m.group(1)], template).strip()
 
 
@@ -243,8 +248,12 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
 
 
 # ---------- Calling the judge ----------
-# Wait before the second try after a refused connection (set to 0 by the tests).
+# Wait before another try after a refused connection or a gateway error (× the try number; set to 0 by the tests).
 RETRY_DELAY_S = 3
+# Refused by the gateway before any answer (nothing paid): tried again. Seen 07/12/2026: HTTP 504 in 2 s on two
+# grades of the same campaign, which then stayed in error.
+RETRY_STATUS = {429, 500, 502, 503, 504}
+TRIES = 3
 
 
 async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple[str, int | None, int | None]:
@@ -259,13 +268,17 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
     url = judge["base_url"].rstrip("/") + "/chat/completions"
     headers = {"Authorization": f"Bearer {judge.get('api_key', '')}"}
     text, finish, usage = "", None, {}
-    for attempt in (1, 2):
+    for attempt in range(1, TRIES + 1):
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
                 async with client.stream("POST", url, json=body, headers=headers) as r:
                     if r.status_code >= 400:
                         detail = (await r.aread()).decode("utf-8", "replace")
-                        raise JudgeError(f"judge error HTTP {r.status_code}: {detail[:300]}")
+                        if r.status_code in RETRY_STATUS and attempt < TRIES:
+                            await asyncio.sleep(RETRY_DELAY_S * attempt)
+                            continue
+                        tries = f" (tried {attempt} times)" if attempt > 1 else ""
+                        raise JudgeError(f"judge error HTTP {r.status_code}{tries}: {detail[:300]}")
                     async for line in r.aiter_lines():
                         if not line.startswith("data:") or line[5:].strip() == "[DONE]":
                             continue
@@ -280,10 +293,10 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
             break
         except httpx.ConnectError as e:
             # Connection refused before the request was sent (nothing paid): network hiccup, proxy, or a server
-            # with a wrong TLS certificate (seen once on Scaleway, 01/12/2026). Tried once more after 3 s.
-            if attempt == 2:
-                raise JudgeError(f"judge unreachable (tried twice): {e}")
-            await asyncio.sleep(RETRY_DELAY_S)
+            # with a wrong TLS certificate (seen once on Scaleway, 01/12/2026). Tried again after 3 s, then 6 s.
+            if attempt == TRIES:
+                raise JudgeError(f"judge unreachable (tried {TRIES} times): {e}")
+            await asyncio.sleep(RETRY_DELAY_S * attempt)
         except httpx.TimeoutException:
             raise JudgeError(f"the judge did not answer within {int(timeout)} s (timeout in config/judge.yaml)")
         except httpx.HTTPError as e:
@@ -403,8 +416,17 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
                 f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}",
                 HARNESS_TASK + (HARNESS_PREVIOUS if previous else ""))
         else:
+            report = ""
+            if spec.get("harness") == "app":  # measured by the app, free: the judge reads the report
+                parent = parent_of(s, run["prompt_id"])
+                previous = previous_run(db, run, parent) if parent else None
+                try:  # in a thread: node, bash -n, shellcheck, actionlint take a few seconds
+                    report = await asyncio.to_thread(code_inspect.inspection, spec.get("inspect") or "page",
+                                                     run, previous)
+                except Exception as e:  # noqa: BLE001 — a page the parser chokes on: graded from the code alone
+                    report = f"The app could not inspect the page ({e.__class__.__name__}): judge from the code."
             text, t_in, t_out = await call_api(
-                judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, cfg["timeout"])
+                judge, fill(spec["text_prompt"], prompts["context"], task, answer, report), cfg, cfg["timeout"])
             steps = None
         try:
             parsed = parse_reply(text, spec["criteria"])

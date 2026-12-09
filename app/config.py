@@ -192,7 +192,8 @@ def load_prompts(s: Settings | None = None) -> dict:
 
 def load_evaluation(s: Settings | None = None) -> dict:
     """Judge criteria and prompts (prompts/evaluation.yaml): {prompts: {id: {criteria, judge_prompt}}}.
-    The judge prompt keeps {{company_context}}, {{prompt}} and {{response}} as placeholders. Not part of the
+    The judge prompt keeps {{company_context}}, {{prompt}} and {{response}} as placeholders (and {{inspection}}
+    for `harness: app`: the report of app/page_inspect.py). Not part of the
     benchmark version. Shown in the Benchmark tab and sent to the AI judge (app/judge.py)."""
     s = s or get_settings()
     path = s.prompts_dir / "evaluation.yaml"
@@ -210,6 +211,10 @@ def load_evaluation(s: Settings | None = None) -> dict:
         text_note = "No tools needed: judge from the text of the answer alone."
         if harness == "none":
             note = text_note
+        elif harness == "app":  # the app inspects the page itself, the judge reads its report (app/page_inspect.py)
+            note = ("No tools: the app has already inspected the page itself (static analysis of the code, no "
+                    "browser, no screenshot). Trust its measurements; judge the rest by reading the code. Where the "
+                    "report says to check something, check it in the code.\nReport of the app:\n{{inspection}}")
         else:
             verb = "MUST run" if harness == "required" else "may run"
             note = (f"You run inside the {name} harness. You {verb} these tools before scoring, and base the "
@@ -218,5 +223,6 @@ def load_evaluation(s: Settings | None = None) -> dict:
         template = base.replace("{{tools}}", note)
         # text_prompt: same prompt without tools, used when the judge is called without a harness (app/judge.py).
         out[pid] = {"criteria": crit, "judge_prompt": template.strip(), "harness": harness, "tools": tools,
-                    "harness_name": name, "text_prompt": base.replace("{{tools}}", text_note).strip()}
+                    "harness_name": name, "inspect": (spec or {}).get("inspect"),
+                    "text_prompt": (template if harness == "app" else base.replace("{{tools}}", text_note)).strip()}
     return {"prompts": out}

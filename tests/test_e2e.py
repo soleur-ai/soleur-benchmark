@@ -326,7 +326,7 @@ def test_benchmark_endpoint(client):
     for x in b["prompts"]:
         assert len(x["judge_criteria"]) >= 6, x["id"]
         assert all(ph in x["judge_prompt"] for ph in ("{{company_context}}", "{{prompt}}", "{{response}}"))
-        assert "{{tools}}" not in x["judge_prompt"] and x["judge_harness"] in ("required", "optional", "none")
+        assert "{{tools}}" not in x["judge_prompt"] and x["judge_harness"] in ("required", "optional", "none", "app")
         assert (x["judge_harness"] == "none") == ("No tools needed" in x["judge_prompt"])
         assert "{{criteria}}" not in x["judge_prompt"] and x["judge_criteria"][0]["id"] in x["judge_prompt"]
 

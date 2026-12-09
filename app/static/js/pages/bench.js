@@ -113,7 +113,7 @@ function bmCard(p) {
       : `<p class="bm-none">${none}</p>`;
   const judge = p.judge_prompt
     ? `<details class="bm-judge"><summary>${T`AI judge prompt · ${p.judge_criteria.length} criteria`}</summary>
-      <p class="bm-line"><b>${T("Harness:")}</b> ${p.judge_harness === "none" ? T("not needed (text only)") : esc(p.judge_harness_name) + " (" + esc(T(p.judge_harness)) + ")"}</p>
+      <p class="bm-line"><b>${T("Harness:")}</b> ${p.judge_harness === "none" ? T("not needed (text only)") : p.judge_harness === "app" ? T("not needed: the app inspects the page and the judge reads its report") : esc(p.judge_harness_name) + " (" + esc(T(p.judge_harness)) + ")"}</p>
       ${p.judge_tools.length ? `<ul class="bm-checks">${p.judge_tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       <ol class="bm-criteria">${p.judge_criteria.map(c => `<li><b>${esc(c.label)}</b> <span class="bm-id">${esc(c.id)}</span>${c.scope === "common" ? ` <span class="mut">· ${T("common")}</span>` : ""}<br><span class="mut">${esc(c.description)}</span></li>`).join("")}</ol>
       <pre>${esc(p.judge_prompt)}</pre></details>`

@@ -37,7 +37,8 @@ async def chat(req: Request):
     judge = body["model"] in ("glm-5.3", "deepseek-v4.1-flash-1017")
     if judge:
         CALLS.append(body)
-        if REPLY.get("status"):  # Scaleway gateway error
+        if REPLY.get("status") and REPLY.get("status_times", 99) > 0:  # Scaleway gateway error (n times)
+            REPLY["status_times"] = REPLY.get("status_times", 99) - 1
             return PlainTextResponse(REPLY["status_body"], status_code=REPLY["status"])
     content = REPLY["text"] if judge else "We are sorry. Refund within 5 to 10 business days."
     usage = {"prompt_tokens": 1000, "completion_tokens": 200} if judge else {"prompt_tokens": 11, "completion_tokens": 7}
@@ -101,7 +102,8 @@ def test_both_judges_listed_glm_by_default(env, monkeypatch):
     assert [j["id"] for j in d["judges"]] == ["glm-5.3", "deepseek-v4.1-flash-1017"]
     assert all(j["unavailable"] is None for j in d["judges"])
     # harness field: only "required" prompts run the judge with tools
-    assert d["prompts"]["eng-sql"] == "harness" and d["prompts"]["support-ticket"] == "api"
+    assert d["prompts"]["fin-treasury"] == "harness" and d["prompts"]["support-ticket"] == "api"
+    assert d["prompts"]["eng-sql"] == "api"  # harness app: inspected by the app, one direct call
     assert d["prompts"]["ops-access"] == "api"
     monkeypatch.delenv("SCW_SECRET_KEY")
     assert all("SCW_SECRET_KEY" in j["unavailable"] for j in env["c"].get("/api/judge").json()["judges"])
@@ -167,7 +169,7 @@ def test_required_prompt_runs_the_judge_inside_opencode(env, monkeypatch):
 
     monkeypatch.setattr(J, "find_bin", lambda name: None)
     monkeypatch.setattr(J.shutil, "which", lambda name: None)
-    r = env["c"].post(f"/api/runs/{env['run'](prompt='eng-sql')}/judge", json={"judge": "glm-5.3"})
+    r = env["c"].post(f"/api/runs/{env['run'](prompt='eng-double-billing')}/judge", json={"judge": "glm-5.3"})
     assert r.status_code == 409 and "not installed" in r.json()["detail"]
 
 
@@ -304,31 +306,94 @@ def test_run_cli_extra_files_written_as_is_and_kept_in_the_work_folder(tmp_path,
 
 def test_chained_prompt_judged_with_the_task_sent_and_the_previous_step(env, monkeypatch):
     """SAE-49 chained prompts: the judge gets the task as sent (previous answer filled in) and, in harness mode,
-    the previous answer in answer/previous/ so it can compare both pages. Without the task sent: refused, free."""
+    the previous answer in answer/previous/ so it can run both (CI/CD calling the deploy scripts). Without the task
+    sent: refused, free."""
     seen = {}
 
     async def fake_run_cli(harness, model, context, prompt, s, run_key, collector, progress=None, extra_files=None):
         seen.update(context=context, prompt=prompt, files=extra_files)
-        return RunResult(json.dumps({"scores": {"same_rendering": 4}, "issues": []}), 30.0, None, 5000, 300)
+        return RunResult(json.dumps({"scores": {"instruction_following": 4}, "issues": []}), 30.0, None, 5000, 300)
 
     monkeypatch.setattr(J, "run_cli", fake_run_cli)
     monkeypatch.setattr(J, "find_bin", lambda name: "/usr/local/bin/" + name)
+    # no chained prompt is judged in a harness today (all inspected by the app): ops-cicd put back in OpenCode here
+    ev = env["prompts"] / "evaluation.yaml"
+    text = ev.read_text(encoding="utf-8")
+    ev.write_text(text.replace("harness: app\n    inspect: ci\n", "harness: required\n"), encoding="utf-8")
+    assert ev.read_text(encoding="utf-8") != text
     db = env["db"]
-    env["run"](prompt="eng-landing", response="<think>plan</think><html>landing v1</html>",
-               files={"index.html": "<html>v1</html>"})
-    rid = env["run"](prompt="eng-tailwind", response="<think>hidden reasoning</think><html>tailwind</html>")
+    env["run"](prompt="ops-deploy-scripts", response="<think>plan</think>deploy.sh v1",
+               files={"deploy.sh": "echo v1"})
+    rid = env["run"](prompt="ops-cicd", response="<think>hidden reasoning</think>pipeline.yml")
     r = env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
     assert r.status_code == 409 and "chained prompt" in r.json()["detail"] and not seen  # no prompt_text: refused
 
-    db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here is the landing page: <html>landing v1</html>", rid))
+    db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here are the scripts: deploy.sh v1", rid))
     assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
-    assert "Here is the landing page: <html>landing v1</html>" in seen["context"]
-    assert "hidden reasoning" not in seen["context"] and "<html>tailwind</html>" not in seen["context"]
+    assert "Here are the scripts: deploy.sh v1" in seen["context"]
+    assert "hidden reasoning" not in seen["context"] and "pipeline.yml" not in seen["context"]
     assert "previous step" in seen["context"] and "Assumption:" in seen["context"]  # template rules
     assert seen["prompt"] == J.HARNESS_TASK + J.HARNESS_PREVIOUS
-    assert seen["files"] == {"answer/response.txt": "<html>tailwind</html>",
-                             "answer/previous/response.txt": "<html>landing v1</html>",
-                             "answer/previous/files/index.html": "<html>v1</html>"}
+    assert seen["files"] == {"answer/response.txt": "pipeline.yml",
+                             "answer/previous/response.txt": "deploy.sh v1",
+                             "answer/previous/files/deploy.sh": "echo v1"}
+
+
+LANDING = """<!DOCTYPE html><html lang="en"><head><meta name="viewport" content="width=device-width">
+<style>:root{--muted:#aaaaaa} body{color:#222;background:#fff} .hero{width:1200px}
+.btn{color:#fff;background:#4A86C5} .note{color:var(--muted);font-size:.8rem}
+@media (min-width: 768px){.hero{width:1200px}} .faq-q:focus-visible{outline:2px solid #1F3F6E}</style></head>
+<body><header>DoctoAnimo <a class="btn">Book</a></header><main><section id="faq"><h2>FAQ</h2>
+<button class="faq-q" aria-expanded="false">Is it safe?</button><div class="faq-a">Yes.</div></section></main>
+<footer><p class="note">2026</p></footer><script>document.getElementById('missing').addEventListener('click', () => {
+document.querySelector('.faq-q').setAttribute('aria-expanded', 'true') })</script></body></html>"""
+
+
+def test_landing_judged_in_one_direct_call_with_the_report_of_the_app(env, monkeypatch):
+    """harness: app (eng-landing): no OpenCode; the app inspects the page and the judge reads its report, in one call."""
+    async def no_harness(*a, **k):
+        raise AssertionError("the landing page is no longer judged inside a harness")
+
+    monkeypatch.setattr(J, "run_cli", no_harness)
+    REPLY["text"] = json.dumps({"scores": {"responsive": 3, "accessibility": 2}, "issues": []})
+    rid = env["run"](prompt="eng-landing", response="Here it is:\n" + LANDING)
+    g = env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).json()
+    assert g["mode"] == "api" and g["verdict"] == "fail" and len(CALLS) == 1 and g["tokens_in"] == 1000
+    text = CALLS[0]["messages"][0]["content"]
+    assert "Report of the app:" in text and "{{inspection}}" not in text and "You run inside" not in text
+    assert "<button class=\"faq-q\"" in text  # the page itself is still sent: the judge reads the code
+    assert ".btn: text #ffffff on #4a86c5 = 3.81:1" in text  # contrast measured (WCAG)
+    assert "~12.8 px" in text and "  - missing" in text  # var() resolved for the small text; missing id
+    assert ".hero: width 1200px" in text and "(min-width: 768px)" in text
+    assert "ACCORDION LIKELY BROKEN" not in text
+    # <summary> click flipping details.open by hand: the native toggle undoes it (found by a judge in Chromium)
+    broken = LANDING.replace('<button class="faq-q" aria-expanded="false">Is it safe?</button><div class="faq-a">Yes.</div>',
+                             '<details><summary>Is it safe?</summary>Yes.</details>').replace(
+        "document.querySelector('.faq-q').setAttribute('aria-expanded', 'true')",
+        "const d = document.querySelector('details'); d.open = !d.open")
+    env["c"].post(f"/api/runs/{env['run'](prompt='eng-landing', response=broken)}/judge", json={"judge": "glm-5.3"})
+    assert "ACCORDION LIKELY BROKEN" in CALLS[-1]["messages"][0]["content"]
+    # a placeholder written in the page by a model is never replaced
+    rid = env["run"](prompt="eng-landing", response=LANDING.replace("FAQ</h2>", "{{inspection}}</h2>"))
+    env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert "<h2>{{inspection}}</h2>" in CALLS[-1]["messages"][0]["content"]
+
+
+def test_tailwind_page_compared_with_the_previous_page(env):
+    db = env["db"]
+    env["run"](prompt="eng-landing", response=LANDING)
+    after = (LANDING.replace('<style>', '<script src="https://cdn.tailwindcss.com"></script><script>tailwind.config = '
+                             '{theme:{extend:{colors:{primary:"#1F3F6E",accent:"#4A86C5"}}}}</script><style>')
+             .replace('class="btn"', 'class="btn bg-accent md:px-4"').replace("Yes.", "Yes, always."))
+    rid = env["run"](prompt="eng-tailwind", response=after)
+    db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here is the landing page: " + LANDING, rid))
+    REPLY["text"] = json.dumps({"scores": {"same_rendering": 4}, "issues": []})
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    text = CALLS[-1]["messages"][0]["content"]
+    assert "Texts of the previous page missing or changed" in text and "  - Yes." in text
+    assert "tailwind.config: found; declares #1F3F6E: yes, #4A86C5: yes" in text
+    assert "Script (tailwind.config left aside): unchanged" in text and "Tailwind prefixes used: md" in text
+    assert "@apply: none" in text and "same tags, headings and order" in text
 
 
 def test_long_chained_task_cut():
@@ -402,18 +467,27 @@ def test_judge_has_its_own_timeout_and_retries_a_failed_connection(env, monkeypa
     def down(self, method, url, **kw):
         raise httpx.ConnectError("down")
     monkeypatch.setattr(httpx.AsyncClient, "stream", down)
-    with pytest.raises(J.JudgeError, match="tried twice"):
+    with pytest.raises(J.JudgeError, match="tried 3 times"):
         asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
 
 
-def test_judge_streamed_with_low_reasoning_and_errors_explained(env):
-    """Streamed call (Scaleway cuts long silent requests), reasoning_effort low for both judges, readable errors."""
+def test_judge_streamed_with_low_reasoning_and_errors_explained(env, monkeypatch):
+    """Streamed call (Scaleway cuts long silent requests), reasoning_effort low for both judges, readable errors.
+    A gateway error (refused before any answer, nothing paid) is tried 3 times."""
+    monkeypatch.setattr(J, "RETRY_DELAY_S", 0)
     c, rid = env["c"], env["run"]()
     assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
     assert CALLS[-1]["stream"] is True and CALLS[-1]["reasoning_effort"] == "low"
     REPLY.update(status=502, status_body="<h1>502 Bad Gateway</h1>")
     r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
-    assert r.status_code == 502 and "HTTP 502" in r.json()["detail"] and "Bad Gateway" in r.json()["detail"]
+    assert r.status_code == 502 and "HTTP 502 (tried 3 times)" in r.json()["detail"] and "Bad Gateway" in r.json()["detail"]
+    CALLS.clear()
+    REPLY.update(status=504, status_body="", status_times=2)  # seen 07/12/2026: two 504 in 2 s, then fine
+    g = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).json()
+    assert len(CALLS) == 3 and g["verdict"] == "fail" and g["error"] is None
+    REPLY.update(status=400, status_body="bad request", status_times=99)  # a refused request is never retried
+    CALLS.clear()
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 502 and len(CALLS) == 1
     REPLY.clear(); REPLY.update(text="", finish="length")
     r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
     assert r.status_code == 502 and "ran out of max_tokens" in r.json()["detail"]
@@ -481,7 +555,7 @@ def test_failed_harness_grade_keeps_the_tokens_it_paid(env, monkeypatch):
         raise e
 
     monkeypatch.setattr(J, "run_cli", crashes_after_calls)
-    rid = env["run"](prompt="eng-sql")
+    rid = env["run"](prompt="fin-treasury")
     assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).status_code == 502
     row = env["db"].one("SELECT * FROM judgments WHERE run_id=?", (rid,))
     assert "code de sortie 130" in row["error"] and (row["tokens_in"], row["llm_calls"]) == (12000, 1)
