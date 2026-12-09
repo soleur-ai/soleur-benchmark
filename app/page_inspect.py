@@ -312,6 +312,12 @@ def analyse(html: str) -> dict:
         "styles": p.styles, "classes": classes_in_page, "css_classes": {c for _, s, _ in _rules(css)
                                                                         for c in re.findall(r"\.([A-Za-z_][\w-]*)", s)},
         "texts": p.texts, "ids": ids_in_page,
+        "fonts": sorted({f.strip().strip("'\"") for _, _, block in rules for k, v in _decls(block).items()
+                         if k in ("font-family", "font") for f in v.split(",")
+                         if f.strip().strip("'\"").lower() not in ("serif", "sans-serif", "monospace", "cursive",
+                                                                    "system-ui", "inherit", "initial")
+                         and not re.search(r"\d|var\(", f)}),
+        "fonts_loaded": bool(re.search(r"@font-face|@import", css)),
     }
 
 
@@ -324,11 +330,15 @@ def _page_report(a: dict) -> list[str]:
            f"Headings and landmarks in order ({a['h1']} h1):"] + [f"  {x}" for x in a["outline"][:60]]
     if len(a["outline"]) > 60:
         out.append(f"  (+{len(a['outline']) - 60} more)")
-    out += [f"Accordion: {a['details']} <details>, {len(a['expanders'])} element(s) with aria-expanded"
-            f" ({', '.join(sorted(set(a['expanders']))) or 'none'}), {a['buttons']} <button>",
-            f"Script: {a['scripts']} inline block(s), syntax {a['js_syntax']}; updates aria-expanded: "
-            f"{yes(a['js_toggles_aria'])}; key event handlers: {'yes' if a['js_keys'] else 'none'}"
-            " (not needed when the triggers are <button> or <summary>)"]
+    if a["details"] or a["expanders"] or a["buttons"]:
+        out.append(f"Accordion: {a['details']} <details>, {len(a['expanders'])} element(s) with aria-expanded"
+                   f" ({', '.join(sorted(set(a['expanders']))) or 'none'}), {a['buttons']} <button>")
+    out.append(f"Script: {a['scripts']} inline block(s), syntax {a['js_syntax']}" + (
+        f"; updates aria-expanded: {yes(a['js_toggles_aria'])}; key event handlers: "
+        f"{'yes' if a['js_keys'] else 'none'} (not needed when the triggers are <button> or <summary>)"
+        if a["scripts"] else ""))
+    loaded = "yes (@font-face or @import)" if a["fonts_loaded"] else "no @font-face, no @import: system fallback"
+    out.append(f"Fonts named in the CSS: {', '.join(a['fonts']) or 'none'} · loaded: {loaded}")
     if a["double_toggle"]:
         out.append("ACCORDION LIKELY BROKEN: the script flips <details>.open on click without preventDefault(), so the"
                    " browser's own toggle undoes it and the panel stays closed (mouse and keyboard)")
@@ -403,6 +413,51 @@ def compare_report(before: str, after: str) -> str:
     return "\n".join(out)
 
 
+_PAPER = {"a5": (148, 210), "a4": (210, 297), "letter": (216, 279)}  # mm, portrait
+_TO_MM = {"mm": 1, "cm": 10, "in": 25.4, "pt": 25.4 / 72, "px": 25.4 / 96}
+
+
+def _mm(value: str) -> float | None:
+    m = re.fullmatch(r"\s*([\d.]+)(mm|cm|in|pt|px)\s*(!important)?\s*", value.lower())
+    return float(m.group(1)) * _TO_MM[m.group(2)] if m else None
+
+
+def print_report(html: str) -> str:
+    """The report on a page made to be printed (mkt-flyer A5, sales-invoice A4): the page report, then the print
+    settings. Whether it really fits on one page needs a rendering: the judge estimates it from the code."""
+    a = analyse(html)
+    css = re.sub(r"/\*.*?\*/", "", "\n".join(a["styles"]), flags=re.S)
+    out = _page_report(a) + ["Print:"]
+    pages = re.findall(r"@page[^{]*\{([^{}]*)\}", css)
+    paper = None
+    if not pages:
+        out.append("  @page: NONE (paper size and margins left to the browser)")
+    for block in pages:
+        d = _decls(block)
+        size = d.get("size", "")
+        paper = next((v for k, v in _PAPER.items() if re.search(rf"\b{k}\b", size.lower())), paper)
+        if not paper and len(dims := [_mm(x) for x in size.split()[:2]]) == 2 and all(dims):
+            paper = tuple(dims)
+        out.append(f"  @page: size {size or 'NOT SET'}; margin {d.get('margin', 'NOT SET')}")
+    if paper and "landscape" in " ".join(pages).lower():
+        paper = (paper[1], paper[0])
+    small, big = [], []
+    for media, sel, block in _rules(css):
+        d = _decls(block)
+        if "font-size" in d and (mm := _mm(d["font-size"])) is not None and mm / _TO_MM["pt"] < 10 - 1e-6:
+            small.append(f"{sel}: font-size {d['font-size']} (~{mm / _TO_MM['pt']:.1f} pt)")
+        for prop, i in (("width", 0), ("min-width", 0), ("height", 1), ("min-height", 1)):
+            if paper and prop in d and (mm := _mm(d[prop])) is not None and mm > paper[i] + 0.5:
+                big.append(f"{sel}: {prop} {d[prop]} (~{mm:.0f} mm) > paper {paper[i]:g} mm")
+    if paper:
+        out.append(f"  Paper: {paper[0]:g} x {paper[1]:g} mm")
+    out += [f"  {x}" for x in _lines("Text under 10 pt (print)", small)]
+    out += [f"  {x}" for x in _lines("Boxes larger than the paper (overflow or a second page)", big)]
+    out.append(f"  @media print rules: {sum(1 for m, _, _ in _rules(css) if 'print' in m)}; "
+               f"page breaks set: {'yes' if re.search(r'(page|break)-(break-)?(before|after|inside)', css) else 'no'}")
+    return "\n".join(out)
+
+
 def inspection(kind: str, run: dict, previous: dict | None) -> str:
     """The report given to the judge for one answer. kind = `inspect` in prompts/evaluation.yaml."""
     files = lambda r: (json.loads(r.get("files_json") or "{}") or {}).get("files") or {}  # noqa: E731
@@ -414,4 +469,6 @@ def inspection(kind: str, run: dict, previous: dict | None) -> str:
         if before:
             return compare_report(before, html)
         return "Previous page not found: report on the migrated page alone.\n" + report(html)
+    if kind == "print":
+        return print_report(html)
     return report(html)

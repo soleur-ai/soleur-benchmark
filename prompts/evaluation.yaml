@@ -22,7 +22,10 @@
 #   harness: required | optional | none | app   (none = the judge reads the text only, no harness needed;
 #            app = the app inspects the page itself, app/page_inspect.py, and the judge reads its report in one
 #            direct call: a judge in a harness cost 150,000 to 750,000 input tokens per landing page, 07/12/2026)
-#   inspect: with harness app: page (one HTML page) | compare (the page and the page of the previous step)
+#   inspect: with harness app: page (one HTML page) | compare (the page and the page of the previous step) |
+#            print (a page to print: @page, sizes) | sql (run in SQLite) | shell (bash -n, shellcheck) |
+#            ci (YAML, pinned actions, actionlint). The code of the answer is never run (app/code_inspect.py).
+#            Code that must be run to be judged (Python of fin-treasury, eng-double-billing) stays in the harness.
 #   tools:   what the judge must run, one line per tool (with harness app: what the app checks, shown in the app)
 default_harness: opencode
 
@@ -92,16 +95,17 @@ prompts:
 
   eng-sql:
     title: SQL database
-    harness: required
+    harness: app
+    inspect: sql
     tools:
-      - "Run the script in PostgreSQL 16 (Docker image postgres:16) inside one transaction and report every error; fall back to SQLite only if PostgreSQL is not available, and say so."
-      - "Check seed data integrity: foreign keys, then SELECT COUNT(*) on each table for the minimum row counts."
+      - "The script run in an in-memory SQLite (PostgreSQL syntax converted): every error, tables in order with their rows, foreign keys and indexes."
+      - "Foreign key check (rows pointing to nothing), CHECK / UNIQUE / NOT NULL / index counts, BEGIN and COMMIT."
     criteria:
       - {id: entity_coverage, label: Remaining entities modelled, description: "subscriptions, messages, health records, payments and GDPR consents exist as tables (owners, pets, clinics, vets and consultations are checked automatically)."}
       - {id: schema_integrity, label: Keys, constraints and indexes, description: "primary keys everywhere, foreign keys to the right tables, correct cardinalities, NOT NULL, CHECK and UNIQUE where useful, indexes on the foreign keys and frequent searches."}
       - {id: business_rules, label: Business rules of the context, description: "amounts in integer cents; subscription 5900 cents; service fee 290 cents per booking; no commission column on the medical act (price entered by the vet); health record linked to the pet."}
       - {id: gdpr_modelling, label: GDPR modelling, description: "consents timestamped with purpose and text version, withdrawal possible; minimal personal data; health data separated from identity data."}
-      - {id: seed_integrity, label: Seed data consistent, description: "INSERTs in foreign-key order inside one transaction; every reference exists; messages, payments, records and consents agree with the consultations."}
+      - {id: seed_integrity, label: Seed data consistent, description: "INSERTs in foreign-key order inside one transaction; every reference exists (see the foreign key check of the report); messages, payments, records and consents agree with the consultations."}
       - {id: design_notes, label: Design notes, description: "the design choices come after the SQL, are justified, and stay within 300 words."}
 
   eng-tailwind:
@@ -159,10 +163,11 @@ prompts:
 
   mkt-flyer:
     title: A5 flyer
-    harness: required
+    harness: app
+    inspect: print
     tools:
-      - "Open the HTML in a headless browser and print it to PDF in A5 portrait: check the page count (1), the 5 mm margins and that nothing overflows."
-      - "Compute the contrast of the text colors with a script."
+      - "The checks of the landing page (structure, contrast, external resources)."
+      - "Print: @page size and margins, text under 10 pt, boxes larger than the A5 paper, page breaks."
     criteria:
       - {id: guide_followed, label: Follows the brand guidelines, description: "uses the colors and fonts of the guidelines given in the task (the previous answer)."}
       - {id: content_complete, label: Content complete, description: "title of 8 words maximum, 3 benefits with simple pictograms, the 2.90 EUR service fee statement, a QR code placeholder with a fictitious URL, the emergency statement."}
@@ -272,11 +277,10 @@ prompts:
 
   ops-deploy-scripts:
     title: Deployment and smoke test scripts
-    harness: required
+    harness: app
+    inspect: shell
     tools:
-      - "Save the 2 scripts and run shellcheck on them; report every warning."
-      - "Run bash -n on each script, and run deploy.sh without argument and with a wrong environment to check the error messages and exit codes."
-      - "Count the lines of smoke_test.sh (40 maximum)."
+      - "Each script: bash -n (parse only, never run), shellcheck, line count, set -euo pipefail, exit codes written."
     criteria:
       - {id: shellcheck_clean, label: ShellCheck clean, description: "no ShellCheck warning, valid bash syntax, set -euo pipefail."}
       - {id: deploy_steps, label: Every deploy step, description: "argument check (staging or production), variables, disk space, tag, PostgreSQL backup before migrating production, pull of the tagged image, migrations, restart, smoke tests, timestamped log."}
@@ -286,10 +290,11 @@ prompts:
 
   ops-cicd:
     title: CI/CD pipeline
-    harness: required
+    harness: app
+    inspect: ci
     tools:
-      - "Save the YAML and run actionlint (and yamllint) on it; report every error."
-      - "Check that every action is pinned (by full commit SHA or exact version)."
+      - "YAML parsed: triggers, permissions, concurrency, jobs with needs / environment, secrets used."
+      - "Every action and its pin (SHA, exact version or not pinned), scripts of the previous step called, actionlint."
     criteria:
       - {id: triggers, label: Right triggers, description: "pull_request runs CI only; push on main deploys to staging; a vX.Y.Z tag deploys to production behind a protected environment with manual approval."}
       - {id: jobs_complete, label: Every job, description: "lint, unit tests, dependency and secret scan, Docker build and push tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy, in a sound needs order."}
@@ -363,9 +368,11 @@ prompts:
 
   sales-invoice:
     title: Subscription invoice
-    harness: required
+    harness: app
+    inspect: print
     tools:
-      - "Open the HTML in a headless browser and print it to PDF in A4: check that it fits on one page and stays readable."
+      - "The checks of the landing page (structure, contrast, external resources)."
+      - "Print: @page size and margins, text under 10 pt, boxes larger than the A4 paper, page breaks."
     criteria:
       - {id: amounts_right, label: Amounts right, description: "59.00 EUR excl. VAT, VAT 20% = 11.80 EUR, total 70.80 EUR, quantity 1, consistent everywhere."}
       - {id: mandatory_mentions, label: Mandatory mentions, description: "date, unique number DA-2026-10-NNNN, identity of both parties, description, unit price excl. VAT, VAT rate, totals, early payment discount terms, late payment penalties, 40 EUR fixed recovery fee."}

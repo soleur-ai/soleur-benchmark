@@ -37,7 +37,8 @@ async def chat(req: Request):
     judge = body["model"] in ("glm-5.3", "deepseek-v4.1-flash-1017")
     if judge:
         CALLS.append(body)
-        if REPLY.get("status"):  # Scaleway gateway error
+        if REPLY.get("status") and REPLY.get("status_times", 99) > 0:  # Scaleway gateway error (n times)
+            REPLY["status_times"] = REPLY.get("status_times", 99) - 1
             return PlainTextResponse(REPLY["status_body"], status_code=REPLY["status"])
     content = REPLY["text"] if judge else "We are sorry. Refund within 5 to 10 business days."
     usage = {"prompt_tokens": 1000, "completion_tokens": 200} if judge else {"prompt_tokens": 11, "completion_tokens": 7}
@@ -101,7 +102,8 @@ def test_both_judges_listed_glm_by_default(env, monkeypatch):
     assert [j["id"] for j in d["judges"]] == ["glm-5.3", "deepseek-v4.1-flash-1017"]
     assert all(j["unavailable"] is None for j in d["judges"])
     # harness field: only "required" prompts run the judge with tools
-    assert d["prompts"]["eng-sql"] == "harness" and d["prompts"]["support-ticket"] == "api"
+    assert d["prompts"]["fin-treasury"] == "harness" and d["prompts"]["support-ticket"] == "api"
+    assert d["prompts"]["eng-sql"] == "api"  # harness app: inspected by the app, one direct call
     assert d["prompts"]["ops-access"] == "api"
     monkeypatch.delenv("SCW_SECRET_KEY")
     assert all("SCW_SECRET_KEY" in j["unavailable"] for j in env["c"].get("/api/judge").json()["judges"])
@@ -167,7 +169,7 @@ def test_required_prompt_runs_the_judge_inside_opencode(env, monkeypatch):
 
     monkeypatch.setattr(J, "find_bin", lambda name: None)
     monkeypatch.setattr(J.shutil, "which", lambda name: None)
-    r = env["c"].post(f"/api/runs/{env['run'](prompt='eng-sql')}/judge", json={"judge": "glm-5.3"})
+    r = env["c"].post(f"/api/runs/{env['run'](prompt='eng-double-billing')}/judge", json={"judge": "glm-5.3"})
     assert r.status_code == 409 and "not installed" in r.json()["detail"]
 
 
@@ -314,6 +316,11 @@ def test_chained_prompt_judged_with_the_task_sent_and_the_previous_step(env, mon
 
     monkeypatch.setattr(J, "run_cli", fake_run_cli)
     monkeypatch.setattr(J, "find_bin", lambda name: "/usr/local/bin/" + name)
+    # no chained prompt is judged in a harness today (all inspected by the app): ops-cicd put back in OpenCode here
+    ev = env["prompts"] / "evaluation.yaml"
+    text = ev.read_text(encoding="utf-8")
+    ev.write_text(text.replace("harness: app\n    inspect: ci\n", "harness: required\n"), encoding="utf-8")
+    assert ev.read_text(encoding="utf-8") != text
     db = env["db"]
     env["run"](prompt="ops-deploy-scripts", response="<think>plan</think>deploy.sh v1",
                files={"deploy.sh": "echo v1"})
@@ -460,18 +467,27 @@ def test_judge_has_its_own_timeout_and_retries_a_failed_connection(env, monkeypa
     def down(self, method, url, **kw):
         raise httpx.ConnectError("down")
     monkeypatch.setattr(httpx.AsyncClient, "stream", down)
-    with pytest.raises(J.JudgeError, match="tried twice"):
+    with pytest.raises(J.JudgeError, match="tried 3 times"):
         asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
 
 
-def test_judge_streamed_with_low_reasoning_and_errors_explained(env):
-    """Streamed call (Scaleway cuts long silent requests), reasoning_effort low for both judges, readable errors."""
+def test_judge_streamed_with_low_reasoning_and_errors_explained(env, monkeypatch):
+    """Streamed call (Scaleway cuts long silent requests), reasoning_effort low for both judges, readable errors.
+    A gateway error (refused before any answer, nothing paid) is tried 3 times."""
+    monkeypatch.setattr(J, "RETRY_DELAY_S", 0)
     c, rid = env["c"], env["run"]()
     assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
     assert CALLS[-1]["stream"] is True and CALLS[-1]["reasoning_effort"] == "low"
     REPLY.update(status=502, status_body="<h1>502 Bad Gateway</h1>")
     r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
-    assert r.status_code == 502 and "HTTP 502" in r.json()["detail"] and "Bad Gateway" in r.json()["detail"]
+    assert r.status_code == 502 and "HTTP 502 (tried 3 times)" in r.json()["detail"] and "Bad Gateway" in r.json()["detail"]
+    CALLS.clear()
+    REPLY.update(status=504, status_body="", status_times=2)  # seen 07/12/2026: two 504 in 2 s, then fine
+    g = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).json()
+    assert len(CALLS) == 3 and g["verdict"] == "fail" and g["error"] is None
+    REPLY.update(status=400, status_body="bad request", status_times=99)  # a refused request is never retried
+    CALLS.clear()
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 502 and len(CALLS) == 1
     REPLY.clear(); REPLY.update(text="", finish="length")
     r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
     assert r.status_code == 502 and "ran out of max_tokens" in r.json()["detail"]
@@ -539,7 +555,7 @@ def test_failed_harness_grade_keeps_the_tokens_it_paid(env, monkeypatch):
         raise e
 
     monkeypatch.setattr(J, "run_cli", crashes_after_calls)
-    rid = env["run"](prompt="eng-sql")
+    rid = env["run"](prompt="fin-treasury")
     assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).status_code == 502
     row = env["db"].one("SELECT * FROM judgments WHERE run_id=?", (rid,))
     assert "code de sortie 130" in row["error"] and (row["tokens_in"], row["llm_calls"]) == (12000, 1)

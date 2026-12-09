@@ -45,9 +45,10 @@ def _has_number(text: str, n: int) -> bool:
     return bool(re.search(rf"(?<!\d){n}(?!\d)", t))
 
 
-def _sql_check(text: str, spec: dict) -> tuple[bool, str]:
-    """Exécute le script dans SQLite en mémoire puis vérifie le nombre de lignes des tables clés.
-    spec = {table_attendue: [minimum, [fragments de nom possibles]]}."""
+def run_sqlite(text: str) -> tuple[sqlite3.Connection, int, list[tuple[str, str]]]:
+    """Runs the SQL of an answer in an in-memory SQLite, PostgreSQL syntax converted where SQLite has an equivalent.
+    Returns (database, number of statements, errors as (start of the statement, message)). Also used for the AI judge
+    (app/code_inspect.py)."""
     blocs = re.findall(r"```(?:sql)?[^\n]*\n(.*?)```", text, re.S | re.I)
     sql = "\n".join(blocs) if blocs else text
     sql = re.sub(r"\b(BIG)?SERIAL\b", "INTEGER", sql, flags=re.I)
@@ -62,8 +63,7 @@ def _sql_check(text: str, spec: dict) -> tuple[bool, str]:
     base = sqlite3.connect(":memory:")
     # Le SQL vient du modèle : ATTACH / VACUUM INTO créeraient ou écraseraient des fichiers sur le disque (vérifié).
     base.setlimit(sqlite3.SQLITE_LIMIT_ATTACHED, 0)
-    n_instr = n_err = 0
-    first_err, buf = "", ""
+    n_instr, errors, buf = 0, [], ""
     for line in sql.splitlines(keepends=True):
         buf += line
         if not sqlite3.complete_statement(buf):
@@ -72,9 +72,17 @@ def _sql_check(text: str, spec: dict) -> tuple[bool, str]:
         try:
             base.execute(buf)
         except sqlite3.Error as e:
-            n_err += 1
-            first_err = first_err or str(e)
+            errors.append((" ".join(buf.split())[:70], str(e)))
         buf = ""
+    return base, n_instr, errors
+
+
+def _sql_check(text: str, spec: dict) -> tuple[bool, str]:
+    """Exécute le script dans SQLite en mémoire puis vérifie le nombre de lignes des tables clés.
+    spec = {table_attendue: [minimum, [fragments de nom possibles]]}."""
+    base, n_instr, errors = run_sqlite(text)
+    n_err = len(errors)
+    first_err = errors[0][1] if errors else ""
     tables = [r[0] for r in base.execute("SELECT name FROM sqlite_master WHERE type='table'")]
     ok = n_err == 0 and n_instr > 0
     counts = []
