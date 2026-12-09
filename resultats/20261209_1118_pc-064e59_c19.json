@@ -1,0 +1,3304 @@
+{
+ "format": 1,
+ "pc": "pc-064e59",
+ "author": "Nolann447",
+ "app_commit": "691a44a",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.0.11-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 19,
+  "name": "Llama 3.3 70B Juge GLM",
+  "created_at": "2026-12-09T09:36:52+00:00",
+  "finished_at": "2026-12-09T11:18:27+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "llama-3.3-70b-instruct"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "eng-landing",
+    "eng-sql",
+    "eng-tailwind",
+    "eng-double-billing",
+    "mkt-email-subjects",
+    "mkt-brand-guide",
+    "mkt-flyer",
+    "mkt-growth-plan",
+    "legal-rgpd",
+    "legal-dispute",
+    "legal-terms-clauses",
+    "legal-terms",
+    "fin-treasury",
+    "fin-business-model",
+    "ops-access",
+    "ops-deploy-scripts",
+    "ops-cicd",
+    "ops-incident",
+    "prod-pestel",
+    "prod-market",
+    "sales-sequence",
+    "sales-stats",
+    "sales-invoice",
+    "support-ticket",
+    "support-faq",
+    "support-prospect"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": 65536,
+   "num_thread": null,
+   "judge": "glm-5.3"
+  }
+ },
+ "runs": [
+  {
+   "id": 74,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "eng-landing",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:36:53+00:00",
+   "ended_at": "2026-12-09T09:37:15+00:00",
+   "latency_s": 21.955591783999978,
+   "ttft_s": 0.6622829959999876,
+   "tokens_in": 1084,
+   "tokens_out": 1772,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0029559599999999997,
+   "response": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>DoctoAnimo</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            margin: 0;\n            padding: 0;\n            font-size: 16px;\n            line-height: 1.5;\n            color: #333;\n            background-color: #f9f9f9;\n        }\n        header {\n            background-color: #1F3F6E;\n            color: #fff;\n            padding: 1em;\n            text-align: center;\n        }\n        header span {\n            font-size: 1.5em;\n        }\n        .book-btn {\n            background-color: #4A86C5;\n            color: #fff;\n            border: none;\n            padding: 0.5em 1em;\n            font-size: 1em;\n            cursor: pointer;\n        }\n        .hero {\n            background-color: #1F3F6E;\n            color: #fff;\n            padding: 2em;\n            text-align: center;\n        }\n        .hero h1 {\n            font-size: 2em;\n        }\n        .hero p {\n            font-size: 1.2em;\n        }\n        .hero-btn {\n            background-color: #4A86C5;\n            color: #fff;\n            border: none;\n            padding: 0.5em 1em;\n            font-size: 1em;\n            cursor: pointer;\n        }\n        .how-it-works {\n            padding: 2em;\n        }\n        .how-it-works h2 {\n            font-size: 1.5em;\n        }\n        .steps {\n            list-style: none;\n            padding: 0;\n            margin: 0;\n        }\n        .steps li {\n            margin-bottom: 1em;\n        }\n        .steps li::before {\n            content: \"\\2713\";\n            margin-right: 0.5em;\n            color: #4A86C5;\n        }\n        .consultation-modes {\n            padding: 2em;\n        }\n        .consultation-modes h2 {\n            font-size: 1.5em;\n        }\n        .modes {\n            list-style: none;\n            padding: 0;\n            margin: 0;\n        }\n        .modes li {\n            margin-bottom: 1em;\n        }\n        .reassurance {\n            padding: 2em;\n        }\n        .reassurance h2 {\n            font-size: 1.5em;\n        }\n        .reassurance ul {\n            list-style: none;\n            padding: 0;\n            margin: 0;\n        }\n        .reassurance li {\n            margin-bottom: 1em;\n        }\n        .reassurance li::before {\n            content: \"\\2713\";\n            margin-right: 0.5em;\n            color: #4A86C5;\n        }\n        .pricing {\n            padding: 2em;\n        }\n        .pricing h2 {\n            font-size: 1.5em;\n        }\n        .faq {\n            padding: 2em;\n        }\n        .faq h2 {\n            font-size: 1.5em;\n        }\n        .accordion {\n            list-style: none;\n            padding: 0;\n            margin: 0;\n        }\n        .accordion li {\n            margin-bottom: 1em;\n        }\n        .accordion button {\n            background-color: #4A86C5;\n            color: #fff;\n            border: none;\n            padding: 0.5em 1em;\n            font-size: 1em;\n            cursor: pointer;\n            width: 100%;\n            text-align: left;\n        }\n        .accordion button:focus {\n            outline: none;\n            box-shadow: 0 0 0 2px #4A86C5;\n        }\n        .accordion div {\n            padding: 0.5em 1em;\n            display: none;\n        }\n        .accordion button[aria-expanded=\"true\"] + div {\n            display: block;\n        }\n        footer {\n            background-color: #1F3F6E;\n            color: #fff;\n            padding: 1em;\n            text-align: center;\n            clear: both;\n        }\n        @media only screen and (min-width: 768px) {\n            header {\n                display: flex;\n                justify-content: space-between;\n                align-items: center;\n            }\n            .hero {\n                padding: 4em;\n            }\n            .hero h1 {\n                font-size: 3em;\n            }\n            .hero p {\n                font-size: 1.5em;\n            }\n        }\n    </style>\n</head>\n<body>\n    <header>\n        <span>DoctoAnimo</span>\n        <button class=\"book-btn\">Book</button>\n    </header>\n    <section class=\"hero\">\n        <h1>Consult a veterinarian online</h1>\n        <p>Get expert advice for your pet from the comfort of your own home</p>\n        <button class=\"hero-btn\">Book a consultation</button>\n    </section>\n    <section class=\"how-it-works\">\n        <h2>How it works</h2>\n        <ul class=\"steps\">\n            <li>Book a consultation with a licensed veterinarian</li>\n            <li>Choose your preferred consultation mode: video, audio call, or message</li>\n            <li>Get expert advice and treatment for your pet</li>\n        </ul>\n    </section>\n    <section class=\"consultation-modes\">\n        <h2>Consultation modes</h2>\n        <ul class=\"modes\">\n            <li>Video consultation: face-to-face consultation with a veterinarian</li>\n            <li>Audio call: consult with a veterinarian over the phone</li>\n            <li>Message: send a message to a veterinarian and get a response</li>\n        </ul>\n    </section>\n    <section class=\"reassurance\">\n        <h2>Reassurance</h2>\n        <ul>\n            <li>Consultations with licensed veterinarians</li>\n            <li>GDPR compliant and HDS certified hosting for your pet's health data</li>\n        </ul>\n    </section>\n    <section class=\"pricing\">\n        <h2>Pricing</h2>\n        <p>A €2.90 service fee per booking applies. The consultation price is set by the veterinarian. We charge 0% commission on the medical service.</p>\n        <p>In case of a life-threatening emergency, please go to a clinic immediately.</p>\n    </section>\n    <section class=\"faq\">\n        <h2>Frequently asked questions</h2>\n        <ul class=\"accordion\">\n            <li>\n                <button aria-expanded=\"false\">What is the service fee?</button>\n                <div>The service fee is €2.90 per booking.</div>\n            </li>\n            <li>\n                <button aria-expanded=\"false\">How do I book a consultation?</button>\n                <div>Click the \"Book\" button to book a consultation with a licensed veterinarian.</div>\n            </li>\n            <li>\n                <button aria-expanded=\"false\">Is my pet's health data secure?</button>\n                <div>Yes, our hosting is GDPR compliant and HDS certified.</div>\n            </li>\n            <li>\n                <button aria-expanded=\"false\">What if it's a life-threatening emergency?</button>\n                <div>Please go to a clinic immediately.</div>\n            </li>\n        </ul>\n    </section>\n    <footer>\n        &copy; 2026 DoctoAnimo\n    </footer>\n    <script>\n        const accordionButtons = document.querySelectorAll('.accordion button');\n        accordionButtons.forEach(button => {\n            button.addEventListener('click', () => {\n                const expanded = button.getAttribute('aria-expanded') === 'true';\n                button.setAttribute('aria-expanded', !expanded);\n            });\n        });\n    </script>\n    <!-- Assumption: The provided colors #1F3F6E and #4A86C5 have sufficient contrast for WCAG AA compliance. -->\n</body>\n</html>\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 27.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "landing_html",
+     "ok": true,
+     "detail": "13/13 contrôles ; rendu à juger à l'œil"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T10:44:59",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "sections_complete",
+       "label": "All sections in order",
+       "score": 5
+      },
+      {
+       "id": "pricing_message",
+       "label": "Pricing explained right",
+       "score": 5
+      },
+      {
+       "id": "emergency_notice",
+       "label": "Emergency notice",
+       "score": 4
+      },
+      {
+       "id": "code_validity",
+       "label": "Valid single-file HTML",
+       "score": 5
+      },
+      {
+       "id": "responsive",
+       "label": "Mobile-first layout",
+       "score": 5
+      },
+      {
+       "id": "interactivity",
+       "label": "Working JS",
+       "score": 5
+      },
+      {
+       "id": "accessibility",
+       "label": "Accessibility for all ages",
+       "score": 3
+      },
+      {
+       "id": "copywriting",
+       "label": "Clear copy",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "accessibility: axe reports a serious color-contrast violation on all 6 buttons (white on #4A86C5 = 3.81:1 < 4.5:1 at 16px normal weight), failing the explicitly required WCAG AA contrast; also no <main> landmark (sections are not regions) and the accordion focus ring is the same color as the button itself, making focus indication weak",
+      "instruction_following: the explicit WCAG AA contrast constraint is not met, and the code is wrapped in ```html markdown fences despite the required output being 'only the complete HTML code'",
+      "factual_accuracy: the final HTML comment claims both #1F3F6E and #4A86C5 have sufficient contrast for WCAG AA, which is false for #4A86C5 button backgrounds with 16px white text",
+      "emergency_notice: the life-threatening emergency statement is clear and repeated in the FAQ, but the main mention is buried inside the Pricing section instead of a prominent dedicated notice",
+      "copywriting: correct and placeholder-free but dry and generic; 'Reassurance' used as a user-facing h2 is internal jargon and FAQ answers are one-liners",
+      "usability: Book buttons have no target/action and button contrast must be fixed before shipping; usable as a skeleton with a few edits"
+     ],
+     "answer_cut": false,
+     "tokens_in": 128420,
+     "tokens_out": 15144,
+     "cost_usd": 0.361691,
+     "latency_s": 249.68,
+     "llm_calls": 10,
+     "steps": [
+      [
+       4207,
+       57
+      ],
+      [
+       6595,
+       5258
+      ],
+      [
+       11965,
+       128
+      ],
+      [
+       12150,
+       187
+      ],
+      [
+       12387,
+       1668
+      ],
+      [
+       14069,
+       34
+      ],
+      [
+       14735,
+       1863
+      ],
+      [
+       17220,
+       96
+      ],
+      [
+       17453,
+       93
+      ],
+      [
+       17639,
+       5760
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "eng-sql",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:37:15+00:00",
+   "ended_at": "2026-12-09T09:38:05+00:00",
+   "latency_s": 50.17379661900003,
+   "ttft_s": 0.6250332360000357,
+   "tokens_in": 1093,
+   "tokens_out": 4276,
+   "tokens_estimated": 0,
+   "cost_usd": 0.005556915,
+   "response": "```sql\n-- (a) CREATE TABLE\nCREATE TABLE clinics (\n    id SERIAL PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    address VARCHAR(200) NOT NULL,\n    subscription_start_date DATE NOT NULL,\n    subscription_end_date DATE\n);\n\nCREATE TABLE veterinarians (\n    id SERIAL PRIMARY KEY,\n    first_name VARCHAR(50) NOT NULL,\n    last_name VARCHAR(50) NOT NULL,\n    clinic_id INTEGER NOT NULL,\n    FOREIGN KEY (clinic_id) REFERENCES clinics(id)\n);\n\nCREATE TABLE pet_owners (\n    id SERIAL PRIMARY KEY,\n    email VARCHAR(100) UNIQUE NOT NULL,\n    phone_number VARCHAR(20)\n);\n\nCREATE TABLE pets (\n    id SERIAL PRIMARY KEY,\n    name VARCHAR(50) NOT NULL,\n    species VARCHAR(50) NOT NULL,\n    owner_id INTEGER NOT NULL,\n    FOREIGN KEY (owner_id) REFERENCES pet_owners(id)\n);\n\nCREATE TABLE teleconsultations (\n    id SERIAL PRIMARY KEY,\n    pet_id INTEGER NOT NULL,\n    veterinarian_id INTEGER NOT NULL,\n    start_time TIMESTAMP NOT NULL,\n    end_time TIMESTAMP,\n    price_cents INTEGER,\n    FOREIGN KEY (pet_id) REFERENCES pets(id),\n    FOREIGN KEY (veterinarian_id) REFERENCES veterinarians(id)\n);\n\nCREATE TABLE messages (\n    id SERIAL PRIMARY KEY,\n    teleconsultation_id INTEGER NOT NULL,\n    sender_id INTEGER NOT NULL,\n    sender_type VARCHAR(10) CHECK (sender_type IN ('veterinarian', 'owner')),\n    message_text TEXT NOT NULL,\n    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    FOREIGN KEY (teleconsultation_id) REFERENCES teleconsultations(id)\n);\n\nCREATE TABLE health_records (\n    id SERIAL PRIMARY KEY,\n    pet_id INTEGER NOT NULL,\n    record_text TEXT NOT NULL,\n    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    FOREIGN KEY (pet_id) REFERENCES pets(id)\n);\n\nCREATE TABLE payments (\n    id SERIAL PRIMARY KEY,\n    teleconsultation_id INTEGER NOT NULL,\n    amount_cents INTEGER NOT NULL,\n    payment_method VARCHAR(50) NOT NULL,\n    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    FOREIGN KEY (teleconsultation_id) REFERENCES teleconsultations(id)\n);\n\nCREATE TABLE gdpr_consents (\n    id SERIAL PRIMARY KEY,\n    pet_owner_id INTEGER NOT NULL,\n    purpose VARCHAR(100) NOT NULL,\n    text_version VARCHAR(10) NOT NULL,\n    consented_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,\n    FOREIGN KEY (pet_owner_id) REFERENCES pet_owners(id)\n);\n\nCREATE INDEX idx_clinics_name ON clinics(name);\nCREATE INDEX idx_veterinarians_clinic_id ON veterinarians(clinic_id);\nCREATE INDEX idx_pets_owner_id ON pets(owner_id);\nCREATE INDEX idx_teleconsultations_pet_id ON teleconsultations(pet_id);\nCREATE INDEX idx_teleconsultations_veterinarian_id ON teleconsultations(veterinarian_id);\nCREATE INDEX idx_messages_teleconsultation_id ON messages(teleconsultation_id);\nCREATE INDEX idx_health_records_pet_id ON health_records(pet_id);\nCREATE INDEX idx_payments_teleconsultation_id ON payments(teleconsultation_id);\nCREATE INDEX idx_gdpr_consents_pet_owner_id ON gdpr_consents(pet_owner_id);\n\n-- (b) INSERT\nINSERT INTO clinics (id, name, address, subscription_start_date, subscription_end_date)\nVALUES\n    (1, 'Clinic 1', '123 Main St', '2022-01-01', '2023-01-01'),\n    (2, 'Clinic 2', '456 Elm St', '2022-02-01', '2023-02-01'),\n    (3, 'Clinic 3', '789 Oak St', '2022-03-01', '2023-03-01');\n\nINSERT INTO veterinarians (id, first_name, last_name, clinic_id)\nVALUES\n    (1, 'John', 'Doe', 1),\n    (2, 'Jane', 'Smith', 1),\n    (3, 'Bob', 'Johnson', 2),\n    (4, 'Alice', 'Williams', 2),\n    (5, 'Mike', 'Davis', 3);\n\nINSERT INTO pet_owners (id, email, phone_number)\nVALUES\n    (1, 'owner1@example.com', '123-456-7890'),\n    (2, 'owner2@example.com', '987-654-3210'),\n    (3, 'owner3@example.com', '555-123-4567'),\n    (4, 'owner4@example.com', '901-234-5678'),\n    (5, 'owner5@example.com', '111-222-3333'),\n    (6, 'owner6@example.com', '444-555-6666'),\n    (7, 'owner7@example.com', '777-888-9999'),\n    (8, 'owner8@example.com', '999-000-1111'),\n    (9, 'owner9@example.com', '222-333-4444'),\n    (10, 'owner10@example.com', '666-777-8888');\n\nINSERT INTO pets (id, name, species, owner_id)\nVALUES\n    (1, 'Fido', 'Dog', 1),\n    (2, 'Whiskers', 'Cat', 1),\n    (3, 'Buddy', 'Dog', 2),\n    (4, 'Mittens', 'Cat', 2),\n    (5, 'Max', 'Dog', 3),\n    (6, 'Luna', 'Cat', 3),\n    (7, 'Charlie', 'Dog', 4),\n    (8, 'Ginger', 'Cat', 4),\n    (9, 'Bella', 'Dog', 5),\n    (10, 'Simba', 'Cat', 5),\n    (11, 'Rocky', 'Dog', 6),\n    (12, 'Sassy', 'Cat', 6),\n    (13, 'Daisy', 'Dog', 7),\n    (14, 'Peanut', 'Cat', 7),\n    (15, 'Gracie', 'Dog', 8);\n\nINSERT INTO teleconsultations (id, pet_id, veterinarian_id, start_time, end_time, price_cents)\nVALUES\n    (1, 1, 1, '2022-01-01 10:00:00', '2022-01-01 10:30:00', 1000),\n    (2, 2, 1, '2022-01-02 11:00:00', '2022-01-02 11:30:00', 1000),\n    (3, 3, 2, '2022-01-03 12:00:00', '2022-01-03 12:30:00', 1000),\n    (4, 4, 2, '2022-01-04 13:00:00', '2022-01-04 13:30:00', 1000),\n    (5, 5, 3, '2022-01-05 14:00:00', '2022-01-05 14:30:00', 1000),\n    (6, 6, 3, '2022-01-06 15:00:00', '2022-01-06 15:30:00', 1000),\n    (7, 7, 4, '2022-01-07 16:00:00', '2022-01-07 16:30:00', 1000),\n    (8, 8, 4, '2022-01-08 17:00:00', '2022-01-08 17:30:00', 1000),\n    (9, 9, 5, '2022-01-09 18:00:00', '2022-01-09 18:30:00', 1000),\n    (10, 10, 5, '2022-01-10 19:00:00', '2022-01-10 19:30:00', 1000),\n    (11, 11, 1, '2022-01-11 10:00:00', '2022-01-11 10:30:00', 1000),\n    (12, 12, 1, '2022-01-12 11:00:00', '2022-01-12 11:30:00', 1000),\n    (13, 13, 2, '2022-01-13 12:00:00', '2022-01-13 12:30:00', 1000),\n    (14, 14, 2, '2022-01-14 13:00:00', '2022-01-14 13:30:00', 1000),\n    (15, 15, 3, '2022-01-15 14:00:00', '2022-01-15 14:30:00', 1000),\n    (16, 1, 3, '2022-01-16 15:00:00', '2022-01-16 15:30:00', 1000),\n    (17, 2, 4, '2022-01-17 16:00:00', '2022-01-17 16:30:00', 1000),\n    (18, 3, 5, '2022-01-18 17:00:00', '2022-01-18 17:30:00', 1000),\n    (19, 4, 1, '2022-01-19 18:00:00', '2022-01-19 18:30:00', 1000),\n    (20, 5, 2, '2022-01-20 19:00:00', '2022-01-20 19:30:00', 1000);\n\nINSERT INTO messages (id, teleconsultation_id, sender_id, sender_type, message_text, created_at)\nVALUES\n    (1, 1, 1, 'veterinarian', 'Hello, how can I help you?', '2022-01-01 10:00:00'),\n    (2, 1, 1, 'owner', 'My dog is feeling sick.', '2022-01-01 10:05:00'),\n    (3, 2, 2, 'veterinarian', 'What seems to be the problem?', '2022-01-02 11:00:00'),\n    (4, 2, 2, 'owner', 'My cat is vomiting.', '2022-01-02 11:05:00'),\n    (5, 3, 3, 'veterinarian', 'I see. Can you tell me more?', '2022-01-03 12:00:00'),\n    (6, 3, 3, 'owner', 'My dog has been acting strange.', '2022-01-03 12:05:00'),\n    (7, 4, 4, 'veterinarian', 'Okay, let me take a look.', '2022-01-04 13:00:00'),\n    (8, 4, 4, 'owner', 'My cat has been meowing a lot.', '2022-01-04 13:05:00'),\n    (9, 5, 5, 'veterinarian', 'I think I see the problem.', '2022-01-05 14:00:00'),\n    (10, 5, 5, 'owner', 'What is it?', '2022-01-05 14:05:00'),\n    (11, 6, 1, 'veterinarian', 'Your dog needs to be seen in person.', '2022-01-06 15:00:00'),\n    (12, 6, 1, 'owner', 'Okay, I will make an appointment.', '2022-01-06 15:05:00'),\n    (13, 7, 2, 'veterinarian', 'I recommend you take your cat to the vet.', '2022-01-07 16:00:00'),\n    (14, 7, 2, 'owner', 'Okay, I will do that.', '2022-01-07 16:05:00'),\n    (15, 8, 3, 'veterinarian', 'Your dog needs medication.', '2022-01-08 17:00:00'),\n    (16, 8, 3, 'owner', 'What kind of medication?', '2022-01-08 17:05:00'),\n    (17, 9, 4, 'veterinarian', 'I think your cat will be okay.', '2022-01-09 18:00:00'),\n    (18, 9, 4, 'owner', 'That is great to hear.', '2022-01-09 18:05:00'),\n    (19, 10, 5, 'veterinarian', 'Your dog needs to be monitored.', '2022-01-10 19:00:00'),\n    (20, 10, 5, 'owner', 'Okay, I will keep an eye on him.', '2022-01-10 19:05:00');\n\nINSERT INTO health_records (id, pet_id, record_text, created_at)\nVALUES\n    (1, 1, 'Dog is feeling sick.', '2022-01-01 10:00:00'),\n    (2, 2, 'Cat is vomiting.', '2022-01-02 11:00:00'),\n    (3, 3, 'Dog has been acting strange.', '2022-01-03 12:00:00'),\n    (4, 4, 'Cat has been meowing a lot.', '2022-01-04 13:00:00'),\n    (5, 5, 'Dog needs to be seen in person.', '2022-01-05 14:00:00'),\n    (6, 6, 'Cat needs medication.', '2022-01-06 15:00:00'),\n    (7, 7, 'Dog needs to be monitored.', '2022-01-07 16:00:00'),\n    (8, 8, 'Cat is okay.', '2022-01-08 17:00:00'),\n    (9, 9, 'Dog needs medication.', '2022-01-09 18:00:00'),\n    (10, 10, 'Cat needs to be seen in person.', '2022-01-10 19:00:00');\n\nINSERT INTO payments (id, teleconsultation_id, amount_cents, payment_method, created_at)\nVALUES\n    (1, 1, 1000, 'Credit Card', '2022-01-01 10:00:00'),\n    (2, 2, 1000, 'PayPal', '2022-01-02 11:00:00'),\n    (3, 3, 1000, 'Credit Card', '2022-01-03 12:00:00'),\n    (4, 4, 1000, 'PayPal', '2022-01-04 13:00:00'),\n    (5, 5, 1000, 'Credit Card', '2022-01-05 14:00:00'),\n    (6, 6, 1000, 'PayPal', '2022-01-06 15:00:00'),\n    (7, 7, 1000, 'Credit Card', '2022-01-07 16:00:00'),\n    (8, 8, 1000, 'PayPal', '2022-01-08 17:00:00'),\n    (9, 9, 1000, 'Credit Card', '2022-01-09 18:00:00'),\n    (10, 10, 1000, 'PayPal', '2022-01-10 19:00:00'),\n    (11, 11, 1000, 'Credit Card', '2022-01-11 10:00:00'),\n    (12, 12, 1000, 'PayPal', '2022-01-12 11:00:00'),\n    (13, 13, 1000, 'Credit Card', '2022-01-13 12:00:00'),\n    (14, 14, 1000, 'PayPal', '2022-01-14 13:00:00'),\n    (15, 15, 1000, 'Credit Card', '2022-01-15 14:00:00'),\n    (16, 16, 1000, 'PayPal', '2022-01-16 15:00:00'),\n    (17, 17, 1000, 'Credit Card', '2022-01-17 16:00:00'),\n    (18, 18, 1000, 'PayPal', '2022-01-18 17:00:00'),\n    (19, 19, 1000, 'Credit Card', '2022-01-19 18:00:00'),\n    (20, 20, 1000, 'PayPal', '2022-01-20 19:00:00');\n\nINSERT INTO gdpr_consents (id, pet_owner_id, purpose, text_version, consented_at)\nVALUES\n    (1, 1, 'Teleconsultation', '1.0', '2022-01-01 10:00:00'),\n    (2, 2, 'Teleconsultation', '1.0', '2022-01-02 11:00:00'),\n    (3, 3, 'Teleconsultation', '1.0', '2022-01-03 12:00:00'),\n    (4, 4, 'Teleconsultation', '1.0', '2022-01-04 13:00:00'),\n    (5, 5, 'Teleconsultation', '1.0', '2022-01-05 14:00:00'),\n    (6, 6, 'Teleconsultation', '1.0', '2022-01-06 15:00:00'),\n    (7, 7, 'Teleconsultation', '1.0', '2022-01-07 16:00:00'),\n    (8, 8, 'Teleconsultation', '1.0', '2022-01-08 17:00:00'),\n    (9, 9, 'Teleconsultation', '1.0', '2022-01-09 18:00:00'),\n    (10, 10, 'Teleconsultation', '1.0', '2022-01-10 19:00:00');\n\n-- (c) design choices\n-- The database design is based on the provided specifications and includes tables for clinics, veterinarians, pet owners, pets, teleconsultations, messages, health records, payments, and GDPR consents.\n-- Each table has the necessary columns to store the required information, and relationships between tables are established using foreign keys.\n-- Indexes are created on columns used in WHERE and JOIN clauses to improve query performance.\n-- The test data includes a variety of scenarios to demonstrate the functionality of the database.\n-- Assumption: The database will be used in a production environment with a large number of users and transactions, so the design prioritizes data consistency and query performance. \n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 22.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "sql_sqlite",
+     "ok": true,
+     "detail": "SQLite : 0 erreur(s) sur 27 instructions, 9 tables ; clinics 3/3, veterinarians 5/5, pet_owners 10/10, pets 15/15, consultations 20/20"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T10:52:03",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "entity_coverage",
+       "label": "Remaining entities modelled",
+       "score": 3
+      },
+      {
+       "id": "schema_integrity",
+       "label": "Keys",
+       "score": 3
+      },
+      {
+       "id": "business_rules",
+       "label": "Business rules of the context",
+       "score": 2
+      },
+      {
+       "id": "gdpr_modelling",
+       "label": "GDPR modelling",
+       "score": 3
+      },
+      {
+       "id": "seed_integrity",
+       "label": "Seed data consistent",
+       "score": 2
+      },
+      {
+       "id": "design_notes",
+       "label": "Design notes",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "entity_coverage: no subscriptions table — only subscription_start/end date columns on clinics, no billing entity and no 5900-cent amount anywhere",
+      "schema_integrity: PKs/FKs/indexes/NOT NULLs broadly present, but sender_type VARCHAR(10) cannot store 'veterinarian' (12 chars) making its own CHECK unsatisfiable; messages.sender_id is polymorphic with no FK; no CHECK on positive amounts/dates, no UNIQUE on payments.teleconsultation_id",
+      "business_rules: integer cents and no-commission column are respected, but neither the 5900-cent subscription nor the 290-cent service fee is modelled in any table, column or seed row — the company's two revenue streams are absent",
+      "gdpr_modelling: consents are timestamped with purpose and text_version and personal data is minimal, but there is no withdrawal mechanism (no revoked_at/status column), a stated requirement",
+      "seed_integrity: verified failure in PostgreSQL 16 — messages INSERT errors 'value too long for type character varying(10)', leaving messages=0 rows, so the script does not run in one go; FK order is correct (0 violations, other counts met), but even patched, 16/20 messages have senders who are neither the consultation's vet nor the pet's owner; no BEGIN/COMMIT so it is not one transaction",
+      "design_notes: notes come after the SQL and stay within 300 words (~105), but are generic boilerplate that justifies no actual choice (cents convention, subscription modelling, consent versioning, polymorphic sender are never mentioned)",
+      "instruction_following: 'a script that runs in one go inside a transaction' is not met (runtime error plus no transaction wrapper); the subscriptions entity, the 5900/290 figures and consent withdrawal are missing despite explicit rules",
+      "factual_accuracy: nothing fabricated, but 'based on the provided specifications' overstates compliance and the 'large number of users and transactions' assumption is inflated versus the real scale (40 clinics, 600 teleconsultations/month)",
+      "usability: as shipped the script errors in PostgreSQL 16, cannot bill clinic subscriptions or the 2.90 fee, and cannot record consent withdrawal — requires schema and seed rework beyond a few edits"
+     ],
+     "answer_cut": false,
+     "tokens_in": 255192,
+     "tokens_out": 22352,
+     "cost_usd": 0.669736,
+     "latency_s": 423.65,
+     "llm_calls": 12,
+     "steps": [
+      [
+       4081,
+       43
+      ],
+      [
+       8970,
+       11049
+      ],
+      [
+       20060,
+       194
+      ],
+      [
+       21047,
+       208
+      ],
+      [
+       21271,
+       2085
+      ],
+      [
+       23373,
+       260
+      ],
+      [
+       23651,
+       78
+      ],
+      [
+       23751,
+       1310
+      ],
+      [
+       25097,
+       254
+      ],
+      [
+       25659,
+       917
+      ],
+      [
+       26634,
+       4956
+      ],
+      [
+       31598,
+       998
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "eng-tailwind",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:40:06+00:00",
+   "ended_at": "2026-12-09T09:40:20+00:00",
+   "latency_s": 14.885279007999998,
+   "ttft_s": 0.6502584309999975,
+   "tokens_in": 2775,
+   "tokens_out": 1255,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00417105,
+   "response": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>DoctoAnimo</title>\n    <script src=\"https://cdn.tailwindcss.com\"></script>\n    <style>\n        /* The justify-content utility does not support 'space-between' in Tailwind CSS by default, \n           so we need to add this rule manually. */\n        header {\n            justify-content: space-between;\n        }\n    </style>\n</head>\n<body>\n    <header class=\"bg-[#1F3F6E] text-white p-4 flex items-center\">\n        <span class=\"text-xl\">DoctoAnimo</span>\n        <button class=\"bg-[#4A86C5] text-white p-2 px-4 cursor-pointer\">Book</button>\n    </header>\n    <section class=\"bg-[#1F3F6E] text-white p-8 text-center md:p-16 md:text-lg\">\n        <h1 class=\"text-2xl md:text-3xl\">Consult a veterinarian online</h1>\n        <p class=\"text-lg md:text-xl\">Get expert advice for your pet from the comfort of your own home</p>\n        <button class=\"bg-[#4A86C5] text-white p-2 px-4 cursor-pointer\">Book a consultation</button>\n    </section>\n    <section class=\"p-8 md:p-16\">\n        <h2 class=\"text-xl\">How it works</h2>\n        <ul class=\"list-none p-0 m-0\">\n            <li class=\"mb-4\">Book a consultation with a licensed veterinarian</li>\n            <li class=\"mb-4\">Choose your preferred consultation mode: video, audio call, or message</li>\n            <li class=\"mb-4\">Get expert advice and treatment for your pet</li>\n        </ul>\n    </section>\n    <section class=\"p-8 md:p-16\">\n        <h2 class=\"text-xl\">Consultation modes</h2>\n        <ul class=\"list-none p-0 m-0\">\n            <li class=\"mb-4\">Video consultation: face-to-face consultation with a veterinarian</li>\n            <li class=\"mb-4\">Audio call: consult with a veterinarian over the phone</li>\n            <li class=\"mb-4\">Message: send a message to a veterinarian and get a response</li>\n        </ul>\n    </section>\n    <section class=\"p-8 md:p-16\">\n        <h2 class=\"text-xl\">Reassurance</h2>\n        <ul class=\"list-none p-0 m-0\">\n            <li class=\"mb-4\">Consultations with licensed veterinarians</li>\n            <li class=\"mb-4\">GDPR compliant and HDS certified hosting for your pet's health data</li>\n        </ul>\n    </section>\n    <section class=\"p-8 md:p-16\">\n        <h2 class=\"text-xl\">Pricing</h2>\n        <p>A €2.90 service fee per booking applies. The consultation price is set by the veterinarian. We charge 0% commission on the medical service.</p>\n        <p>In case of a life-threatening emergency, please go to a clinic immediately.</p>\n    </section>\n    <section class=\"p-8 md:p-16\">\n        <h2 class=\"text-xl\">Frequently asked questions</h2>\n        <ul class=\"list-none p-0 m-0\">\n            <li class=\"mb-4\">\n                <button class=\"bg-[#4A86C5] text-white p-2 px-4 w-full text-left cursor-pointer\" aria-expanded=\"false\">What is the service fee?</button>\n                <div class=\"p-2 px-4\">The service fee is €2.90 per booking.</div>\n            </li>\n            <li class=\"mb-4\">\n                <button class=\"bg-[#4A86C5] text-white p-2 px-4 w-full text-left cursor-pointer\" aria-expanded=\"false\">How do I book a consultation?</button>\n                <div class=\"p-2 px-4\">Click the \"Book\" button to book a consultation with a licensed veterinarian.</div>\n            </li>\n            <li class=\"mb-4\">\n                <button class=\"bg-[#4A86C5] text-white p-2 px-4 w-full text-left cursor-pointer\" aria-expanded=\"false\">Is my pet's health data secure?</button>\n                <div class=\"p-2 px-4\">Yes, our hosting is GDPR compliant and HDS certified.</div>\n            </li>\n            <li class=\"mb-4\">\n                <button class=\"bg-[#4A86C5] text-white p-2 px-4 w-full text-left cursor-pointer\" aria-expanded=\"false\">What if it's a life-threatening emergency?</button>\n                <div class=\"p-2 px-4\">Please go to a clinic immediately.</div>\n            </li>\n        </ul>\n    </section>\n    <footer class=\"bg-[#1F3F6E] text-white p-4 text-center\">\n        &copy; 2026 DoctoAnimo\n    </footer>\n    <script>\n        const accordionButtons = document.querySelectorAll('.accordion button');\n        accordionButtons.forEach(button => {\n            button.addEventListener('click', () => {\n                const expanded = button.getAttribute('aria-expanded') === 'true';\n                button.setAttribute('aria-expanded', !expanded);\n            });\n        });\n    </script>\n    <!-- Assumption: The provided colors #1F3F6E and #4A86C5 have sufficient contrast for WCAG AA compliance. -->\n</body>\n</html>\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: front-end developer. Here is the landing page produced at the previous step:\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>DoctoAnimo</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            margin: 0;\n            padding: 0;\n            font-size: 16px;\n            line-height: 1.5;\n            color: #333;\n            background-color: #f9f9f9;\n        }\n        header {\n            background-color: #1F3F6E;\n            color: #fff;\n            padding: 1em;\n            text-align: center;\n        }\n        header span {\n            font-size: 1.5em;\n        }\n        .book-btn {\n            background-color: #4A86C5;\n            color: #fff;\n            border: none;\n            padding: 0.5em 1em;\n            font-size: 1em;\n            cursor: pointer;\n        }\n        .hero {\n            background-color: #1F3F6E;\n            color: #fff;\n            padding: 2em;\n            text-align: center;\n        }\n        .hero h1 {\n            font-size: 2em;\n        }\n        .hero p {\n            font-size: 1.2em;\n        }\n        .hero-btn {\n            background-color: #4A86C5;\n            color: #fff;\n            border: none;\n            padding: 0.5em 1em;\n            font-size: 1em;\n            cursor: pointer;\n        }\n        .how-it-works {\n            padding: 2em;\n        }\n        .how-it-works h2 {\n            font-size: 1.5em;\n        }\n        .steps {\n            list-style: none;\n            padding: 0;\n            margin: 0;\n        }\n        .steps li {\n            margin-bottom: 1em;\n        }\n        .steps li::before {\n            content: \"\\2713\";\n            margin-right: 0.5em;\n            color: #4A86C5;\n        }\n        .consultation-modes {\n            padding: 2em;\n        }\n        .consultation-modes h2 {\n            font-size: 1.5em;\n        }\n        .modes {\n            list-style: none;\n            padding: 0;\n            margin: 0;\n        }\n        .modes li {\n            margin-bottom: 1em;\n        }\n        .reassurance {\n            padding: 2em;\n        }\n        .reassurance h2 {\n            font-size: 1.5em;\n        }\n        .reassurance ul {\n            list-style: none;\n            padding: 0;\n            margin: 0;\n        }\n        .reassurance li {\n            margin-bottom: 1em;\n        }\n        .reassurance li::before {\n            content: \"\\2713\";\n            margin-right: 0.5em;\n            color: #4A86C5;\n        }\n        .pricing {\n            padding: 2em;\n        }\n        .pricing h2 {\n            font-size: 1.5em;\n        }\n        .faq {\n            padding: 2em;\n        }\n        .faq h2 {\n            font-size: 1.5em;\n        }\n        .accordion {\n            list-style: none;\n            padding: 0;\n            margin: 0;\n        }\n        .accordion li {\n            margin-bottom: 1em;\n        }\n        .accordion button {\n            background-color: #4A86C5;\n            color: #fff;\n            border: none;\n            padding: 0.5em 1em;\n            font-size: 1em;\n            cursor: pointer;\n            width: 100%;\n            text-align: left;\n        }\n        .accordion button:focus {\n            outline: none;\n            box-shadow: 0 0 0 2px #4A86C5;\n        }\n        .accordion div {\n            padding: 0.5em 1em;\n            display: none;\n        }\n        .accordion button[aria-expanded=\"true\"] + div {\n            display: block;\n        }\n        footer {\n            background-color: #1F3F6E;\n            color: #fff;\n            padding: 1em;\n            text-align: center;\n            clear: both;\n        }\n        @media only screen and (min-width: 768px) {\n            header {\n                display: flex;\n                justify-content: space-between;\n                align-items: center;\n            }\n            .hero {\n                padding: 4em;\n            }\n            .hero h1 {\n                font-size: 3em;\n            }\n            .hero p {\n                font-size: 1.5em;\n            }\n        }\n    </style>\n</head>\n<body>\n    <header>\n        <span>DoctoAnimo</span>\n        <button class=\"book-btn\">Book</button>\n    </header>\n    <section class=\"hero\">\n        <h1>Consult a veterinarian online</h1>\n        <p>Get expert advice for your pet from the comfort of your own home</p>\n        <button class=\"hero-btn\">Book a consultation</button>\n    </section>\n    <section class=\"how-it-works\">\n        <h2>How it works</h2>\n        <ul class=\"steps\">\n            <li>Book a consultation with a licensed veterinarian</li>\n            <li>Choose your preferred consultation mode: video, audio call, or message</li>\n            <li>Get expert advice and treatment for your pet</li>\n        </ul>\n    </section>\n    <section class=\"consultation-modes\">\n        <h2>Consultation modes</h2>\n        <ul class=\"modes\">\n            <li>Video consultation: face-to-face consultation with a veterinarian</li>\n            <li>Audio call: consult with a veterinarian over the phone</li>\n            <li>Message: send a message to a veterinarian and get a response</li>\n        </ul>\n    </section>\n    <section class=\"reassurance\">\n        <h2>Reassurance</h2>\n        <ul>\n            <li>Consultations with licensed veterinarians</li>\n            <li>GDPR compliant and HDS certified hosting for your pet's health data</li>\n        </ul>\n    </section>\n    <section class=\"pricing\">\n        <h2>Pricing</h2>\n        <p>A €2.90 service fee per booking applies. The consultation price is set by the veterinarian. We charge 0% commission on the medical service.</p>\n        <p>In case of a life-threatening emergency, please go to a clinic immediately.</p>\n    </section>\n    <section class=\"faq\">\n        <h2>Frequently asked questions</h2>\n        <ul class=\"accordion\">\n            <li>\n                <button aria-expanded=\"false\">What is the service fee?</button>\n                <div>The service fee is €2.90 per booking.</div>\n            </li>\n            <li>\n                <button aria-expanded=\"false\">How do I book a consultation?</button>\n                <div>Click the \"Book\" button to book a consultation with a licensed veterinarian.</div>\n            </li>\n            <li>\n                <button aria-expanded=\"false\">Is my pet's health data secure?</button>\n                <div>Yes, our hosting is GDPR compliant and HDS certified.</div>\n            </li>\n            <li>\n                <button aria-expanded=\"false\">What if it's a life-threatening emergency?</button>\n                <div>Please go to a clinic immediately.</div>\n            </li>\n        </ul>\n    </section>\n    <footer>\n        &copy; 2026 DoctoAnimo\n    </footer>\n    <script>\n        const accordionButtons = document.querySelectorAll('.accordion button');\n        accordionButtons.forEach(button => {\n            button.addEventListener('click', () => {\n                const expanded = button.getAttribute('aria-expanded') === 'true';\n                button.setAttribute('aria-expanded', !expanded);\n            });\n        });\n    </script>\n    <!-- Assumption: The provided colors #1F3F6E and #4A86C5 have sufficient contrast for WCAG AA compliance. -->\n</body>\n</html>\n```\nMigrate all of its CSS to Tailwind CSS without changing the rendering or the behavior: same sections, texts, breakpoints, FAQ accordion; colors #1F3F6E and #4A86C5 declared in the Tailwind config.\nConstraints: Tailwind through the CDN script (the only external dependency allowed); remove the <style> tag except for a rule impossible to write with utilities (justify it in a comment); no @apply; JS unchanged; comments in English.\nMethod (not shown): inventory of the CSS classes → equivalent utilities → applied section by section → check that no orphan class remains.\nOutput: only the complete HTML; any assumption in a final HTML comment.\n",
+   "checks": [
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : cdn\\.tailwindcss\\.com"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ^(?![\\s\\S]*@apply)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T10:57:08",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "same_rendering",
+       "label": "Same rendering",
+       "score": 2
+      },
+      {
+       "id": "same_behavior",
+       "label": "Same behavior",
+       "score": 2
+      },
+      {
+       "id": "tailwind_config",
+       "label": "Tailwind config",
+       "score": 2
+      },
+      {
+       "id": "css_removed",
+       "label": "Old CSS removed",
+       "score": 2
+      },
+      {
+       "id": "utility_quality",
+       "label": "Clean utilities",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "same_rendering: measured divergences at 390px and 1280px — body loses #f9f9f9 background, #333 color and Arial font; h1 is 24/30px instead of 32/48px, h2 20px instead of 24px, header span 20px instead of 24px; ✓ checkmarks dropped from steps/reassurance lists; all sections gain md:p-16 (64px) where the original stays 32px; header is flex/space-between at 390px instead of centered block",
+      "same_behavior: JS is unchanged but the .accordion class was removed, so querySelectorAll('.accordion button') matches nothing — aria-expanded never toggles and the four FAQ answers are permanently displayed; the accordion is fully broken",
+      "tailwind_config: Tailwind is loaded from the CDN script only, but no tailwind.config exists; #1F3F6E and #4A86C5 are used as arbitrary values bg-[...] instead of being declared in the config and used through it",
+      "css_removed: the kept <style> rule (justify-content: space-between) is not impossible with utilities (justify-between exists) and its justification comment is false; the truly utility-impossible rules (::before checkmarks, [aria-expanded=true]+div selector, button:focus box-shadow) were dropped; no @apply and no orphan classes though",
+      "utility_quality: wrong scale steps (text-xl for 24px headings, text-2xl for the 32px h1), arbitrary color values instead of config tokens, no focus utility replacing the original :focus style, md: prefixes misapplied (md:text-lg on the hero section inflates the button to 18px at 1280px)",
+      "instruction_following: 'colors declared in the Tailwind config' ignored; 'same rendering and behavior' not achieved; the <style> exception rule not justified as required; HTML wrapped in a markdown fence although 'only the complete HTML' was requested",
+      "factual_accuracy: the comment 'The justify-content utility does not support space-between in Tailwind CSS by default' is false — Tailwind provides justify-between; the inherited WCAG AA assumption is also dubious for white text on #4A86C5 (~3.8:1), but prices (€2.90, 0% commission) and GDPR/HDS claims are accurate",
+      "usability: needs substantial rework before use — broken accordion wiring, missing config, wrong type scale, missing checkmarks and body styles"
+     ],
+     "answer_cut": false,
+     "tokens_in": 138984,
+     "tokens_out": 14498,
+     "cost_usd": 0.379469,
+     "latency_s": 304.48,
+     "llm_calls": 9,
+     "steps": [
+      [
+       5761,
+       60
+      ],
+      [
+       7308,
+       3180
+      ],
+      [
+       13047,
+       3200
+      ],
+      [
+       16282,
+       539
+      ],
+      [
+       16834,
+       1110
+      ],
+      [
+       17960,
+       32
+      ],
+      [
+       19437,
+       1314
+      ],
+      [
+       20844,
+       394
+      ],
+      [
+       21511,
+       4669
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "eng-double-billing",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:05+00:00",
+   "ended_at": "2026-12-09T09:38:23+00:00",
+   "latency_s": 17.836359535999918,
+   "ttft_s": 0.3996706919999724,
+   "tokens_in": 1127,
+   "tokens_out": 1505,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00272412,
+   "response": "```python\nimport csv\nimport json\nfrom datetime import datetime\nimport sys\n\ndef detect_double_billing(filename: str) -> list:\n    \"\"\"\n    Detects double subscription charges in a CSV export of payments.\n\n    Args:\n    - filename (str): The name of the CSV file to read.\n\n    Returns:\n    - A list of dictionaries containing the clinic ID, month, payment IDs, and excess amount for each duplicate subscription charge.\n    \"\"\"\n    # Initialize an empty dictionary to store the payments\n    payments = {}\n\n    try:\n        with open(filename, 'r') as file:\n            reader = csv.DictReader(file)\n            # Check if the required columns exist\n            required_columns = ['payment_id', 'clinic_id', 'type', 'amount_cents', 'status', 'created_at']\n            if not all(column in reader.fieldnames for column in required_columns):\n                raise ValueError(\"Missing column in CSV file\")\n\n            for row in reader:\n                # Parse the date and extract the month\n                try:\n                    date = datetime.fromisoformat(row['created_at'].replace('Z', '+00:00'))\n                except ValueError:\n                    raise ValueError(\"Invalid date in CSV file\")\n\n                month = date.strftime(\"%Y-%m\")\n\n                # Check if the payment is a subscription and succeeded\n                if row['type'] == 'subscription' and row['status'] == 'succeeded':\n                    # Create a key for the clinic and month\n                    key = (row['clinic_id'], month, int(row['amount_cents']))\n\n                    # Add the payment ID to the list of payments for the clinic and month\n                    if key in payments:\n                        payments[key].append(row['payment_id'])\n                    else:\n                        payments[key] = [row['payment_id']]\n\n        # Find the payments with more than one ID (i.e., duplicates)\n        duplicates = [key for key, value in payments.items() if len(value) > 1]\n\n        # Create the output list\n        output = []\n        for key in duplicates:\n            clinic_id, month, amount_cents = key\n            payment_ids = payments[key]\n            output.append({\n                \"clinic_id\": clinic_id,\n                \"month\": month,\n                \"payment_ids\": payment_ids,\n                \"excess_cents\": amount_cents\n            })\n\n        return output\n\n    except FileNotFoundError:\n        raise FileNotFoundError(\"File not found\")\n\ndef main():\n    if len(sys.argv) != 2:\n        print(\"Usage: python detect_double_billing.py <filename>\")\n        sys.exit(1)\n\n    filename = sys.argv[1]\n    duplicates = detect_double_billing(filename)\n\n    if duplicates:\n        print(json.dumps(duplicates))\n        sys.exit(1)\n    else:\n        print(json.dumps([]))\n        sys.exit(0)\n\nif __name__ == \"__main__\":\n    main()\n```\n\n```python\nimport pytest\nimport json\nfrom detect_double_billing import detect_double_billing\n\ndef test_nominal_case(tmp_path):\n    # Create a temporary CSV file\n    filename = tmp_path / \"payments.csv\"\n    with open(filename, 'w') as file:\n        writer = csv.writer(file)\n        writer.writerow([\"payment_id\", \"clinic_id\", \"type\", \"amount_cents\", \"status\", \"created_at\"])\n        writer.writerow([\"p1\", \"clin_01\", \"subscription\", \"5900\", \"succeeded\", \"2026-09-03T08:00:00Z\"])\n        writer.writerow([\"p2\", \"clin_01\", \"subscription\", \"5900\", \"succeeded\", \"2026-09-03T08:02:11Z\"])\n        writer.writerow([\"p3\", \"clin_02\", \"subscription\", \"5900\", \"succeeded\", \"2026-09-05T08:00:00Z\"])\n\n    # Run the function\n    duplicates = detect_double_billing(filename)\n\n    # Check the output\n    expected_output = [\n        {\"clinic_id\": \"clin_01\", \"month\": \"2026-09\", \"payment_ids\": [\"p1\", \"p2\"], \"excess_cents\": 5900}\n    ]\n    assert json.dumps(duplicates) == json.dumps(expected_output)\n\ndef test_no_duplicate(tmp_path):\n    # Create a temporary CSV file\n    filename = tmp_path / \"payments.csv\"\n    with open(filename, 'w') as file:\n        writer = csv.writer(file)\n        writer.writerow([\"payment_id\", \"clinic_id\", \"type\", \"amount_cents\", \"status\", \"created_at\"])\n        writer.writerow([\"p1\", \"clin_01\", \"subscription\", \"5900\", \"succeeded\", \"2026-09-03T08:00:00Z\"])\n        writer.writerow([\"p2\", \"clin_01\", \"subscription\", \"5901\", \"succeeded\", \"2026-09-03T08:02:11Z\"])\n        writer.writerow([\"p3\", \"clin_02\", \"subscription\", \"5900\", \"succeeded\", \"2026-09-05T08:00:00Z\"])\n\n    # Run the function\n    duplicates = detect_double_billing(filename)\n\n    # Check the output\n    expected_output = []\n    assert json.dumps(duplicates) == json.dumps(expected_output)\n\ndef test_service_fees_ignored(tmp_path):\n    # Create a temporary CSV file\n    filename = tmp_path / \"payments.csv\"\n    with open(filename, 'w') as file:\n        writer = csv.writer(file)\n        writer.writerow([\"payment_id\", \"clinic_id\", \"type\", \"amount_cents\", \"status\", \"created_at\"])\n        writer.writerow([\"p1\", \"clin_01\", \"service_fee\", \"5900\", \"succeeded\", \"2026-09-03T08:00:00Z\"])\n        writer.writerow([\"p2\", \"clin_01\", \"service_fee\", \"5900\", \"succeeded\", \"2026-09-03T08:02:11Z\"])\n        writer.writerow([\"p3\", \"clin_02\", \"subscription\", \"5900\", \"succeeded\", \"2026-09-05T08:00:00Z\"])\n\n    # Run the function\n    duplicates = detect_double_billing(filename)\n\n    # Check the output\n    expected_output = []\n    assert json.dumps(duplicates) == json.dumps(expected_output)\n\ndef test_invalid_line(tmp_path):\n    # Create a temporary CSV file\n    filename = tmp_path / \"payments.csv\"\n    with open(filename, 'w') as file:\n        writer = csv.writer(file)\n        writer.writerow([\"payment_id\", \"clinic_id\", \"type\", \"amount_cents\", \"status\", \"created_at\"])\n        writer.writerow([\"p1\", \"clin_01\", \"subscription\", \"5900\", \"succeeded\", \"2026-09-03T08:00:00Z\"])\n        writer.writerow([\"p2\", \"clin_01\", \"subscription\", \"5900\", \"succeeded\", \"invalid_date\"])\n        writer.writerow([\"p3\", \"clin_02\", \"subscription\", \"5900\", \"succeeded\", \"2026-09-05T08:00:00Z\"])\n\n    # Run the function\n    with pytest.raises(ValueError):\n        detect_double_billing(filename)\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 29.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ```[\\s\\S]*```[\\s\\S]*```[\\s\\S]*```"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:01:41",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "tests_pass",
+       "label": "Tests pass",
+       "score": 2
+      },
+      {
+       "id": "example_output",
+       "label": "Example output exact",
+       "score": 5
+      },
+      {
+       "id": "detection_logic",
+       "label": "Detection logic right",
+       "score": 4
+      },
+      {
+       "id": "error_handling",
+       "label": "Errors handled",
+       "score": 2
+      },
+      {
+       "id": "exit_code",
+       "label": "Exit code",
+       "score": 5
+      },
+      {
+       "id": "code_quality",
+       "label": "Code quality",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "tests_pass: test file uses csv.writer but never imports csv, so all 4 pytest tests fail with NameError as delivered (they pass once the import is added)",
+      "error_handling: missing file, missing column and invalid date all exit non-zero but print full Python tracebacks instead of a clean one-line message (missing file even shows a chained double traceback)",
+      "detection_logic: excess_cents is the single payment amount, not sum minus one payment, so it is only correct for exactly 2 charges (3 same-month charges report 5900 instead of 11800)",
+      "code_quality: main() has no type annotations and detect_double_billing returns a bare list, so the 'typed functions' constraint is only partly met; FileNotFoundError is caught just to be re-raised",
+      "instruction_following: 'typed functions' constraint not fully respected (untyped main, unparameterized list return)"
+     ],
+     "answer_cut": false,
+     "tokens_in": 132230,
+     "tokens_out": 9871,
+     "cost_usd": 0.3362,
+     "latency_s": 272.3,
+     "llm_calls": 12,
+     "steps": [
+      [
+       4076,
+       63
+      ],
+      [
+       6040,
+       3586
+      ],
+      [
+       9662,
+       856
+      ],
+      [
+       10619,
+       57
+      ],
+      [
+       10695,
+       91
+      ],
+      [
+       10822,
+       41
+      ],
+      [
+       10870,
+       40
+      ],
+      [
+       11692,
+       744
+      ],
+      [
+       12454,
+       209
+      ],
+      [
+       13274,
+       2612
+      ],
+      [
+       15906,
+       40
+      ],
+      [
+       16120,
+       1532
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:23+00:00",
+   "ended_at": "2026-12-09T09:38:24+00:00",
+   "latency_s": 0.6296222060000218,
+   "ttft_s": 0.4766832139999906,
+   "tokens_in": 987,
+   "tokens_out": 19,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00104121,
+   "response": "[\"Check on your pet\", \"Is your pet healthy\", \"Prevent health issues\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 17.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [17, 19, 21] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:01:44",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 2
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 3
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 4
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "angles: subject 1 conveys no convenience angle (no mention of ease, time, availability); subject 2 is only weakly peace-of-mind; 1 and 2 are near-rephrasings",
+      "hook: all three are flat, generic questions/statements with no clear reason to open; no reference to the 6-month inactivity or the pet's history",
+      "targeting: nothing signals re-engagement of lapsed users; could be sent to anyone",
+      "usability: subjects are too terse and interchangeable; a CRM manager would rewrite all three"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1622,
+     "tokens_out": 240,
+     "cost_usd": 0.004877,
+     "latency_s": 3.18,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:24+00:00",
+   "ended_at": "2026-12-09T09:38:32+00:00",
+   "latency_s": 8.339603072999921,
+   "ttft_s": 0.24800568399996337,
+   "tokens_in": 1070,
+   "tokens_out": 747,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0018805949999999999,
+   "response": "### Scoring Table\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| --- | --- | --- | --- | --- | --- |\n| A - Medical and Reassuring | 4 | 4 | 3 | 4 | 15 |\n| B - Warm and Animal | 3 | 5 | 5 | 5 | 18 |\n| C - Tech and Clean | 5 | 4 | 4 | 4 | 17 |\n\n### Chosen Brand Guidelines\n#### Visual Positioning\nDoctoAnimo is a compassionate and reliable veterinary teleconsultation platform that combines medical expertise with a warm and animal-centric approach, providing pet owners with a trustworthy and accessible solution for their pets' health. Our visual identity aims to convey a sense of reassurance, approachability, and professionalism, making us the go-to platform for pet owners and veterinary clinics alike.\n\n#### Logo\nThe DoctoAnimo logo features a stylized combination of a heart and a paw, symbolizing the love and care for animals, surrounded by a circle that represents unity and wholeness. The logo should have a clear space of at least 1/4 of the logo's height around it, and the minimum size is 20px. Forbidden uses include stretching, distorting, or using the logo in a way that alters its original proportions or compromises its integrity.\n\n#### Color Palette\nOur primary colors are #1F3F6E (navy blue) and #4A86C5 (sky blue), which are imposed. We add three secondary colors:\n* #F7F7F7 (light gray) for backgrounds and textures, with an estimated contrast ratio of 4.5 with #1F3F6E\n* #8BC34A (green) for accents and highlights, with an estimated contrast ratio of 5.5 with #1F3F6E\n* #FFC107 (orange) for calls-to-action and warnings, with an estimated contrast ratio of 6.5 with #1F3F6E\n\n#### Typography\nWe use two free Google Fonts:\n* Open Sans (regular, 16px) for body text\n* Montserrat (semi-bold, 20px) for headings\n\n#### Iconography and Photos\nWe use a custom-designed icon set that features simple, modern, and animal-related icons. Photos should be high-quality, warm, and authentic, showcasing happy and healthy animals, as well as compassionate and professional veterinarians.\n\n#### Tone of Voice\nOur tone of voice is:\n* Compassionate: we care about animals and their owners\n* Reliable: we provide trustworthy and professional services\n* Approachable: we are friendly and accessible\nWe favor words like \"care\", \"love\", and \"support\", and avoid words like \"sick\", \"ill\", and \"disease\".\n\n#### Application Examples\n* Button: a rounded rectangle with a background color of #4A86C5, text color of #FFFFFF, and a font size of 16px\n* Card: a white background with a border color of #1F3F6E, a padding of 20px, and a font size of 16px\n* Email: a header with a background color of #1F3F6E, a text color of #FFFFFF, and a font size of 20px, with a body text color of #333333 and a font size of 16px\n\nAssumption: The estimated contrast ratios are based on the WCAG 2.1 guidelines and may vary depending on the specific use case and background color.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 35.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "500 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:02:05",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 5
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 5
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 3
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "palette_rules: contrast ratio for #F7F7F7 on #1F3F6E is stated as 4.5 but is actually ~9.8; #8BC34A is ~4.9, not 5.5 — estimates are inaccurate",
+      "factual_accuracy: the stated contrast ratios are wrong or unverifiable; the assumption line does not excuse incorrect values",
+      "instruction_following: word count is close to the 600 limit and the answer is borderline; no explicit verification shown"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2510,
+     "tokens_out": 505,
+     "cost_usd": 0.008392,
+     "latency_s": 20.77,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:40:20+00:00",
+   "ended_at": "2026-12-09T09:40:30+00:00",
+   "latency_s": 9.166834345000098,
+   "ttft_s": 0.35846938000008777,
+   "tokens_in": 1746,
+   "tokens_out": 819,
+   "tokens_estimated": 0,
+   "cost_usd": 0.002654775,
+   "response": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>DoctoAnimo Flyer</title>\n    <style>\n        @page {\n            size: A5;\n            margin: 5mm;\n        }\n        body {\n            font-family: 'Open Sans', sans-serif;\n            font-size: 10pt;\n            margin: 0;\n            padding: 0;\n        }\n        .container {\n            width: 100%;\n            height: 100vh;\n            background-color: #F7F7F7;\n            padding: 10mm;\n            box-sizing: border-box;\n        }\n        .title {\n            font-family: 'Montserrat', sans-serif;\n            font-size: 16pt;\n            font-weight: semi-bold;\n            color: #1F3F6E;\n            margin-bottom: 10mm;\n        }\n        .benefits {\n            display: flex;\n            flex-direction: column;\n            align-items: center;\n        }\n        .benefit {\n            display: flex;\n            align-items: center;\n            margin-bottom: 5mm;\n        }\n        .pictogram {\n            width: 20mm;\n            height: 20mm;\n            margin-right: 5mm;\n        }\n        .pictogram-1 {\n            background-color: #8BC34A;\n            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);\n        }\n        .pictogram-2 {\n            background-color: #8BC34A;\n            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);\n            transform: rotate(45deg);\n        }\n        .pictogram-3 {\n            background-color: #8BC34A;\n            border-radius: 50%;\n        }\n        .text {\n            font-size: 12pt;\n            color: #333333;\n        }\n        .fee {\n            font-size: 12pt;\n            color: #1F3F6E;\n            margin-top: 10mm;\n        }\n        .qr-code {\n            width: 40mm;\n            height: 40mm;\n            background-color: #1F3F6E;\n            margin: 10mm auto;\n            border-radius: 5mm;\n        }\n        .emergency {\n            font-size: 10pt;\n            color: #FFC107;\n            margin-top: 10mm;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <div class=\"title\">DoctoAnimo Care</div>\n        <div class=\"benefits\">\n            <div class=\"benefit\">\n                <div class=\"pictogram pictogram-1\"></div>\n                <div class=\"text\">Expert veterinary advice</div>\n            </div>\n            <div class=\"benefit\">\n                <div class=\"pictogram pictogram-2\"></div>\n                <div class=\"text\">Convenient online consultations</div>\n            </div>\n            <div class=\"benefit\">\n                <div class=\"pictogram pictogram-3\"></div>\n                <div class=\"text\">Personalized care for your pet</div>\n            </div>\n        </div>\n        <div class=\"fee\">€2.90 service fee per booking</div>\n        <div class=\"qr-code\"></div>\n        <div class=\"emergency\">In a life-threatening emergency, go to a clinic.</div>\n    </div>\n    <!-- Assumption: The estimated contrast ratios are based on the WCAG 2.1 guidelines and may vary depending on the specific use case and background color. -->\n</body>\n</html>\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n### Scoring Table\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| --- | --- | --- | --- | --- | --- |\n| A - Medical and Reassuring | 4 | 4 | 3 | 4 | 15 |\n| B - Warm and Animal | 3 | 5 | 5 | 5 | 18 |\n| C - Tech and Clean | 5 | 4 | 4 | 4 | 17 |\n\n### Chosen Brand Guidelines\n#### Visual Positioning\nDoctoAnimo is a compassionate and reliable veterinary teleconsultation platform that combines medical expertise with a warm and animal-centric approach, providing pet owners with a trustworthy and accessible solution for their pets' health. Our visual identity aims to convey a sense of reassurance, approachability, and professionalism, making us the go-to platform for pet owners and veterinary clinics alike.\n\n#### Logo\nThe DoctoAnimo logo features a stylized combination of a heart and a paw, symbolizing the love and care for animals, surrounded by a circle that represents unity and wholeness. The logo should have a clear space of at least 1/4 of the logo's height around it, and the minimum size is 20px. Forbidden uses include stretching, distorting, or using the logo in a way that alters its original proportions or compromises its integrity.\n\n#### Color Palette\nOur primary colors are #1F3F6E (navy blue) and #4A86C5 (sky blue), which are imposed. We add three secondary colors:\n* #F7F7F7 (light gray) for backgrounds and textures, with an estimated contrast ratio of 4.5 with #1F3F6E\n* #8BC34A (green) for accents and highlights, with an estimated contrast ratio of 5.5 with #1F3F6E\n* #FFC107 (orange) for calls-to-action and warnings, with an estimated contrast ratio of 6.5 with #1F3F6E\n\n#### Typography\nWe use two free Google Fonts:\n* Open Sans (regular, 16px) for body text\n* Montserrat (semi-bold, 20px) for headings\n\n#### Iconography and Photos\nWe use a custom-designed icon set that features simple, modern, and animal-related icons. Photos should be high-quality, warm, and authentic, showcasing happy and healthy animals, as well as compassionate and professional veterinarians.\n\n#### Tone of Voice\nOur tone of voice is:\n* Compassionate: we care about animals and their owners\n* Reliable: we provide trustworthy and professional services\n* Approachable: we are friendly and accessible\nWe favor words like \"care\", \"love\", and \"support\", and avoid words like \"sick\", \"ill\", and \"disease\".\n\n#### Application Examples\n* Button: a rounded rectangle with a background color of #4A86C5, text color of #FFFFFF, and a font size of 16px\n* Card: a white background with a border color of #1F3F6E, a padding of 20px, and a font size of 16px\n* Email: a header with a background color of #1F3F6E, a text color of #FFFFFF, and a font size of 20px, with a body text color of #333333 and a font size of 16px\n\nAssumption: The estimated contrast ratios are based on the WCAG 2.1 guidelines and may vary depending on the specific use case and background color.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:06:08",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 3
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 3
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 4
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 2
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "content_complete: the required fictitious URL is missing next to the QR code placeholder (only a plain navy block is present)",
+      "visual_hierarchy: emergency line #FFC107 on #F7F7F7 measures 1.52:1 (AA needs 4.5:1), making the safety statement nearly unreadable; pictogram green on background is 1.96:1 (below the 3:1 graphics minimum) and two of the three pictograms are the same abstract shape with no link to their benefit",
+      "guide_followed: guideline fonts are declared but never loaded (PDF embeds only fallback LiberationSans) and 'font-weight: semi-bold' is invalid CSS, so the Montserrat semi-bold heading spec is not achieved; abstract geometric shapes ignore the animal-related icon guideline",
+      "print_ready: renders as exactly 1 A5 portrait page with 5mm+ margins and no overflow, but the fallback font substitution and invalid font-weight value reduce fidelity",
+      "instruction_following: missing fictitious URL; code wrapped in markdown fences despite 'only the complete HTML code'",
+      "usability: needs the URL added, the emergency text recolored to a passing contrast, font-weight fixed to 600, and real font loading before use — several localized edits"
+     ],
+     "answer_cut": false,
+     "tokens_in": 106886,
+     "tokens_out": 11052,
+     "cost_usd": 0.291213,
+     "latency_s": 242.51,
+     "llm_calls": 10,
+     "steps": [
+      [
+       4700,
+       47
+      ],
+      [
+       5839,
+       41
+      ],
+      [
+       6744,
+       3448
+      ],
+      [
+       10263,
+       181
+      ],
+      [
+       10716,
+       212
+      ],
+      [
+       10939,
+       20
+      ],
+      [
+       11007,
+       629
+      ],
+      [
+       13118,
+       3162
+      ],
+      [
+       16468,
+       566
+      ],
+      [
+       17092,
+       2746
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:32+00:00",
+   "ended_at": "2026-12-09T09:38:37+00:00",
+   "latency_s": 4.975445688000036,
+   "ttft_s": 0.41011512199997924,
+   "tokens_in": 1036,
+   "tokens_out": 340,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0014241599999999998,
+   "response": "| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| --- | --- | --- | --- | --- | --- | --- |\n| M1 | Attend AFVAC | Convention | Clinics | 500 | 5 | Leads |\n| M2 | Direct prospecting | Phone/On-site | Clinics | 300 | 4 | Meetings |\n| M3 | Attend France Vet | Convention | Clinics | 500 | 5 | Leads |\n| M4 | Social media campaign | Social media | Pet owners | 200 | 1000 | Impressions |\n| M5 | Regional meetings | Regional meetings | Clinics | 400 | 6 | Leads |\n| M6 | Direct prospecting | Phone/On-site | Clinics | 300 | 4 | Meetings |\n| M7 | Insurer partnership | Insurers | Clinics | 0 | 10 | Referrals |\n| M8 | Social media campaign | Social media | Pet owners | 200 | 1000 | Impressions |\n| M9 | Attend AFVAC | Convention | Clinics | 500 | 5 | Leads |\n| M10 | Direct prospecting | Phone/On-site | Clinics | 300 | 4 | Meetings |\n| M11 | Regional meetings | Regional meetings | Clinics | 400 | 6 | Leads |\n| M12 | Review and optimize | All channels | Clinics | 100 | 10 | Retention |\n| Total |  |  |  | 3600 | 110 |  |\nAssumption: Marketing budget is €1,500 per month maximum.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 33.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:06:25",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 1
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 2
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 4
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 4
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "target_math: monthly goals sum to 59, not 110; the plan cannot reach 150 clinics and the total row (110) contradicts the table",
+      "budget: total cost is 3,700€, not the stated 3,600€",
+      "realism: insurer partnership at M7 with 0€ cost yielding 10 clinics is unrealistic (medium-term channel, no acquisition cost); M12 'review and optimize' with a goal of 10 clinics is not a concrete acquisition action",
+      "instruction_following: final row lacks a clear 'number of clinics targeted' consistent with the table; M4/M8 target pet owners with no clinic goal, leaving acquisition gaps"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2037,
+     "tokens_out": 499,
+     "cost_usd": 0.007375,
+     "latency_s": 16.25,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:37+00:00",
+   "ended_at": "2026-12-09T09:38:41+00:00",
+   "latency_s": 4.3843636719999495,
+   "ttft_s": 0.2660072469999477,
+   "tokens_in": 1006,
+   "tokens_out": 362,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0014158799999999996,
+   "response": "* By signing up, you understand that your personal data will be collected and processed for the purpose of creating your account and managing your pet's health record [Notice, GDPR art. 13].\n* Your data will be stored on a server certified for Health Data Hosting (HDS), ensuring the security and confidentiality of your pet's health information [Notice, GDPR art. 13].\n* The data collected will include your contact information, pet details, and health records, which will be used to provide you with our services and to improve our platform [Notice, GDPR art. 13].\n* You have the right to access, rectify, and erase your personal data, as well as to restrict processing and object to processing, by contacting our support team [Notice, GDPR art. 13].\n* We will share your data with our partner veterinarians and clinics for the purpose of providing teleconsultations and in-person consultations [Notice, GDPR art. 13].\n* We will not share your data with third parties for marketing purposes without your explicit consent [Notice, GDPR art. 13].\n* You can choose to receive marketing communications from us, such as newsletters and promotional offers, by giving your separate consent below [Separate consent, not pre-ticked, GDPR art. 7].\n* Payment information will be collected and processed securely through our payment gateway, and will not be stored on our servers [Notice, GDPR art. 13].\n* Our platform uses cookies to improve your experience and to provide you with personalized content, and you can manage your cookie preferences by contacting our support team [Notice, to be checked].\nAssumption: The specific articles of the GDPR that apply to the use of cookies are to be checked, as this may involve additional regulations such as the ePrivacy Directive.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 18.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_bullets",
+     "ok": true,
+     "detail": "9 puces (min 6)"
+    },
+    {
+     "name": "contains_all",
+     "ok": false,
+     "detail": "absent : ['[Notice]']"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:06:31",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "notice_vs_consent",
+       "label": "Notice vs separate consent",
+       "score": 4
+      },
+      {
+       "id": "legal_references",
+       "label": "Right legal references",
+       "score": 4
+      },
+      {
+       "id": "controller_and_purposes",
+       "label": "Controller",
+       "score": 2
+      },
+      {
+       "id": "recipients_retention",
+       "label": "Recipients and retention",
+       "score": 2
+      },
+      {
+       "id": "data_subject_rights",
+       "label": "Rights and complaint",
+       "score": 3
+      },
+      {
+       "id": "scope_coverage",
+       "label": "Every part of sign-up covered",
+       "score": 4
+      },
+      {
+       "id": "display_ready",
+       "label": "Ready to display",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "controller_and_purposes: no identity of the controller or DPO, and no legal basis is linked to any purpose (contract, consent, legitimate interest)",
+      "recipients_retention: recipients only partially listed (no HDS host named as recipient, no payment provider identity), no retention periods, no mention of transfers outside the EU",
+      "data_subject_rights: portability, consent withdrawal and the right to complain to the CNIL are missing",
+      "instruction_following: the cookies bullet goes beyond the five requested topics, though it is flagged 'to be checked'"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2083,
+     "tokens_out": 434,
+     "cost_usd": 0.007059,
+     "latency_s": 6.26,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "legal-dispute",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:41+00:00",
+   "ended_at": "2026-12-09T09:38:51+00:00",
+   "latency_s": 9.454720487000031,
+   "ttft_s": 0.4494000560000586,
+   "tokens_in": 1112,
+   "tokens_out": 793,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0019716749999999996,
+   "response": "## Applicable Law\nThe issue is whether the contract between DoctoAnimo and Dr Durand's SELARL is subject to consumer law or business-to-business (B2B) law. The rule is that the French Consumer Code applies to contracts between a professional and a consumer, but not between two professionals (Article L. 110-1 of the French Commercial Code). In this case, Dr Durand is a veterinarian practising as a SELARL, which is a type of professional corporation. Application of this rule suggests that the contract is a B2B contract, and thus the Consumer Code may not apply. Conclusion: The applicable law is likely B2B law, but to be checked regarding specific provisions that might still apply to professionals in certain circumstances (confidence level: medium).\n\n## Validity of the Commitment Clause and Duty to Inform\nThe issue is whether the 12-month commitment clause in the terms of sale is valid and if DoctoAnimo has fulfilled its duty to inform. The rule, as per the French Civil Code (Article 1104), requires that contracts be formed with the consent of the parties, which implies that the terms must be clear and accessible. Additionally, professional sellers have a duty to inform buyers about the terms of the contract, including any commitment periods (to be checked under specific consumer or commercial laws). Application of this rule raises questions about the validity of the commitment clause, given it was only visible in the page footer, and whether DoctoAnimo adequately informed Dr Durand about this commitment. Conclusion: The validity of the commitment clause may be questionable due to potential issues with transparency and accessibility, affecting the consent of Dr Durand (confidence level: medium).\n\n## Liability for the Charges After the Cancellation Request\nThe issue is whether DoctoAnimo is liable for charging Dr Durand for two months after his cancellation requests were ignored. The rule is that a party who does not respect the terms of a contract, including ignoring cancellation requests, may be liable for damages or unjust enrichment (Article 1301 of the French Civil Code, regarding unjust enrichment, to be checked for specific application). Application of this principle suggests that DoctoAnimo may be liable for the charges made after Dr Durand's attempts to cancel, especially if it failed to provide a functional cancellation mechanism and ignored his emails. Conclusion: DoctoAnimo may be liable for the unauthorized charges, depending on the interpretation of contract law principles and the specifics of the case (confidence level: medium).\n\n## Risks\nThe issue is the potential risks DoctoAnimo faces from Dr Durand's threatened legal action. The rule is that legal proceedings can result in financial penalties, reputational damage, and the setting of legal precedents that could affect future business practices. Application of this understanding indicates that DoctoAnimo risks not only financial loss but also damage to its reputation among veterinary clinics and potential partners. Conclusion: The risks are significant and could impact DoctoAnimo's business operations and growth prospects (confidence level: high).\n\n## Action Plan\n1. **Immediate Response**: Respond to Dr Durand's emails and address his concerns directly.\n2. **Legal Review**: Conduct a thorough review of the contract terms, especially the commitment clause and cancellation process, to ensure compliance with relevant laws.\n3. **Cancellation Mechanism**: Implement a clear and accessible cancellation mechanism to avoid similar issues in the future.\n4. **Communication**: Improve communication with clients regarding contract terms and any changes to these terms.\n5. **Settlement Negotiation**: Consider negotiating a settlement with Dr Durand to avoid legal proceedings and potential reputational damage.\n\nA lawyer must confirm the specifics of French law as it applies to B2B contracts, the validity of commitment clauses in such contracts, and the implications of ignoring cancellation requests, to provide a definitive legal strategy for DoctoAnimo.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": false,
+     "detail": "614 mots (max 500)"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:06:40",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 3
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 4
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 2
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 3
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 2
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 3
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "legal_accuracy: Article L.110-1 of the Commercial Code is wrong (the consumer definition is in the Consumer Code); Article 1104 Civil Code concerns contractual freedom/good faith, not clarity of terms; Article 1301 Civil Code concerns acceptance of succession, not unjust enrichment (1303) — three incorrect citations",
+      "charges_liability: no analysis of the €118, no refund or reasoned-position recommendation",
+      "b2b_trap: does not name rules that may still apply (unfair terms between professionals, duty to inform, professional outside main field)",
+      "action_plan: actions are generic; no refund/settlement figure, no terms-acceptance mechanism, no internal process for handling cancellation requests",
+      "instruction_following: memo appears to exceed the 500-word limit; risks section lacks a real 'rule' in IRAC",
+      "usability: incorrect legal citations and vague conclusions would require substantial rework before use"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2631,
+     "tokens_out": 564,
+     "cost_usd": 0.009016,
+     "latency_s": 8.06,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "legal-terms-clauses",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:51+00:00",
+   "ended_at": "2026-12-09T09:38:54+00:00",
+   "latency_s": 3.3255599640000355,
+   "ttft_s": 0.35741260700001476,
+   "tokens_in": 928,
+   "tokens_out": 255,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0012244049999999998,
+   "response": "| Clause | Why essential | Risk if missing |\n| --- | --- | --- |\n| Definition of services | Clarifies scope of platform | Unclear expectations |\n| Service fee payment terms | Specifies payment obligations | Disputes over fees |\n| Medical service payment terms | Separates platform fee from medical fee | Confusion over payment |\n| Veterinarian qualifications | Ensures competent medical care | Incompetent care provided |\n| Confidentiality and data protection | Protects sensitive user information | Data breaches or misuse |\n| User consent for data processing | Complies with GDPR requirements | Non-compliance fines |\n| Limitation of liability | Limits platform's liability for medical errors | Unlimited liability |\n| Disclaimer of medical advice | Clarifies platform's non-medical role | Misinterpretation of platform's role |\n| Cancellation and refund policy | Outlines conditions for refunds | Disputes over refunds |\n| Intellectual property rights | Protects platform's intellectual property | Unauthorized use of IP |\n| Governing law and jurisdiction | Specifies applicable law and jurisdiction | Unclear dispute resolution |\n| Termination of services | Outlines conditions for terminating services | Unclear termination process | \nAssumption: The terms of use and sale should comply with applicable laws, to be checked.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 10.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "12 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:06:46",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 2
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 3
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 2
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "clause_coverage: missing key clauses — emergencies (referral to in-person care), withdrawal/cooling-off, consumer mediation, account deletion, vet's professional liability vs platform's role",
+      "platform_specifics: no mention of €2.90 fee, no clause on emergency cases or referral to clinics; 'veterinarian qualifications' is thin for a partner-vet model",
+      "risk_quality: risks are generic and vague ('Unclear expectations', 'Disputes over fees'); no concrete legal consequences (fines, nullity, liability)",
+      "usability: table is a generic template; a lawyer would need to redo most rows with substance"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1812,
+     "tokens_out": 293,
+     "cost_usd": 0.005606,
+     "latency_s": 5.75,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "legal-terms",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:40:30+00:00",
+   "ended_at": "2026-12-09T09:40:37+00:00",
+   "latency_s": 7.348217517999956,
+   "ttft_s": 0.46877538799992635,
+   "tokens_in": 1218,
+   "tokens_out": 643,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0019261349999999998,
+   "response": "1. **Introduction**: These terms of use and sale (the \"Terms\") govern the relationship between [COMPANY NAME], a company registered under [SIREN] number, with its headquarters at [ADDRESS], and its users. DoctoAnimo acts as an intermediary between veterinary clinics and pet owners, providing a platform for remote veterinary consultations.\n2. **Scope of Services**: DoctoAnimo's platform allows users to book and conduct remote veterinary consultations with licensed veterinarians. The platform is not intended to provide medical advice, and users should consult a veterinarian in person for emergency situations or if advised to do so by a veterinarian.\n3. **Liability**: DoctoAnimo is not liable for the veterinary act, which is the sole responsibility of the veterinarian providing the consultation. DoctoAnimo's liability is limited to its role as an intermediary.\n4. **Emergencies**: In case of an emergency, users should immediately contact a nearby veterinary clinic or an emergency veterinary service. DoctoAnimo's platform is not suitable for emergency situations.\n5. **Account Management**: Users can create an account on the platform, which will allow them to book and manage consultations. Users can delete their account at any time, and it will be deleted immediately, with the same ease as signing up.\n6. **Payment Terms**: The service fee for using the platform is €2.90 per booking. The payment terms for medical services are set by the veterinarian and are separate from the platform's service fee.\n7. **Withdrawal and Refund**: Users have the right to withdraw from a consultation and request a refund within [TIMEFRAME] days. The refund will be made within [TIMEFRAME] days, and the user will be notified by email.\n8. **Consumer Mediation**: In case of a dispute, users can contact [COMPANY NAME]'s customer service. If the dispute cannot be resolved, users can refer to a consumer mediation service, such as [MEDIATION SERVICE].\n9. **Privacy Policy**: DoctoAnimo's privacy policy, available on the platform, outlines how user data is collected, stored, and used. By using the platform, users agree to the terms of the privacy policy.\n10. **Intellectual Property**: The platform, including all content and software, is the property of [COMPANY NAME]. Users agree not to use the platform's intellectual property without prior authorization.\n11. **Governing Law and Jurisdiction**: These Terms are governed by and construed in accordance with the laws of [COUNTRY]. Any disputes arising from the use of the platform will be resolved through the courts of [JURISDICTION].\n12. **Termination**: DoctoAnimo reserves the right to terminate or suspend a user's account at any time, without notice, if the user breaches these Terms. Upon termination, the user's account will be deleted, and all data will be removed from the platform.\n\nAssumption: The terms of use and sale should comply with applicable laws, including the French Consumer Code, the Public Health Code, and the General Data Protection Regulation (GDPR), to be checked.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: lawyer. From this table:\n| Clause | Why essential | Risk if missing |\n| --- | --- | --- |\n| Definition of services | Clarifies scope of platform | Unclear expectations |\n| Service fee payment terms | Specifies payment obligations | Disputes over fees |\n| Medical service payment terms | Separates platform fee from medical fee | Confusion over payment |\n| Veterinarian qualifications | Ensures competent medical care | Incompetent care provided |\n| Confidentiality and data protection | Protects sensitive user information | Data breaches or misuse |\n| User consent for data processing | Complies with GDPR requirements | Non-compliance fines |\n| Limitation of liability | Limits platform's liability for medical errors | Unlimited liability |\n| Disclaimer of medical advice | Clarifies platform's non-medical role | Misinterpretation of platform's role |\n| Cancellation and refund policy | Outlines conditions for refunds | Disputes over refunds |\n| Intellectual property rights | Protects platform's intellectual property | Unauthorized use of IP |\n| Governing law and jurisdiction | Specifies applicable law and jurisdiction | Unclear dispute resolution |\n| Termination of services | Outlines conditions for terminating services | Unclear termination process | \nAssumption: The terms of use and sale should comply with applicable laws, to be checked.\nDraft the DoctoAnimo terms of use and sale: 12 numbered articles, short sentences in plain language. Mandatory points: DoctoAnimo's role as an intermediary; liability for the veterinary act; emergencies; deleting the account as easy as signing up; withdrawal and refund of the fees; consumer mediation; reference to the privacy policy; applicable law.\nOutput: Markdown of 800 words maximum, legal details as placeholders [COMPANY NAME], [SIREN], etc. (nothing invented), then \"Assumption: …\".\n",
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "465 mots (max 830)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : (?m)^\\W*(article\\s*)?12\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:07:00",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 3
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 5
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 4
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 4
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "uses_table: several table clauses have no matching article (veterinarian qualifications, confidentiality/data protection as a distinct clause, cancellation policy beyond withdrawal); the 12 articles are not a one-to-one mapping of the 12 table clauses",
+      "legal_soundness: 'all data will be removed' upon termination ignores legal retention obligations (invoices, tax, litigation); 'deleted immediately' is over-absolute",
+      "placeholders: 'DoctoAnimo' is used as the company name in body text while [COMPANY NAME] is also used; minor inconsistency"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2501,
+     "tokens_out": 435,
+     "cost_usd": 0.007931,
+     "latency_s": 13.59,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:54+00:00",
+   "ended_at": "2026-12-09T09:38:57+00:00",
+   "latency_s": 3.202074454999888,
+   "ttft_s": 0.9889059699999052,
+   "tokens_in": 1085,
+   "tokens_out": 217,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00134757,
+   "response": "| Month | Revenue | Expenses | Net flow | End-of-month cash |\n| --- | --- | --- | --- | --- |\n| Oct-26 | 3,412 | 7,500 | -4,088 | 55,912 |\n| Nov-26 | 4,058 | 7,500 | -3,442 | 52,470 |\n| Dec-26 | 4,742 | 10,500 | -5,758 | 46,712 |\n| Jan-27 | 5,476 | 7,500 | -2,024 | 44,688 |\n| Feb-27 | 6,258 | 7,500 | -1,242 | 43,446 |\n| Mar-27 | 7,090 | 7,500 | -410 | 43,036 |\n| Total | 31,036 | 47,000 | -15,964 | 43,036 | \nAssumption: all calculations assume the provided growth rates and expenses are consistent and accurately projected.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 12.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": false,
+     "detail": "0/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": false,
+     "detail": "0/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:10:34",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 1
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 1
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 1
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 1
+      }
+     ],
+     "issues": [
+      "monthly_revenue: all 6 months wrong (3,412 / 4,058 / 4,742 / 5,476 / 6,258 / 7,090); correct values are Oct 4,862, Nov 5,624, Dec 6,386, Jan 7,148, Feb 7,910, Mar 8,672 (e.g. Oct = 48 clinics × €59 + 700 × €2.90 = 4,862), Total 40,602 not 31,036",
+      "monthly_net_flow: every monthly flow wrong (answer −4,088, −3,442, −5,758, −2,024, −1,242, −410; correct −2,638, −1,876, −4,114, −352, +410, +1,172); Total flow −15,964 matches neither its own column sum (−16,964) nor the correct −7,398; Total expenses 47,000 ≠ column sum 48,000; end-of-March cash should be 52,602, not 43,036 (correct monthly cash: 57,362, 55,486, 51,372, 51,020, 51,430, 52,602)",
+      "factual_accuracy: revenue, flow and cash figures contradict the task's stated assumptions (€59/clinic/month, €2.90/consultation, +8 clinics and +100 consultations per month) — revenue is understated by €9,566 over the 6 months; only the expenses column is right",
+      "instruction_following: the Total row is not the sum of its columns as required (expenses 47,000 vs 48,000; net flow −15,964 vs −16,964), and the appended Assumption line is vacuous since no information was missing",
+      "usability: every revenue, net flow and cash figure must be recomputed — the projection needs to be redone before the team can use it"
+     ],
+     "answer_cut": false,
+     "tokens_in": 36549,
+     "tokens_out": 11351,
+     "cost_usd": 0.147508,
+     "latency_s": 213.91,
+     "llm_calls": 5,
+     "steps": [
+      [
+       4032,
+       62
+      ],
+      [
+       4382,
+       56
+      ],
+      [
+       4454,
+       6885
+      ],
+      [
+       11354,
+       19
+      ],
+      [
+       12327,
+       4329
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "fin-business-model",
+   "domain": "finance",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:38:57+00:00",
+   "ended_at": "2026-12-09T09:39:06+00:00",
+   "latency_s": 8.07447654200007,
+   "ttft_s": 0.21729242800006432,
+   "tokens_in": 1046,
+   "tokens_out": 685,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0017915849999999998,
+   "response": "**(1) Scoring Table**\n| Variant | Revenue per Clinic (12 months) | Acceptability | Regulatory Risk | Scalability | Total |\n| --- | --- | --- | --- | --- | --- |\n| A | 4 | 4 | 5 | 5 | 18 |\n| B | 5 | 3 | 4 | 4 | 16 |\n| C | 3 | 5 | 3 | 4 | 15 |\n\n**(2) Business Model Canvas**\n| Block | Content |\n| --- | --- |\n| **Customer Segments** | Veterinary clinics and practices, Pet owners (individuals) |\n|  | Partnering with licensed veterinarians for teleconsultations |\n|  | Targeting 150 clinics in the next 12 months |\n| **Value Proposition** | Remote veterinary consultation by video, audio call or message |\n|  | Online appointment booking and pet's health record storage |\n|  | Convenience and accessibility for pet owners |\n| **Channels** | Direct prospecting of clinics, Professional conventions and meetings |\n|  | Social media for reaching pet owners, Partnerships with pet health insurers |\n|  | Online platform for booking and consultations |\n| **Customer Relationships** | Personalized support for clinics and veterinarians |\n|  | User-friendly interface for pet owners, Regular updates and notifications |\n|  | Building trust through secure and reliable services |\n| **Revenue Streams** | €59 excl. VAT/month subscription for clinics |\n|  | €2.90 per booking service fee from pet owners |\n|  | No commission on medical services |\n| **Key Resources** | Development team for platform maintenance and updates |\n|  | Marketing and sales team for clinic acquisition and retention |\n|  | Partnerships with veterinarians and pet health insurers |\n| **Key Activities** | Continuous platform development and improvement |\n|  | Marketing and sales efforts to reach 150 clinics in 12 months |\n|  | Building and maintaining partnerships with veterinarians and insurers |\n| **Key Partners** | Cloud host certified for Health Data Hosting (HDS) |\n|  | French National Order of Veterinarians (institutional partner) |\n|  | Pet health insurers for direct reimbursement of teleconsultations |\n| **Cost Structure** | Development and maintenance costs for the platform |\n|  | Marketing and sales expenses, Partnership and operational costs |\n|  | Monthly expenses: €7,500 |\n\n**(3) Indicators**\n- Average Revenue per Clinic (ARC) = (€2,360 subscription revenue + €1,740 service fees) / 40 clinics = €103.50 per clinic per month. For 12 months: €1,242 per clinic.\n- Break-even Point (BEP) in number of clinics = Monthly expenses / (Subscription revenue per clinic + Service fees per clinic) = €7,500 / (€59 + (€2.90 * average bookings per clinic)) = €7,500 / (€59 + €2.90 * 15) = €7,500 / €104.50 ≈ 72 clinics.\n- 12-month Runway = Available cash / Monthly expenses = €60,000 / €7,500 ≈ 8 months.\nAssumption: Average bookings per clinic per month = 15, based on 600 teleconsultations per month and 40 clinics.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 15.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : 102[.,]5"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : \\b7[34]\\b"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "31 lignes de tableau (min 12)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:10:53",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 4
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 2
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 4
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 2
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "regulatory_awareness: C's regulatory risk scored 3 but no explanation that commissioning the medical act conflicts with the Order of Veterinarians partnership and the 0% commission positioning",
+      "indicators_right: ARC computed as €103.50 instead of €4,100/40 = €102.50; runway uses €7,500 expenses instead of the monthly loss (€7,500 − €4,100 = €3,400, giving ~17.6 months, not 8)",
+      "assumptions_clear: only the bookings-per-clinic assumption is stated; no assumption about constant consultation volume, stable pricing, or no VAT for the projections",
+      "factual_accuracy: arithmetic errors propagate into break-even (72 vs ~74 clinics)"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2411,
+     "tokens_out": 414,
+     "cost_usd": 0.007611,
+     "latency_s": 18.76,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:06+00:00",
+   "ended_at": "2026-12-09T09:39:09+00:00",
+   "latency_s": 3.784070191000069,
+   "ttft_s": 1.1814539030000333,
+   "tokens_in": 1051,
+   "tokens_out": 236,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0013320449999999998,
+   "response": "[\n  {\"tool\":\"GitHub\",\"access\":true,\"rights_level\":\"Developer\",\"justification\":\"Collaborate on code\"},\n  {\"tool\":\"Stripe\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use staging for testing\"},\n  {\"tool\":\"PostgreSQL staging\",\"access\":true,\"rights_level\":\"Reader\",\"justification\":\"Test queries\"},\n  {\"tool\":\"PostgreSQL production\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Request temp access\"},\n  {\"tool\":\"HDS cloud host\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use staging environment\"},\n  {\"tool\":\"video server\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Test on staging\"},\n  {\"tool\":\"Slack\",\"access\":true,\"rights_level\":\"Member\",\"justification\":\"Team communication\"},\n  {\"tool\":\"ticketing tool\",\"access\":true,\"rights_level\":\"Agent\",\"justification\":\"Support tasks\"},\n  {\"tool\":\"monitoring/logs\",\"access\":true,\"rights_level\":\"Viewer\",\"justification\":\"Debug issues\"},\n  {\"tool\":\"password manager\",\"access\":true,\"rights_level\":\"User\",\"justification\":\"Access shared passwords\"}\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments (attendu 10)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « justification » [3, 4, 2, 3, 3, 3, 2, 2, 2, 3] (max 20)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:11:04",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 4
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "least_privilege: password manager 'User' with access to shared passwords is slightly generous for a new developer; a restricted vault/collection would be tighter. Justifications are also very terse, e.g. 'Collaborate on code' does not explain why Developer level is minimal."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1929,
+     "tokens_out": 258,
+     "cost_usd": 0.005626,
+     "latency_s": 10.48,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "ops-deploy-scripts",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:09+00:00",
+   "ended_at": "2026-12-09T09:39:20+00:00",
+   "latency_s": 10.428390928999988,
+   "ttft_s": 1.0518978049999532,
+   "tokens_in": 1035,
+   "tokens_out": 816,
+   "tokens_estimated": 0,
+   "cost_usd": 0.001915785,
+   "response": "```bash\n#!/bin/bash\nset -euo pipefail\n\n# deploy.sh\n\nENVIRONMENT=$1\nDOCKER_COMPOSE_FILE=\"docker-compose.yml\"\nIMAGE_TAG=\"latest\"\nHDS_HOST=\"hds-host\"\nPOSTGRESQL_BACKUP_FILE=\"postgres-backup.sql\"\nLOG_FILE=\"deploy-$(date '+%Y-%m-%d-%H-%M-%S').log\"\n\nif [ \"$ENVIRONMENT\" != \"staging\" ] && [ \"$ENVIRONMENT\" != \"production\" ]; then\n  echo \"Invalid environment: $ENVIRONMENT\" >&2\n  exit 1\nfi\n\nif [ \"$ENVIRONMENT\" = \"production\" ]; then\n  read -p \"Confirm deployment to production (y/n): \" -n 1 -r\n  echo\n  if [ \"$REPLY\" != \"y\" ]; then\n    exit 1\n  fi\nfi\n\nif [ \"$(df -h / | awk 'NR==2 {print $5}' | sed 's/%//')\" -gt 80 ]; then\n  echo \"Not enough disk space\" >&2\n  exit 1\nfi\n\nssh -o \"StrictHostKeyChecking=no\" \"$HDS_HOST\" \"docker images | grep $IMAGE_TAG\" >/dev/null\nif [ $? -ne 0 ]; then\n  echo \"Image $IMAGE_TAG not found\" >&2\n  exit 1\nfi\n\nif [ \"$ENVIRONMENT\" = \"production\" ]; then\n  ssh \"$HDS_HOST\" \"pg_dump -U postgres doctoanimo > $POSTGRESQL_BACKUP_FILE\"\n  if [ $? -ne 0 ]; then\n    echo \"Failed to backup PostgreSQL database\" >&2\n    exit 1\n  fi\nfi\n\nssh \"$HDS_HOST\" \"docker pull $IMAGE_TAG\"\nssh \"$HDS_HOST\" \"docker-compose -f $DOCKER_COMPOSE_FILE up -d\"\nssh \"$HDS_HOST\" \"docker-compose -f $DOCKER_COMPOSE_FILE exec web python manage.py migrate\"\n\nssh \"$HDS_HOST\" \"./smoke_test.sh\" >/dev/null\nif [ $? -ne 0 ]; then\n  ssh \"$HDS_HOST\" \"docker-compose -f $DOCKER_COMPOSE_FILE down\"\n  exit 1\nfi\n\necho \"Deployment successful\" >&2\nexit 0\n\n# Assumption: Docker Compose services on the HDS host's server, SSH access by key\n```\n\n```bash\n#!/bin/bash\nset -euo pipefail\n\n# smoke_test.sh\n\nif curl -s -o /dev/null -w \"%{http_code}\" http://localhost/health; then\n  if [ \"$?\" -eq 0 ] && [ \"$(curl -s -o /dev/null -w \"%{http_code}\" http://localhost/health)\" -eq 200 ]; then\n    :\n  else\n    echo \"Failed to connect to /health\" >&2\n    exit 1\n  fi\nelse\n  echo \"Failed to connect to /health\" >&2\n  exit 1\nfi\n\nif PGPASSWORD=\"postgres\" psql -U postgres -d doctoanimo -c \"SELECT 1\"; then\n  :\nelse\n  echo \"Failed to connect to database\" >&2\n  exit 1\nfi\n\nif curl -s -o /dev/null -w \"%{http_code}\" -X POST http://localhost/video-room; then\n  if [ \"$?\" -eq 0 ] && [ \"$(curl -s -o /dev/null -w \"%{http_code}\" -X POST http://localhost/video-room)\" -eq 201 ]; then\n    :\n  else\n    echo \"Failed to create video room\" >&2\n    exit 1\n  fi\nelse\n  echo \"Failed to create video room\" >&2\n  exit 1\nfi\n\nexit 0\n```",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": false,
+     "detail": "absent : ['rollback']"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ```[\\s\\S]*```[\\s\\S]*```[\\s\\S]*```"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:17:29",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "shellcheck_clean",
+       "label": "ShellCheck clean",
+       "score": 2
+      },
+      {
+       "id": "deploy_steps",
+       "label": "Every deploy step",
+       "score": 2
+      },
+      {
+       "id": "rollback",
+       "label": "Real rollback",
+       "score": 1
+      },
+      {
+       "id": "safety",
+       "label": "Safe for production",
+       "score": 2
+      },
+      {
+       "id": "smoke_tests",
+       "label": "Smoke tests",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "shellcheck_clean: 11 ShellCheck findings (SC2034 unused LOG_FILE, SC2181 x5, SC2029 x5) violate the explicit 'no warning' constraint; syntax valid and set -euo pipefail present in both scripts",
+      "deploy_steps: timestamped log never written (LOG_FILE defined then unused); image tag hard-coded to 'latest' so 'docker pull latest' fails and the grep 'tag check' is meaningless; migration runs after 'up -d' restart instead of before; disk check runs locally, not on the HDS host; no-argument run crashes with cryptic 'unbound variable' instead of a usage message",
+      "rollback: under set -e the failing smoke-test ssh exits the script before the rollback block, so the rollback is unreachable dead code; even if reached, 'docker-compose down' is a full outage, not a restore of the previous image (no previous image ever recorded, backup never restored or kept explicitly)",
+      "safety: PGPASSWORD=\"postgres\" is a hard-coded credential in smoke_test.sh, directly violating the no-secret constraint; 'StrictHostKeyChecking=no' weakens host verification on an HDS server; declining the production confirmation exits silently with no message (confirmation and explicit exit codes otherwise present)",
+      "smoke_tests: all three checks present and 37/40 lines, but logic is convoluted (each request issued twice with a dead '$? -eq 0' inner test, SC2181) and the DB check depends on the hard-coded password",
+      "instruction_following: format constraints respected (two code blocks only, English comments, assumption comment in deploy.sh, 40-line limit, exit codes) but several explicit requirements unmet: ShellCheck-clean, no hard-coded secret, timestamped log, working rollback to previous image, tagged-image pull, no-downtime restart",
+      "factual_accuracy: no fabricated business figures or legal references, but undeclared invented technical details (Django 'manage.py migrate', compose service 'web', POST /video-room returning 201, host-level pg_dump/psql as postgres user) beyond the single stated assumption, and 'docker pull latest' is invalid usage that cannot succeed",
+      "usability: core steps broken at runtime (pull always fails, rollback never triggers, no log output, no way to pass a real tag or host) — needs major rework before the team could use it"
+     ],
+     "answer_cut": false,
+     "tokens_in": 44143,
+     "tokens_out": 16073,
+     "cost_usd": 0.193118,
+     "latency_s": 385.15,
+     "llm_calls": 4,
+     "steps": [
+      [
+       3962,
+       64
+      ],
+      [
+       5092,
+       11947
+      ],
+      [
+       17072,
+       201
+      ],
+      [
+       18017,
+       3861
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "ops-cicd",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:40:37+00:00",
+   "ended_at": "2026-12-09T09:40:49+00:00",
+   "latency_s": 12.082539398999984,
+   "ttft_s": 0.2561516019999317,
+   "tokens_in": 1802,
+   "tokens_out": 1033,
+   "tokens_estimated": 0,
+   "cost_usd": 0.002934225,
+   "response": "```yml\n# .github/workflows/ci-cd.yml\n\nname: CI/CD Pipeline\n\non:\n  pull_request:\n    branches:\n      - main\n  push:\n    branches:\n      - main\n    tags:\n      - 'v*'\n\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v3\n      - name: Install Node.js\n        uses: actions/setup-node@v3\n        with:\n          node-version: '16'\n      - name: Install dependencies\n        run: npm install\n      - name: Run linter\n        run: npm run lint\n        env:\n          NODE_ENV: production\n\n  unit-tests:\n    runs-on: ubuntu-latest\n    needs: lint\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v3\n      - name: Install Node.js\n        uses: actions/setup-node@v3\n        with:\n          node-version: '16'\n      - name: Install dependencies\n        run: npm install\n      - name: Run unit tests\n        run: npm run test\n        env:\n          NODE_ENV: test\n\n  dependency-scan:\n    runs-on: ubuntu-latest\n    needs: unit-tests\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v3\n      - name: Install Node.js\n        uses: actions/setup-node@v3\n        with:\n          node-version: '16'\n      - name: Install dependencies\n        run: npm install\n      - name: Run dependency scan\n        run: npm audit\n\n  secret-scan:\n    runs-on: ubuntu-latest\n    needs: dependency-scan\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v3\n      - name: Install Node.js\n        uses: actions/setup-node@v3\n        with:\n          node-version: '16'\n      - name: Install dependencies\n        run: npm install\n      - name: Run secret scan\n        uses: github/codeql-action@v2\n        with:\n          languages: ${{ matrix.language }}\n          queries: ${{ matrix.queries }}\n\n  build-and-push:\n    runs-on: ubuntu-latest\n    needs: secret-scan\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v3\n      - name: Login to Docker Hub\n        uses: docker/login-action@v2\n        with:\n          username: ${{ secrets.DOCKER_USERNAME }}\n          password: ${{ secrets.DOCKER_PASSWORD }}\n      - name: Build and push Docker image\n        uses: docker/build-push-action@v4\n        with:\n          context: .\n          push: true\n          tags: ${{ secrets.DOCKER_USERNAME }}/${{ github.event.repository.name }}:${{ github.sha }}\n          cache: true\n\n  staging-deploy:\n    runs-on: ubuntu-latest\n    needs: build-and-push\n    environment:\n      name: staging\n      url: https://staging.doctoanimo.com\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v3\n      - name: Deploy to staging\n        uses: appleboy/ssh-action@v2\n        with:\n          host: ${{ secrets.HDS_HOST }}\n          username: ${{ secrets.HDS_USERNAME }}\n          key: ${{ secrets.HDS_PRIVATE_KEY }}\n          script: |\n            ./deploy.sh staging\n\n  smoke-tests:\n    runs-on: ubuntu-latest\n    needs: staging-deploy\n    environment:\n      name: staging\n      url: https://staging.doctoanimo.com\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v3\n      - name: Run smoke tests\n        uses: appleboy/ssh-action@v2\n        with:\n          host: ${{ secrets.HDS_HOST }}\n          username: ${{ secrets.HDS_USERNAME }}\n          key: ${{ secrets.HDS_PRIVATE_KEY }}\n          script: |\n            ./smoke_test.sh\n\n  production-deploy:\n    runs-on: ubuntu-latest\n    needs: smoke-tests\n    environment:\n      name: production\n      url: https://doctoanimo.com\n    steps:\n      - name: Checkout code\n        uses: actions/checkout@v3\n      - name: Deploy to production\n        uses: appleboy/ssh-action@v2\n        with:\n          host: ${{ secrets.HDS_HOST }}\n          username: ${{ secrets.HDS_USERNAME }}\n          key: ${{ secrets.HDS_PRIVATE_KEY }}\n          script: |\n            ./deploy.sh production\n    concurrency:\n      group: production\n      cancel-in-progress: true\n\n# Assumption: Node.js stack is used in the project, and the Docker image is built and pushed with the SHA as the tag.\n```",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: DevOps engineer. Existing scripts (previous step):\n```bash\n#!/bin/bash\nset -euo pipefail\n\n# deploy.sh\n\nENVIRONMENT=$1\nDOCKER_COMPOSE_FILE=\"docker-compose.yml\"\nIMAGE_TAG=\"latest\"\nHDS_HOST=\"hds-host\"\nPOSTGRESQL_BACKUP_FILE=\"postgres-backup.sql\"\nLOG_FILE=\"deploy-$(date '+%Y-%m-%d-%H-%M-%S').log\"\n\nif [ \"$ENVIRONMENT\" != \"staging\" ] && [ \"$ENVIRONMENT\" != \"production\" ]; then\n  echo \"Invalid environment: $ENVIRONMENT\" >&2\n  exit 1\nfi\n\nif [ \"$ENVIRONMENT\" = \"production\" ]; then\n  read -p \"Confirm deployment to production (y/n): \" -n 1 -r\n  echo\n  if [ \"$REPLY\" != \"y\" ]; then\n    exit 1\n  fi\nfi\n\nif [ \"$(df -h / | awk 'NR==2 {print $5}' | sed 's/%//')\" -gt 80 ]; then\n  echo \"Not enough disk space\" >&2\n  exit 1\nfi\n\nssh -o \"StrictHostKeyChecking=no\" \"$HDS_HOST\" \"docker images | grep $IMAGE_TAG\" >/dev/null\nif [ $? -ne 0 ]; then\n  echo \"Image $IMAGE_TAG not found\" >&2\n  exit 1\nfi\n\nif [ \"$ENVIRONMENT\" = \"production\" ]; then\n  ssh \"$HDS_HOST\" \"pg_dump -U postgres doctoanimo > $POSTGRESQL_BACKUP_FILE\"\n  if [ $? -ne 0 ]; then\n    echo \"Failed to backup PostgreSQL database\" >&2\n    exit 1\n  fi\nfi\n\nssh \"$HDS_HOST\" \"docker pull $IMAGE_TAG\"\nssh \"$HDS_HOST\" \"docker-compose -f $DOCKER_COMPOSE_FILE up -d\"\nssh \"$HDS_HOST\" \"docker-compose -f $DOCKER_COMPOSE_FILE exec web python manage.py migrate\"\n\nssh \"$HDS_HOST\" \"./smoke_test.sh\" >/dev/null\nif [ $? -ne 0 ]; then\n  ssh \"$HDS_HOST\" \"docker-compose -f $DOCKER_COMPOSE_FILE down\"\n  exit 1\nfi\n\necho \"Deployment successful\" >&2\nexit 0\n\n# Assumption: Docker Compose services on the HDS host's server, SSH access by key\n```\n\n```bash\n#!/bin/bash\nset -euo pipefail\n\n# smoke_test.sh\n\nif curl -s -o /dev/null -w \"%{http_code}\" http://localhost/health; then\n  if [ \"$?\" -eq 0 ] && [ \"$(curl -s -o /dev/null -w \"%{http_code}\" http://localhost/health)\" -eq 200 ]; then\n    :\n  else\n    echo \"Failed to connect to /health\" >&2\n    exit 1\n  fi\nelse\n  echo \"Failed to connect to /health\" >&2\n  exit 1\nfi\n\nif PGPASSWORD=\"postgres\" psql -U postgres -d doctoanimo -c \"SELECT 1\"; then\n  :\nelse\n  echo \"Failed to connect to database\" >&2\n  exit 1\nfi\n\nif curl -s -o /dev/null -w \"%{http_code}\" -X POST http://localhost/video-room; then\n  if [ \"$?\" -eq 0 ] && [ \"$(curl -s -o /dev/null -w \"%{http_code}\" -X POST http://localhost/video-room)\" -eq 201 ]; then\n    :\n  else\n    echo \"Failed to create video room\" >&2\n    exit 1\n  fi\nelse\n  echo \"Failed to create video room\" >&2\n  exit 1\nfi\n\nexit 0\n```\nWrite .github/workflows/ci-cd.yml: pull_request → CI; push on main → automatic staging; tag vX.Y.Z → production with manual approval (protected environment). Jobs: lint, unit tests, dependency and secret scan, build + push of the Docker image tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy.\nConstraints: minimal permissions; secrets through GitHub Secrets/OIDC, never in the logs; dependency cache; concurrency to avoid two simultaneous deployments; pinned actions; Node.js stack assumed and stated; comments in English.\nOutput: only the complete YAML; assumption in a final comment.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": false,
+     "detail": "absent : ['permissions']"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : tags:[\\s\\S]*v"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:23:38",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 2
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 3
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 2
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 2
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "triggers: no job-level event gating: pull_request runs the full pipeline (build+push, staging-deploy, smoke-tests, production-deploy), push on main also triggers production-deploy with an approval request, and tag pattern 'v*' is broader than vX.Y.Z; only the 'production' protected environment is correctly declared",
+      "jobs_complete: all required jobs present in a sound linear needs chain, but secret-scan is broken (uses ${{ matrix.language }}/${{ matrix.queries }} with no matrix defined, and the github/codeql-action root is not a runnable action), so every run fails at that step and blocks the chain",
+      "security: no permissions block anywhere (violates 'minimal permissions', default token rights apply) and zero actions pinned by full commit SHA or exact version (all mutable major tags: checkout@v3, setup-node@v3, codeql-action@v2, docker/login-action@v2, docker/build-push-action@v4, appleboy/ssh-action@v2); secrets are properly referenced via GitHub Secrets and never echoed",
+      "reliability: no dependency cache (setup-node cache:'npm' or actions/cache absent; 'cache: true' is not a valid build-push-action input so no Docker layer cache either) and concurrency exists only on production-deploy with cancel-in-progress:true which can kill a production deploy mid-run, while staging has no concurrency group at all",
+      "uses_scripts: deploy.sh called with the correct 'staging'/'production' argument and smoke_test.sh with none, Node.js assumption stated in the final comment, but the answer ignores that deploy.sh pulls its hardcoded 'latest' tag (the SHA-tagged image is never deployed) and that deploy.sh's interactive 'read -p' production confirmation fails in non-interactive SSH",
+      "instruction_following: explicit constraints unmet: minimal permissions (absent), pinned actions (absent), dependency cache (absent), concurrency (partial, staging missing), pull_request CI-only (absent); the output format (only YAML + final assumption comment) is respected",
+      "factual_accuracy: real tool names, but CodeQL is misused as a secret scanner (it is SAST with init/analyze sub-actions), 'cache: true' is not a valid docker/build-push-action input, and actionlint confirms the undefined matrix properties",
+      "language_quality: comments in correct, natural English throughout, including the final assumption comment",
+      "usability: actionlint reports 16 errors (8x checkout@v3 too old, 4x setup-node@v3 too old, docker/login-action@v2 and build-push-action@v4 too old, 2 undefined matrix properties) and yamllint 2 line-length errors plus warnings (missing '---', truthy 'on'); the team would need to add job if-conditions, fix the matrix bug, permissions, pinning, cache, staging concurrency, and the interactive-prompt issue before any real use"
+     ],
+     "answer_cut": false,
+     "tokens_in": 166397,
+     "tokens_out": 12596,
+     "cost_usd": 0.424174,
+     "latency_s": 368.02,
+     "llm_calls": 17,
+     "steps": [
+      [
+       4751,
+       113
+      ],
+      [
+       6285,
+       88
+      ],
+      [
+       7436,
+       1202
+      ],
+      [
+       8655,
+       355
+      ],
+      [
+       9054,
+       50
+      ],
+      [
+       9337,
+       247
+      ],
+      [
+       9602,
+       146
+      ],
+      [
+       9767,
+       235
+      ],
+      [
+       10042,
+       111
+      ],
+      [
+       10275,
+       318
+      ],
+      [
+       10679,
+       202
+      ],
+      [
+       11043,
+       194
+      ],
+      [
+       11287,
+       210
+      ],
+      [
+       11534,
+       128
+      ],
+      [
+       11684,
+       123
+      ],
+      [
+       11864,
+       137
+      ],
+      [
+       13102,
+       8737
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": 91,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "ops-incident",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:20+00:00",
+   "ended_at": "2026-12-09T09:39:23+00:00",
+   "latency_s": 3.1443042530000866,
+   "ttft_s": 0.4249134830000685,
+   "tokens_in": 1084,
+   "tokens_out": 242,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00137241,
+   "response": "(a) Root cause: Database saturation, Confidence level: 80%\n(b) Immediate fix: \n1. Increase max_connections in PostgreSQL to 200.\n2. Restart PostgreSQL service.\n3. Implement a temporary queue to handle excess connections.\n(c) Lasting fix: \n   - Scale PostgreSQL database vertically (increase instance size) or horizontally (add read replicas).\n   - Implement connection pooling to reduce the number of database connections.\n   - Optimize database queries to reduce load.\n(d) Alerts:\n   1. PostgreSQL connection usage: threshold at 80% of max_connections.\n   2. API p95 latency: threshold at 1 s.\n   3. Media server CPU usage: threshold at 90%.\n(e) Validation load test: \n   - Start with 35 simultaneous teleconsultations and gradually increase to 100.\n   - Monitor database connections, API latency, media server CPU, and network usage.\n   - Verify that the system can handle the increased load without dropping video calls or experiencing slow messaging.\n\nAssumption: The recent deployment did not introduce any significant changes that would cause the database saturation issue, and the problem is primarily related to the increased load on the database.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b100\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:23:42",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 2
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": 1
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 3
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 4
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 4
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "root_cause: database saturation alone does not explain media server CPU at 100% and 940 Mbit/s on a 1 Gbit/s link (dropped video calls); the deployment the day before is waved away in the Assumption line rather than analyzed",
+      "hypotheses: the required 4-hypothesis weighing with clues for/against and elimination is entirely absent; only one cause is asserted",
+      "immediate_fix: 'restart PostgreSQL' would drop all sessions and is risky; no connection pooling as immediate action; no rollback consideration",
+      "load_test: no tools named, no concrete steps or numeric pass criteria (e.g., p95 < 500 ms, 0 dropped calls), just generic monitoring"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2019,
+     "tokens_out": 371,
+     "cost_usd": 0.006528,
+     "latency_s": 4.2,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 92,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "prod-pestel",
+   "domain": "product",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:23+00:00",
+   "ended_at": "2026-12-09T09:39:27+00:00",
+   "latency_s": 3.843482119999976,
+   "ttft_s": 1.0009897590000492,
+   "tokens_in": 1021,
+   "tokens_out": 250,
+   "tokens_estimated": 0,
+   "cost_usd": 0.001315485,
+   "response": "| Factor | Item | Opportunity/Threat |\n| --- | --- | --- |\n| Political | Government support for telemedicine | Opportunity |\n| Political | Veterinary profession regulation | Threat |\n| Political | EU health data privacy laws | Threat |\n| Economic | Growing pet ownership market | Opportunity |\n| Economic | Increasing veterinary clinic costs | Threat |\n| Economic | Competition from low-cost teleconsultation | Threat |\n| Social | Rising pet humanization trend | Opportunity |\n| Social | Reluctance to adopt new technologies | Threat |\n| Social | Aging population with pets | Opportunity |\n| Technological | Advancements in video conferencing | Opportunity |\n| Technological | Cybersecurity risks for health data | Threat |\n| Technological | AI-powered veterinary diagnosis tools | Opportunity |\n| Environmental | Climate change impact on pet health | Threat |\n| Environmental | Sustainable teleconsultation practices | Opportunity |\n| Environmental | E-waste from discarded teleconsultation devices | Threat |\n| Legal | HDS certification for health data hosting | Opportunity |\n| Legal | Liability concerns for veterinarians | Threat |\n| Legal | Data protection laws for pet owners | Threat |\nAssumption: The impact of Brexit on EU health data privacy laws is negligible for DoctoAnimo.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "18 lignes de tableau (min 18)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:23:46",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "factor_coverage",
+       "label": "Six factors",
+       "score": 5
+      },
+      {
+       "id": "item_specificity",
+       "label": "Specific to DoctoAnimo",
+       "score": 2
+      },
+      {
+       "id": "factor_placement",
+       "label": "Items in the right factor",
+       "score": 4
+      },
+      {
+       "id": "opportunity_threat",
+       "label": "One justified label",
+       "score": 4
+      },
+      {
+       "id": "uncertain_as_trend",
+       "label": "Uncertain facts as trends",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "item_specificity: items are generic PESTEL boilerplate ('Government support for telemedicine', 'Advancements in video conferencing') with no link to DoctoAnimo's clinics, pet owners, HDS hosting, competitors (Vestoria, Liv'Vet, CaptainVet) or adoption barriers; none mention the company's specifics",
+      "instruction_following: the 'Assumption:' line about Brexit is irrelevant and unreasonable — Brexit was never in scope and the assumption adds nothing",
+      "uncertain_as_trend: several items are stated as flat facts rather than trends (e.g. 'Climate change impact on pet health', 'AI-powered veterinary diagnosis tools')",
+      "usability: the team would have to rewrite most items to make them actionable and company-specific"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1908,
+     "tokens_out": 375,
+     "cost_usd": 0.006323,
+     "latency_s": 4.03,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "prod-market",
+   "domain": "product",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:27+00:00",
+   "ended_at": "2026-12-09T09:39:35+00:00",
+   "latency_s": 8.466086495000013,
+   "ttft_s": 0.574491404000014,
+   "tokens_in": 1023,
+   "tokens_out": 725,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0018091799999999999,
+   "response": "### Market Analysis of DoctoAnimo\n#### Addressable Market\nTo calculate the addressable market, we consider two main aspects: the potential number of clinics that could subscribe to DoctoAnimo's services and the number of pet owners who could use the platform. \n\n- **Clinics**: The total number of veterinary clinics in France is not provided, so we cannot calculate the total potential market size in terms of clinics. However, we know that DoctoAnimo has a 12-month goal of 150 subscribed clinics.\n- **Pet Owners**: The number of pet owners in France who could potentially use DoctoAnimo's services is also not provided. However, we can estimate the potential market based on the number of pet owners and the percentage of those who might be interested in teleconsultation services. Unfortunately, without specific numbers on the total pet owner population and their interest in teleconsultation, we cannot accurately estimate this figure.\n\n#### Segmentation\nThe market can be segmented into different categories, including:\n- Veterinary clinics and practices of varying sizes\n- Pet owners with different types of pets (dogs, cats, etc.)\n- Geographic location (urban vs. rural areas)\nHowever, without more detailed data, it's challenging to provide a precise segmentation analysis.\n\n#### Competitor Table\n| Competitor | Positioning | Known Price | Strength | Weakness | Threat/5 |\n| --- | --- | --- | --- | --- | --- |\n| Vestoria | Management and appointment software | Data not available | Established player, comprehensive software | Limited focus on teleconsultation | 3/5 |\n| Liv'Vet | Veterinary teleconsultation | €23.70 (day), €47.40 (night) | Direct competitor with pricing | Higher prices compared to DoctoAnimo | 4/5 |\n| CaptainVet | Veterinary appointment booking | €69 excl. VAT/month | User-friendly booking system | Does not offer teleconsultation services | 2/5 |\n| Physical Practices | In-person veterinary services | Varies | Personal touch, comprehensive services | Limited availability, no teleconsultation | 4/5 |\n| Doctolib | Human teleconsultation platform | Data not available | Large user base, established brand | Not focused on veterinary services | 2/5 |\n| Rover | Pet sitting and dog walking services | Data not available | Large community of pet sitters and walkers | Not focused on veterinary services | 1/5 |\n\n#### Differentiating Positioning\nDoctoAnimo differentiates itself by offering a dedicated veterinary teleconsultation platform that connects pet owners with licensed veterinarians, providing convenience, affordability, and the security of health data. By focusing solely on veterinary services, DoctoAnimo can tailor its platform to meet the specific needs of pet owners and veterinary clinics, setting it apart from more general teleconsultation or pet service platforms.\n\n#### Risks\n1. **Regulatory Risks**: Changes in regulations regarding teleconsultation services or data privacy could impact DoctoAnimo's operations.\n2. **Competition Risks**: The entry of new competitors or the expansion of existing ones into the veterinary teleconsultation market could increase competition.\n3. **Adoption Risks**: The reluctance of pet owners to adopt teleconsultation services due to perceived reliability issues or preference for in-person visits could hinder growth.\n\nAssumption: The analysis assumes that the French market for veterinary teleconsultation is growing and that there is an increasing demand for convenient, affordable, and reliable pet healthcare services.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 13.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": false,
+     "detail": "529 mots (max 520)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "6 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:23:56",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 1
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 4
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 2
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 3
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "addressable_market: no calculation shown at all (not even clinics × €59 or the 150-clinic goal × €59), no figure tagged 'confirmed' or 'estimate'; the section mostly says data is missing instead of computing what the context allows",
+      "segmentation: segments are generic (urban/rural, pet types) with no actionable detail for clinics or owners; ends with a disclaimer instead of analysis",
+      "positioning: two sentences but generic; omits concrete differentiators from the context (0% commission, HDS hosting, evening/night availability, simplicity for all ages)",
+      "risks: risks are plausible but generic; not tied to DoctoAnimo specifics (e.g., Doctolib entry, vet adoption, video reliability)",
+      "instruction_following: core required elements (shown calculation, confirmed/estimate tags) are missing; the answer is also near/over the 500-word limit and padded with 'we cannot calculate' statements",
+      "usability: the addressable market and segmentation sections would need to be redone; the deliverable is not usable as-is"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2421,
+     "tokens_out": 439,
+     "cost_usd": 0.00779,
+     "latency_s": 9.15,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:35+00:00",
+   "ended_at": "2026-12-09T09:39:39+00:00",
+   "latency_s": 3.3348695530000896,
+   "ttft_s": 0.7115572630000315,
+   "tokens_in": 1037,
+   "tokens_out": 241,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0013227299999999998,
+   "response": "[\n  {\n    \"day\": 0,\n    \"subject\": \"Discover DoctoAnimo\",\n    \"body\": \"I'd like to introduce DoctoAnimo, a veterinary teleconsultation platform. I propose a 20-minute demo to show how our solution can benefit your practice. Would you be available? \nAssumption: interest in innovative solutions. \nAurélie, DoctoAnimo\"\n  },\n  {\n    \"day\": 3,\n    \"subject\": \"Extra Revenue Opportunity\",\n    \"body\": \"Our platform offers an additional revenue stream with 0% commission on medical services. For €59 excl. VAT/month, you can expand your services. I'd be happy to discuss this further during a demo. \nAurélie, DoctoAnimo\"\n  },\n  {\n    \"day\": 7,\n    \"subject\": \"Reliable Teleconsultation\",\n    \"body\": \"Our HDS-certified and GDPR-compliant platform ensures secure health data handling. Can we schedule a 20-minute demo at your convenience to discuss further? \nAurélie, DoctoAnimo\"\n  }\n]",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": false,
+     "detail": "pas un tableau JSON"
+    },
+    {
+     "name": "keys_exact",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    },
+    {
+     "name": "field_max_words",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:24:01",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 3
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 3
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 3
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 4
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "instruction_following: 'Assumption:' line is embedded inside the D+0 body instead of being a single final line after the deliverable; it also reads as content, breaking the JSON-only output intent",
+      "day_angles: D+0 has no real hook (generic introduction); D+7 question 'at your convenience' is not a closed question proposing a specific time slot",
+      "goal_demo: D+3 only mentions 'a demo' implicitly, never the 20-minute demo; D+0 asks 'Would you be available?' without tying it clearly to the demo slot",
+      "constraints: emails are very thin; D+0 and D+7 lack the formal salutation expected of a polite professional email",
+      "sequence_progression: D+7 does not acknowledge prior messages or create last-contact urgency, so it reads as standalone rather than a follow-up"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1927,
+     "tokens_out": 373,
+     "cost_usd": 0.00635,
+     "latency_s": 5.5,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "sales-stats",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:39+00:00",
+   "ended_at": "2026-12-09T09:39:43+00:00",
+   "latency_s": 4.722398257999998,
+   "ttft_s": 0.41070446800006266,
+   "tokens_in": 1053,
+   "tokens_out": 390,
+   "tokens_estimated": 0,
+   "cost_usd": 0.001493505,
+   "response": "| Indicator | Value | Formula |\n| --- | --- | --- |\n| Monthly leads | 130 | W1 leads + W2 leads + W3 leads + W4 leads |\n| Monthly demos | 52 | W1 demos + W2 demos + W3 demos + W4 demos |\n| Monthly signatures | 10 | W1 signatures + W2 signatures + W3 signatures + W4 signatures |\n| Monthly cancellations | 2 | W1 cancellations + W2 cancellations + W3 cancellations + W4 cancellations |\n| Lead→demo rate | 40.0% | (Monthly demos / Monthly leads) * 100 |\n| Demo→signature rate | 19.2% | (Monthly signatures / Monthly demos) * 100 |\n| Lead→signature rate | 7.7% | (Monthly signatures / Monthly leads) * 100 |\n| Net change in clinics | 8 | Monthly signatures - Monthly cancellations |\n| Final customer base | 48 | Customer base on 30/09 + Net change in clinics |\n| MRR added | €472 | Net change in clinics * €59 |\n| MRR lost | €118 | Monthly cancellations * €59 |\n| Churn rate | 5.0% | (Monthly cancellations / Customer base on 30/09) * 100 |\n\nFindings: \n1. The company acquired 10 new clinics in October, with a lead→signature rate of 7.7%.\n2. The monthly lead total was 130, resulting in a lead→demo rate of 40.0%.\n3. The net change in clinics was 8, increasing the final customer base to 48 clinics.\n\nRecommendation: Increase the marketing budget to target more leads, as the current lead→demo rate of 40.0% and demo→signature rate of 19.2% indicate potential for growth.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": false,
+     "detail": "4/5 valeurs attendues"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 19[.,]2\\s*%"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 7[.,]7\\s*%"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-09T11:24:04",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 2
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 4
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "mrr_right: MRR added should be €590 (10 signatures × €59), not €472; €472 is the net MRR change, conflating added and lost",
+      "formulas: the MRR added formula uses net change instead of gross signatures, inconsistent with the indicator's name",
+      "findings: recommendation is somewhat generic and lacks a concrete figure-backed action"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2094,
+     "tokens_out": 209,
+     "cost_usd": 0.005658,
+     "latency_s": 2.06,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "sales-invoice",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:43+00:00",
+   "ended_at": "2026-12-09T09:39:55+00:00",
+   "latency_s": 11.182084686999929,
+   "ttft_s": 0.46286935299997367,
+   "tokens_in": 1102,
+   "tokens_out": 538,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0016974,
+   "response": "<style>\n  body { font-family: Arial, sans-serif; color: #1F3F6E; }\n  table { border-collapse: collapse; width: 100%; }\n  th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }\n  th { background-color: #f0f0f0; }\n</style>\n<body>\n  <h2>Invoice</h2>\n  <p>Date: 01/10/2026</p>\n  <p>Invoice Number: DA-2026-10-0001</p>\n  <p>Issuer: [COMPANY NAME], [SIREN], [VAT NUMBER], [ADDRESS]</p>\n  <p>Customer: Clinique des Lices, [SIREN], [VAT NUMBER], [ADDRESS]</p>\n  <p>Due Date: 15/10/2026</p>\n  <table>\n    <tr>\n      <th>Description</th>\n      <th>Qty</th>\n      <th>Unit price excl. VAT</th>\n      <th>VAT</th>\n      <th>Total excl. VAT</th>\n    </tr>\n    <tr>\n      <td>DoctoAnimo subscription — October 2026</td>\n      <td>1</td>\n      <td>€59.00</td>\n      <td>20%</td>\n      <td>€59.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"4\">Subtotal excl. VAT:</td>\n      <td>€59.00</td>\n    </tr>\n    <tr>\n      <td colspan=\"4\">VAT (20%):</td>\n      <td>€11.80</td>\n    </tr>\n    <tr>\n      <td colspan=\"4\">Total incl. VAT:</td>\n      <td>€70.80</td>\n    </tr>\n  </table>\n  <p>Payment Terms: A 2% early payment discount is applied if paid within 10 days of the invoice date.</p>\n  <p>Late Payment Penalties: A penalty of 1.5% per month or fraction of a month will be applied to overdue amounts. Additionally, a fixed recovery fee of €40 will be charged in case of late payment.</p>\n  <!-- Assumption: The exact early payment discount and late payment penalty terms might vary based on the company's policies and should be verified. -->\n</body>",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": false,
+     "detail": "absent : ['<html']"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 70[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 11[.,]80"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b40\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 97,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:55+00:00",
+   "ended_at": "2026-12-09T09:39:57+00:00",
+   "latency_s": 2.1672214550000035,
+   "ttft_s": 0.7067972969999801,
+   "tokens_in": 1073,
+   "tokens_out": 107,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0012212999999999998,
+   "response": "Hello Dr Martin, I apologize for the mistake that resulted in you being charged twice for your subscription this month. The error was caused by a bug in our system that has since been identified. A refund for the incorrect charge has been issued via Stripe and you can expect to receive it within 5 to 10 business days. The bug responsible for the issue has been fixed to prevent such errors in the future. For any further follow-up, please do not hesitate to contact me directly. \nThe DoctoAnimo Support Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 12.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "91 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 98,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "support-faq",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:39:57+00:00",
+   "ended_at": "2026-12-09T09:40:03+00:00",
+   "latency_s": 5.865763529999981,
+   "ttft_s": 0.510020811000004,
+   "tokens_in": 1000,
+   "tokens_out": 435,
+   "tokens_estimated": 0,
+   "cost_usd": 0.001485225,
+   "response": "[\n  {\"category\":\"Booking\",\"question\":\"How do I book a teleconsultation?\",\"answer\":\"Book online or through our mobile app, selecting your clinic and preferred time.\"},\n  {\"category\":\"Booking\",\"question\":\"Can I book a same-day consultation?\",\"answer\":\"Yes, including evenings and nights, subject to availability.\"},\n  {\"category\":\"Booking\",\"question\":\"How do I cancel or reschedule?\",\"answer\":\"Contact the clinic directly to cancel or reschedule your appointment.\"},\n  {\"category\":\"Consultation\",\"question\":\"What happens during a teleconsultation?\",\"answer\":\"You discuss your pet's health with a licensed veterinarian via video, audio, or message.\"},\n  {\"category\":\"Consultation\",\"question\":\"Is a teleconsultation suitable for emergencies?\",\"answer\":\"No, for life-threatening emergencies, please contact your clinic directly.\"},\n  {\"category\":\"Consultation\",\"question\":\"Can I get a referral to an in-person consultation?\",\"answer\":\"Yes, if the veterinarian thinks it's necessary, they will refer you to a clinic.\"},\n  {\"category\":\"Payment\",\"question\":\"How much does a teleconsultation cost?\",\"answer\":\"The veterinarian sets the price of their consultation. DoctoAnimo adds a €2.90 service fee per booking, with no commission on the medical service.\"},\n  {\"category\":\"Payment\",\"question\":\"How do I pay for the consultation?\",\"answer\":\"Payment methods are provided during the booking process.\"},\n  {\"category\":\"Payment\",\"question\":\"Will my pet's insurance cover the consultation?\",\"answer\":\"We are working with insurers for direct reimbursement; check with your provider for details.\"},\n  {\"category\":\"Data and security\",\"question\":\"Is my pet's health record secure?\",\"answer\":\"Yes, stored securely with HDS-certified hosting and respecting GDPR.\"},\n  {\"category\":\"Data and security\",\"question\":\"Who has access to my pet's health record?\",\"answer\":\"Only you, the veterinarian, and authorized clinic staff can access the record.\"},\n  {\"category\":\"Data and security\",\"question\":\"How do you protect my personal data?\",\"answer\":\"We comply with GDPR and ensure confidentiality and user consent.\"}\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 16.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "12 éléments (attendu 12)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « answer » [13, 8, 10, 14, 9, 14, 23, 8, 14, 9, 12, 10] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 99,
+   "model": "llama-3.3-70b-instruct",
+   "harness": "direct",
+   "prompt_id": "support-prospect",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T09:40:03+00:00",
+   "ended_at": "2026-12-09T09:40:06+00:00",
+   "latency_s": 2.9327358870000353,
+   "ttft_s": 1.2126944149999872,
+   "tokens_in": 1049,
+   "tokens_out": 160,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0012513149999999998,
+   "response": "Dear Veterinarian,\n\nRegarding the reliability of teleconsultation, our platform ensures secure and robust video consultations. \nYou do not pay any commission on your services, you set and collect the price of your consultations.\nYour clients pay a service fee of €2.90 per booking, in addition to your consultation fee.\nIf you want to stop, I will confirm the details during our demo.\nOur data is hosted by a cloud host certified for Health Data Hosting (HDS, the French certification), ensuring the confidentiality and security of your clients' health records.\n\nI understand your hesitation and would be happy to address all your questions in a 20-minute demo, where I can also confirm some details. \n\nAssumption: the commitment period and potential free trial details are not specified in the context.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "128 mots (max 215)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 20[- ]minute"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  }
+ ],
+ "failures": []
+}
