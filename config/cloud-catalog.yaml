@@ -5,6 +5,9 @@
 #
 # Scaleway Generative APIs (Serverless, Paris) : docs « Supported models » + page de prix, relevés en nov. 2026.
 # Prix en € HT par million de tokens (null = non publié par Scaleway) ; ctx = fenêtre de contexte en tokens.
+# Optional per model: max_tokens (longest reply asked for, instead of the provider's) and reasoning_effort
+# (low | medium | high, sent with each call: less hidden reasoning). reasoning_effort changes how the model is
+# tested: write why next to it.
 providers:
   - id: scaleway
     label: Scaleway
@@ -28,6 +31,8 @@ providers:
       - {id: qwen3-coder-30b-a3b-instruct, label: "Qwen 3 Coder 30B A3B (Alibaba)", ctx: null, in_eur: null, out_eur: null}
       - {id: deepseek-v4-flash-0731, label: "DeepSeek V4 Flash", ctx: 256000, in_eur: 0.40, out_eur: 0.80}
       - {id: deepseek-v4.1-flash-1017, label: "DeepSeek V4.1 Flash", ctx: 256000, in_eur: 0.60, out_eur: 1.80}
-      - {id: glm-5.3, label: "GLM 5.3 (Zhipu)", ctx: 256000, in_eur: 1.80, out_eur: 5.50}
+      # eng-landing, 09/12/2026: by default GLM reasoned for all of max_tokens (16,384, then 24,576) and never
+      # answered; with reasoning_effort low: full page in 29 s. So GLM is tested with less reasoning than by default.
+      - {id: glm-5.3, label: "GLM 5.3 (Zhipu)", ctx: 256000, in_eur: 1.80, out_eur: 5.50, reasoning_effort: low}
       - {id: glm-5.2, label: "GLM 5.2 (Zhipu)", ctx: 256000, in_eur: null, out_eur: null}
       - {id: holo2-30b-a3b, label: "Holo2 30B A3B (H Company)", ctx: 22000, in_eur: null, out_eur: null}

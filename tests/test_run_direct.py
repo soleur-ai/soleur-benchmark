@@ -53,3 +53,18 @@ def test_plain_empty_answer_keeps_its_message(monkeypatch):
     with pytest.raises(RuntimeError) as err:
         run(monkeypatch, [{"choices": [{"delta": {}, "finish_reason": "stop"}]}])
     assert str(err.value) == "réponse vide" and err.value.usage is None
+
+
+def test_reasoning_effort_sent_when_set(monkeypatch):
+    from app import runner
+    seen = []
+    body = 'data: {"choices": [{"delta": {"content": "ok"}}]}\n\ndata: [DONE]\n\n'
+
+    def handler(req):
+        seen.append(json.loads(req.content))
+        return httpx.Response(200, text=body, headers={"content-type": "text/event-stream"})
+    real = httpx.AsyncClient
+    monkeypatch.setattr(runner.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    asyncio.run(runner.run_direct({**MODEL, "reasoning_effort": "low"}, "c", "p", S))
+    asyncio.run(runner.run_direct(MODEL, "c", "p", S))
+    assert seen[0]["reasoning_effort"] == "low" and "reasoning_effort" not in seen[1]

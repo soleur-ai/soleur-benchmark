@@ -39,7 +39,8 @@ def to_model(p: dict, entry: dict) -> dict:
     known = entry.get("in_eur") is not None
     return {"id": entry["id"], "label": f"{entry.get('label') or entry['id']} ({p['label']})", "provider": p["label"],
             "requires_env": p["key_env"], "api": "openai", "base_url": p["base_url"],
-            "api_key": _key(p), "max_tokens": p.get("max_tokens"),
+            "api_key": _key(p), "max_tokens": entry.get("max_tokens") or p.get("max_tokens"),
+            **({"reasoning_effort": entry["reasoning_effort"]} if entry.get("reasoning_effort") else {}),
             "price_in_per_mtok": _usd(entry.get("in_eur"), rate), "price_out_per_mtok": _usd(entry.get("out_eur"), rate),
             "price_unknown": not known, "user_added": True}
 

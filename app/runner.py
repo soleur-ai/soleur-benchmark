@@ -67,6 +67,8 @@ async def run_direct(model: dict, context: str, prompt: str, s: Settings, seed: 
         body["seed"] = seed
     if model.get("max_tokens"):  # API en ligne : sinon limite par défaut du serveur (réponses longues coupées)
         body["max_tokens"] = int(model["max_tokens"])
+    if model.get("reasoning_effort"):  # low | medium | high: less hidden reasoning (config/cloud-catalog.yaml)
+        body["reasoning_effort"] = model["reasoning_effort"]
     headers = {"Authorization": f"Bearer {model.get('api_key', '')}"}
     url = model["base_url"].rstrip("/") + "/chat/completions"
     parts: list[str] = []
