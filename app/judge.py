@@ -303,7 +303,9 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
             raise JudgeError(f"judge unreachable: {e}")
     if not text.strip():
         hint = " (it ran out of max_tokens, probably while reasoning)" if finish == "length" else ""
-        raise JudgeError("the judge returned an empty reply" + hint)
+        # The tokens were billed all the same (a judge that reasoned up to max_tokens): kept with the error.
+        raise JudgeError("the judge returned an empty reply" + hint, 502, usage.get("prompt_tokens"),
+                         usage.get("completion_tokens"))
     return text, usage.get("prompt_tokens"), usage.get("completion_tokens")
 
 
