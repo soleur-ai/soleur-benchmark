@@ -489,8 +489,13 @@ def test_judge_streamed_with_low_reasoning_and_errors_explained(env, monkeypatch
     CALLS.clear()
     assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 502 and len(CALLS) == 1
     REPLY.clear(); REPLY.update(text="", finish="length")
-    r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    rid2 = env["run"]()  # never graded: the failed grade is stored (a good grade is never erased)
+    r = c.post(f"/api/runs/{rid2}/judge", json={"judge": "glm-5.3"})
     assert r.status_code == 502 and "ran out of max_tokens" in r.json()["detail"]
+    g = env["db"].one("SELECT error, tokens_in, tokens_out, cost_usd FROM judgments WHERE run_id=? AND judge='glm-5.3'",
+                      (rid2,))
+    assert "ran out of max_tokens" in g["error"]
+    assert (g["tokens_in"], g["tokens_out"]) == (1000, 200) and g["cost_usd"] > 0  # paid, even without a grade
 
 
 def test_judge_phase_counted_in_campaign_progress_and_time_left(env):

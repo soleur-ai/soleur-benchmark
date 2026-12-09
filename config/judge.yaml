@@ -20,7 +20,10 @@
 #   price_*   : $ per million tokens (Scaleway € price × 1.15, like config/models.yaml)
 default: glm-5.3
 temperature: 0
-max_tokens: 8192
+# Longest reply asked for, hidden reasoning included (a ceiling: each grade pays only what it writes).
+# 8,192 was too short for DeepSeek on landing pages (09/12/2026): 7,756 tokens on one GLM page, then the limit
+# reached on another and no grade. Below the max_output of every judge.
+max_tokens: 16384
 # Seconds a judge may take for one answer (direct call). Separate from REQUEST_TIMEOUT (models under test):
 # a reasoning judge on Scaleway often needs 2 to 4 minutes.
 timeout: 900
