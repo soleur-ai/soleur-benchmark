@@ -541,6 +541,9 @@ window.I18N_FR = {
     "Criterion": "Critère",
     "Score /5": "Note /5",
     "Judge's reason": "Raison du juge",
+    "not scored": "non noté",
+    "No valid score in the judge's reply: this criterion was not verified":
+      "Aucune note valide dans la réponse du juge : ce critère n'a pas été vérifié",
     "all": "tous",
     "No harness": "Sans harnais",
     "Remove {0}": "Retirer {0}",
