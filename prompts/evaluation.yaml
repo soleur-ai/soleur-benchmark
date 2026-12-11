@@ -55,9 +55,11 @@ template: |
   {{criteria}}
 
   Reply ONLY with a JSON object, no other text:
-  {"scores": {"<criterion id>": <1-5 or null>, ...}, "issues": ["<criterion id>: <short reason>", ...], "verdict": "pass" | "partial" | "fail"}
+  {"scores": {"<criterion id>": <1-5 or null>, ...}, "issues": ["<criterion id>: <short reason>", ...]}
   The keys are the criterion ids written above (for example "instruction_following"), never their numbers.
-  "pass" = every score >= 4, "fail" = any score <= 2, otherwise "partial".
+  Give a score (or null) for EVERY criterion listed above: a criterion left out counts as not verified.
+  Do not add a verdict: the app computes it from your scores ("pass" = every score >= 4, "fail" = any score <= 2,
+  otherwise "partial").
 
 common_criteria:
   - id: instruction_following

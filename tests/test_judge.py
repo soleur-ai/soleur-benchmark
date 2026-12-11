@@ -277,10 +277,43 @@ def test_parse_reply_keeps_only_expected_scores():
     crit = [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}, {"id": "c"}]
     p = J.parse_reply('{"scores": {"a": 5, "b": 9, "c": "3", "x": 1}, "issues": ["b: bad", 4]}', crit)
     assert [s["score"] for s in p["scores"]] == [5, None, 3] and p["verdict"] == "partial"
-    assert p["issues"] == ["b: bad", "4"]
+    assert [s["missing"] for s in p["scores"]] == [False, True, False]  # 9 is invalid: b was not verified
+    assert p["issues"][:2] == ["b: bad", "4"] and "b: no valid score" in p["issues"][2]
     with pytest.raises(ValueError):
         J.parse_reply('{"scores": {"a": null}}', crit)
     assert J.verdict_of([4, 5]) == "pass" and J.verdict_of([3, 5]) == "partial" and J.verdict_of([1]) == "fail"
+    assert J.verdict_of([4, 5], missing=1) == "partial" and J.verdict_of([1, 5], missing=1) == "fail"
+
+
+def test_missing_or_invalid_score_never_gives_a_pass():
+    """SAE-55: a judge that forgets a criterion (or scores it 9 or "good") must not make the task pass."""
+    crit = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
+    forgot = J.parse_reply('{"scores": {"a": 5, "b": 4}, "issues": []}', crit)
+    assert forgot["verdict"] == "partial" and forgot["scores"][2]["missing"]
+    assert forgot["issues"] == ["c: no valid score in the judge's reply (not verified)"]
+    for bad in ('9', '0', '"good"', 'true', '4.5', '[4]'):
+        p = J.parse_reply('{"scores": {"a": 5, "b": 4, "c": %s}}' % bad, crit)
+        assert p["verdict"] == "partial" and p["scores"][2]["missing"], bad
+    # an explicit null = "does not apply" (allowed by the judge prompt): left out of the verdict, still a pass
+    na = J.parse_reply('{"scores": {"a": 5, "b": 4, "c": null}}', crit)
+    assert na["verdict"] == "pass" and not na["scores"][2]["missing"] and na["issues"] == []
+    # same rules when the judge keys the scores by criterion number (DeepSeek)
+    by_num = J.parse_reply('{"scores": {"1": 5, "2": 4}}', crit)
+    assert by_num["verdict"] == "partial" and by_num["scores"][2]["missing"]
+    assert J.parse_reply('{"scores": {"1": 5, "2": 4, "3": null}}', crit)["verdict"] == "pass"
+    # a low score still fails, missing criterion or not
+    assert J.parse_reply('{"scores": {"a": 2, "b": 5}}', crit)["verdict"] == "fail"
+
+
+def test_verdict_sent_by_the_judge_is_ignored_and_never_asked():
+    """SAE-55: the verdict is computed by the app from the scores; the judge prompt no longer asks for it."""
+    crit = [{"id": "a"}, {"id": "b"}]
+    p = J.parse_reply('{"scores": {"a": 2, "b": 5}, "issues": [], "verdict": "pass"}', crit)
+    assert p["verdict"] == "fail"
+    from app.config import load_evaluation
+    for spec in load_evaluation()["prompts"].values():
+        for prompt in (spec["judge_prompt"], spec["text_prompt"]):
+            assert '"verdict"' not in prompt and "Do not add a verdict" in prompt
 
 
 def test_harness_files_are_sent_and_long_answers_cut():
@@ -418,7 +451,7 @@ def test_grades_shared_with_the_team_and_cleaned_when_read_back(env):
             {"verdict": "pass", "judge": 5, "scores": [{"id": "a", "score": 9}, "x"], "issues": "no", "cost_usd": "1",
              "mode": "<b>", "criteria_version": "old"}]
     g, = J.clean_shared_judgments(evil, J.criteria_version(env["s"]))
-    assert g["judge"] == "5" and g["scores"] == [{"id": "a", "label": "a", "score": None}] and g["issues"] == []
+    assert g["judge"] == "5" and g["scores"] == [{"id": "a", "label": "a", "score": None, "missing": False}] and g["issues"] == []
     assert g["cost_usd"] is None and g["mode"] == "api" and not g["current"]
     assert J.clean_shared_judgments("garbage", None) == []
 
@@ -438,8 +471,9 @@ def test_scores_keyed_by_criterion_number_are_mapped_back():
     """DeepSeek sometimes answers {"1": 3, "2": 5...}: the numbers of the list in the judge prompt."""
     crit = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
     p = J.parse_reply('{"scores": {"1": 4, "2": 5, "9": 1}, "issues": ["2: weak", "9: other"]}', crit)
-    assert [x["score"] for x in p["scores"]] == [4, 5, None] and p["verdict"] == "pass"
-    assert p["issues"] == ["b: weak", "9: other"]
+    # criterion 3 got no score ("9" is not a criterion): not verified, so no pass (SAE-55)
+    assert [x["score"] for x in p["scores"]] == [4, 5, None] and p["verdict"] == "partial"
+    assert p["issues"][:2] == ["b: weak", "9: other"] and p["issues"][2].startswith("c: no valid score")
     p = J.parse_reply('{"scores": {"a": 2, "2": 5}}', crit)  # ids given: numbers ignored
     assert [x["score"] for x in p["scores"]] == [2, None, None]
 

@@ -600,7 +600,10 @@ export function judgmentView(g) {
       .map(
         s =>
           `<tr><td title="${esc(s.id)}">${esc(s.label)}</td>` +
-          `<td class="n ${s.score != null && s.score <= 2 ? "s-error" : ""}">${s.score ?? "–"}</td>` +
+          // missing = the judge gave no valid score: not verified, it blocks a "pass" (app/judge.py, parse_reply)
+          (s.missing
+            ? `<td class="n warn" title="${T("No valid score in the judge's reply: this criterion was not verified")}">${T("not scored")}</td>`
+            : `<td class="n ${s.score != null && s.score <= 2 ? "s-error" : ""}">${s.score ?? "–"}</td>`) +
           `<td>${esc((reasons[s.id] || []).join(" · "))}</td></tr>`
       )
       .join("") +

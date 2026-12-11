@@ -213,18 +213,22 @@ def _score(v) -> int | None:
     return None
 
 
-def verdict_of(scores: list[int]) -> str:
-    """Same rule as the judge prompt, computed by the app: pass = all >= 4, fail = any <= 2, otherwise partial."""
+def verdict_of(scores: list[int], missing: int = 0) -> str:
+    """Computed by the app, never asked to the judge: pass = all >= 4, fail = any <= 2, otherwise partial.
+    A criterion the judge did not score (missing or invalid score) was not verified, so it can never pass."""
     if not scores:
         return "n/a"
     if min(scores) <= 2:
         return "fail"
-    return "pass" if min(scores) >= 4 else "partial"
+    return "pass" if min(scores) >= 4 and not missing else "partial"
 
 
 def parse_reply(text: str, criteria: list[dict]) -> dict:
-    """Judge reply -> {scores: [{id, label, score}], issues: [...], verdict}. Raises ValueError if unusable.
-    The reply comes from a model: only the expected criteria are kept, scores outside 1-5 become null."""
+    """Judge reply -> {scores: [{id, label, score, missing}], issues: [...], verdict}. Raises ValueError if unusable.
+    The reply comes from a model: only the expected criteria are kept. An explicit null means "does not apply"
+    (allowed by the judge prompt) and is left out of the verdict. A missing or invalid score (absent key, 9,
+    "good"...) means the criterion was NOT verified: it is flagged, reported in issues, and blocks a "pass".
+    Any "verdict" the model still sends is ignored: the app computes it from the scores."""
     obj = _json_object(text)
     if obj is None:
         raise ValueError("the judge did not reply with a JSON object")
@@ -235,8 +239,12 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
     if by_number:
         raw = {criteria[int(k) - 1]["id"]: v for k, v in raw.items()
                if str(k).strip().isdigit() and 1 <= int(k) <= len(criteria)}
-    scores = [{"id": c["id"], "label": str(c.get("label") or c["id"]), "score": _score(raw.get(c["id"]))}
-              for c in criteria]
+    scores = []
+    for c in criteria:
+        value = _score(raw.get(c["id"]))
+        not_applicable = c["id"] in raw and raw[c["id"]] is None
+        scores.append({"id": c["id"], "label": str(c.get("label") or c["id"]), "score": value,
+                       "missing": value is None and not not_applicable})
     given = [x["score"] for x in scores if x["score"] is not None]
     if not given:
         raise ValueError("the judge's reply has no usable score")
@@ -244,7 +252,9 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
     if by_number:  # "3: reason" -> "<id of criterion 3>: reason", so the reason shows next to its criterion
         issues = [re.sub(r"^\s*(\d+)\s*:", lambda m: f"{criteria[int(m.group(1)) - 1]['id']}:"
                          if 1 <= int(m.group(1)) <= len(criteria) else m.group(0), i) for i in issues]
-    return {"scores": scores, "issues": issues, "verdict": verdict_of(given)}
+    missing = [x["id"] for x in scores if x["missing"]]
+    issues += [f"{cid}: no valid score in the judge's reply (not verified)" for cid in missing]
+    return {"scores": scores, "issues": issues, "verdict": verdict_of(given, len(missing))}
 
 
 # ---------- Calling the judge ----------
@@ -522,7 +532,7 @@ def clean_shared_judgments(raw, current_version: str | None) -> list[dict]:
         if not isinstance(g, dict) or g.get("verdict") not in VERDICTS:
             continue
         scores = [{"id": str(x.get("id", ""))[:80], "label": str(x.get("label") or x.get("id", ""))[:200],
-                   "score": _score(x.get("score"))}
+                   "score": _score(x.get("score")), "missing": x.get("missing") is True}
                   for x in (g.get("scores") if isinstance(g.get("scores"), list) else []) if isinstance(x, dict)][:50]
         issues = [str(i)[:500] for i in (g.get("issues") if isinstance(g.get("issues"), list) else [])][:50]
         cv = g.get("criteria_version") if isinstance(g.get("criteria_version"), str) else None
