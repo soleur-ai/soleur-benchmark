@@ -316,6 +316,19 @@ def test_verdict_sent_by_the_judge_is_ignored_and_never_asked():
             assert '"verdict"' not in prompt and "Do not add a verdict" in prompt
 
 
+def test_judge_lists_issues_before_scoring():
+    """Jean's review (SAE-45): a model writes in order, so the issues must come before the scores in the JSON it
+    returns; otherwise it commits to a number first and rationalizes it afterwards."""
+    from app.config import load_evaluation
+    for spec in load_evaluation()["prompts"].values():
+        for prompt in (spec["judge_prompt"], spec["text_prompt"]):
+            schema = next(line for line in prompt.splitlines() if line.lstrip().startswith('{"'))
+            assert schema.index('"issues"') < schema.index('"scores"'), schema
+    # the order of the keys in the reply does not matter to the parser
+    p = J.parse_reply('{"issues": ["b: weak"], "scores": {"a": 5, "b": 3}}', [{"id": "a"}, {"id": "b"}])
+    assert p["verdict"] == "partial" and p["issues"] == ["b: weak"]
+
+
 def test_harness_files_are_sent_and_long_answers_cut():
     text, cut = J.answer_text({"response": "done", "files_json": json.dumps({"files": {"index.html": "<h1>Hi</h1>"}})})
     assert "index.html ---\n<h1>Hi</h1>" in text and not cut
