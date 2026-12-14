@@ -227,7 +227,7 @@ def judge_criteria():
         spec = ev.get(p["id"])
         if spec:
             prompts.append({"id": p["id"], "title": p.get("title", p["id"]), "domain": p["domain"],
-                            "harness": spec["harness"], "tools": spec["tools"],
+                            "harness": spec["harness"], "tools": spec["tools"], "spellcheck": spec["spellcheck"],
                             "criteria": [{k: c.get(k) for k in ("id", "label", "description")}
                                          for c in spec["criteria"] if c.get("scope") == "specific"]})
     return {"common": [{k: c.get(k) for k in ("id", "label", "description")} for c in _common_criteria()],

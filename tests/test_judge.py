@@ -612,3 +612,51 @@ def test_failed_harness_grade_keeps_the_tokens_it_paid(env, monkeypatch):
     row = env["db"].one("SELECT * FROM judgments WHERE run_id=?", (rid,))
     assert "code de sortie 130" in row["error"] and (row["tokens_in"], row["llm_calls"]) == (12000, 1)
     assert row["cost_usd"] > 0
+
+
+# ---------- Spell check run by the app (SAE-65) ----------
+LT_REPLY = {}
+
+
+@fake.post("/v2/check")
+async def languagetool(req: Request):
+    LT_REPLY["form"] = (await req.body()).decode()
+    if LT_REPLY.get("down"):
+        return PlainTextResponse("busy", status_code=429)
+    return {"language": {"name": "French", "detectedLanguage": {"name": "French"}},
+            "matches": [{"message": "Faute d'orthographe possible", "rule": {"id": "FR_SPELLING"},
+                         "context": {"text": "Nous vous remercions pour votre mesage", "offset": 32, "length": 6},
+                         "replacements": [{"value": "message"}]},
+                        {"message": "ignored", "rule": {"id": "WHITESPACE_RULE"},
+                         "context": {"text": "a  b", "offset": 1, "length": 2}, "replacements": []}]}
+
+
+def test_spell_check_run_by_the_app_and_given_to_the_judge(env, monkeypatch):
+    port = env["s"].config_dir.joinpath("models.yaml").read_text().split("127.0.0.1:")[1].split("/")[0]
+    monkeypatch.setenv("LANGUAGETOOL_URL", f"http://127.0.0.1:{port}/v2/check")
+    LT_REPLY.clear()
+    c, rid = env["c"], env["run"](response="Nous vous remercions pour votre mesage. ```code ici``` http://x.io")
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    sent = CALLS[-1]["messages"][0]["content"]
+    assert "Spell and grammar check made by the app" in sent and "found 1 possible problem(s)" in sent
+    assert '"mesage": Faute d\'orthographe possible (suggestion: message)' in sent
+    assert "ignored" not in sent  # a rule about whitespace is not a language problem
+    assert "code ici" not in LT_REPLY["form"] and "x.io" not in LT_REPLY["form"]  # code and addresses never sent
+    # the service is down: the judge still grades, and is told the check did not run
+    LT_REPLY["down"] = True
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    assert "The spell check could not run" in CALLS[-1]["messages"][0]["content"]
+    # no URL: no call and no section of the report
+    monkeypatch.setenv("LANGUAGETOOL_URL", "")
+    LT_REPLY.clear()
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    assert "form" not in LT_REPLY
+
+
+def test_only_prompts_that_list_the_spell_check_run_it():
+    from app.config import load_evaluation
+    ev = load_evaluation()["prompts"]
+    assert {p for p, s in ev.items() if s["spellcheck"]} == {
+        "mkt-email-subjects", "legal-rgpd", "prod-pestel", "sales-sequence", "support-ticket", "support-faq",
+        "support-prospect"}
+    assert "{{inspection}}" in ev["support-ticket"]["text_prompt"] and "{{inspection}}" not in ev["ops-access"]["text_prompt"]

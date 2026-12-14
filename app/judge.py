@@ -30,7 +30,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from .config import Settings, _load_yaml, load_evaluation, load_harnesses, load_prompts
-from . import code_inspect
+from . import code_inspect, spellcheck
 from .db import DB
 from .harness_install import find_bin
 from .runner import UsageCollector, cost_usd, run_cli
@@ -79,6 +79,8 @@ def load_judges(s: Settings) -> dict:
     default = cfg.get("default") if cfg.get("default") in ids else (ids[0] if ids else None)
     return {"default": default, "temperature": float(cfg.get("temperature", 0)),
             "max_tokens": int(cfg.get("max_tokens", 8192)), "timeout": float(cfg.get("timeout", 900)),
+            "languagetool_url": (os.environ.get("LANGUAGETOOL_URL") if "LANGUAGETOOL_URL" in os.environ
+                                 else str(cfg.get("languagetool_url") or "")).strip(),
             "judges": judges}
 
 
@@ -437,6 +439,8 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
                                                      run, previous)
                 except Exception as e:  # noqa: BLE001 — a page the parser chokes on: graded from the code alone
                     report = f"The app could not inspect the page ({e.__class__.__name__}): judge from the code."
+            if spec.get("spellcheck"):  # listed as a tool of the judge: the app runs it and shows the matches
+                report = await spellcheck.check(answer, cfg["languagetool_url"])
             text, t_in, t_out = await call_api(
                 judge, fill(spec["text_prompt"], prompts["context"], task, answer, report), cfg, cfg["timeout"])
             steps = None

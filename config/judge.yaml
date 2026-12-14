@@ -24,6 +24,11 @@ temperature: 0
 # 8,192 was too short for DeepSeek on landing pages (09/12/2026): 7,756 tokens on one GLM page, then the limit
 # reached on another and no grade. Below the max_output of every judge.
 max_tokens: 16384
+# Spell and grammar check run by the app before the judge, for the prompts with `spellcheck: true`
+# (prompts/evaluation.yaml, app/spellcheck.py). The public LanguageTool API is free without a key, but the text of the
+# answer (fictitious benchmark content) is sent to that server: set your own server here, or nothing to disable it.
+# The LANGUAGETOOL_URL variable (.env) overrides it; the automated tests set it to nothing.
+languagetool_url: https://api.languagetool.org/v2/check
 # Seconds a judge may take for one answer (direct call). Separate from REQUEST_TIMEOUT (models under test):
 # a reasoning judge on Scaleway often needs 2 to 4 minutes.
 timeout: 900

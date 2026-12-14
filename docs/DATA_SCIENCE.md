@@ -101,6 +101,18 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   the code and the report, not from screenshots. Whether a flyer really fits on one page is estimated from the code.
   SQLite is not PostgreSQL: an error may come from a PostgreSQL-only feature (the report says so to the judge).
 
+### Spell check run by the app (SAE-65)
+- **Question:** the prompts listed "spell-check with LanguageTool" as a tool of the judge, but a judge called without a
+  harness cannot call anything: the line was never run, and `language_quality` rested on the impression of a model.
+- **Method:** for a prompt with `spellcheck: true` (7 of them), the app sends the prose of the answer (code blocks
+  and addresses removed, 20,000 characters at most) to LanguageTool (`app/spellcheck.py`, `language=auto`), drops the
+  rules about layout (whitespace, quotes, capital after a list marker), and puts the first 15 matches in the judge
+  prompt, with the detected language. The URL is `languagetool_url` in `config/judge.yaml` (or `LANGUAGETOOL_URL`).
+- **Limits:** LanguageTool flags proper nouns, company words and quoted examples (the judge is told). The public API
+  receives the text of the answer (a fictitious company): use your own server or no URL to send nothing. A service that
+  is down or over its limit (about 20 requests a minute) never blocks a grade: the judge is told the check did not run.
+  The web search and "recompute with a script" lines of the other prompts are still not run outside a harness.
+
 ## Ideas to develop
 - Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.
 - Fit `SHRINK_PROMPTS` from the data (variance between models vs variance within a model).

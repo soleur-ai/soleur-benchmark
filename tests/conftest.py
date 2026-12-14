@@ -12,6 +12,7 @@ import tempfile
 _DATA = tempfile.mkdtemp(prefix="soleur-tests-data-")
 os.environ["DATA_DIR"] = _DATA
 os.environ["AUTO_SHARE"] = "0"
+os.environ["LANGUAGETOOL_URL"] = ""  # no test calls the public spell checker
 
 
 def pytest_sessionfinish(session, exitstatus):
