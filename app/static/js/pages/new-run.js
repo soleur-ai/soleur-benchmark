@@ -101,10 +101,29 @@ const promptRow = p =>
           ? ` <span class="chain-mark" title="${T("Uses the answer to another prompt")}">${T("chained")}</span>`
           : "") +
         `</span>`,
-      `<span class="tag">${esc(DOMAIN[p.domain] || p.domain)}</span>`,
+      `<span class="dim">${esc(p.technique || "–")}</span>`,
       `<span class="num" data-checks="${esc(p.id)}">–</span>`,
     ],
   });
+// Prompts grouped by department, in benchmark order (as in the Benchmark tab). The box of a department row ticks or
+// unticks all its prompts.
+function renderPrompts() {
+  const ps = state.cat.prompts,
+    depts = [...new Set(ps.map(p => p.domain))];
+  $("#prompts").innerHTML = depts
+    .map(d => {
+      const name = DOMAIN[d] || d,
+        rows = ps.filter(p => p.domain === d);
+      return (
+        `<label class="tr grp"><input class="cb" type="checkbox" name="pdept" value="${esc(d)}" ` +
+        `aria-label="${esc(T`Select every ${name} prompt`)}"><span>${esc(name)}</span><span></span>` +
+        `<span class="num">${rows.length}</span></label>` +
+        rows.map(promptRow).join("")
+      );
+    })
+    .join("");
+}
+const deptInputs = d => promptInputs().filter(x => (state.cat.prompts.find(p => p.id === x.value) || {}).domain === d);
 
 export function renderModels() {
   const keep = $$("input[name=m]").length ? new Set(sel("m")) : null; // keep the user's choice when the list is redrawn
@@ -265,6 +284,7 @@ export function plan() {
   });
   syncAll($("#all-m"), localModelInputs());
   syncAll($("#all-p"), promptInputs());
+  $$("#prompts input[name=pdept]").forEach(b => syncAll(b, deptInputs(b.value)));
   const pl = (x, w, ws) => `${x} ${x === 1 ? w : ws}`;
   $("#plan-n").textContent = n.toLocaleString("en-US");
   $("#plan-unit").textContent = n === 1 ? T("run") : T("runs");
@@ -504,7 +524,7 @@ export function initNewRun() {
   renderModels();
   modelsWarn();
   renderHarnesses();
-  $("#prompts").innerHTML = state.cat.prompts.map(promptRow).join("");
+  renderPrompts();
   // Any manual change: the preset no longer matches exactly, so it is shown as not selected anymore.
   $("#tab-new").addEventListener("change", e => {
     if (e.target.matches("input")) $$("#presets [data-preset]").forEach(b => b.setAttribute("aria-pressed", "false"));
@@ -517,6 +537,10 @@ export function initNewRun() {
   plan();
   // Chained prompt: it needs the answer to its previous prompt, so ticking it also ticks the previous one.
   $("#prompts").addEventListener("change", e => {
+    if (e.target.name === "pdept") {
+      deptInputs(e.target.value).forEach(x => (x.checked = e.target.checked));
+      return; // plan() and validate() run on the same change event (listener on the body)
+    }
     const p = e.target.checked && state.cat.prompts.find(x => x.id === e.target.value && x.depends_on);
     const box = p && promptInputs().find(x => x.value === p.depends_on);
     if (box && !box.checked) {

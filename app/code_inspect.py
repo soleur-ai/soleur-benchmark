@@ -206,13 +206,25 @@ def _short(text: str, n: int = 200) -> str:
     return text if len(text) <= n else text[:n - 1] + "…"
 
 
+def _sql_of(run: dict) -> str:
+    """The SQL of an answer: its .sql files, else the code blocks of its text, else the whole text."""
+    sql_files = [v for k, v in _files(run).items() if k.endswith(".sql")]
+    text = "\n".join(sql_files) if sql_files else run.get("response") or ""
+    blocks = re.findall(r"```(?:sql)?[^\n]*\n(.*?)```", text, re.S | re.I)
+    return "\n".join(blocks) if blocks else text
+
+
 # ---------- Entry point ----------
 def inspection(kind: str, run: dict, previous: dict | None) -> str:
     """The report given to the judge for one answer. kind = `inspect` in prompts/evaluation.yaml: page, compare and
     print are HTML pages (app/page_inspect.py), sql, shell and ci are code."""
     if kind == "sql":
-        sql_files = [v for k, v in _files(run).items() if k.endswith(".sql")]
-        return sql_report("\n".join(sql_files) if sql_files else run.get("response") or "")
+        return sql_report(_sql_of(run))
+    if kind == "sql_seed":  # inserts of a chained step: run after the schema written at the previous step
+        if previous is None:
+            return "The schema of the previous step was not found: the inserts are run alone.\n" + sql_report(_sql_of(run))
+        return ("The schema of the previous step (the task) is run first, then the inserts of this answer.\n"
+                + sql_report(_sql_of(previous) + "\n" + _sql_of(run)))
     if kind == "shell":
         return shell_report(run)
     if kind == "ci":

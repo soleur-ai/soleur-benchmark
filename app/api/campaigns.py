@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from .. import machine as machine_info
-from ..config import load_prompts
+from ..config import campaign_current, load_prompts
 from ..judge import criteria_version, get_judge, judge_ready, shared_judgments
 from ..state import current_machine, db, manager, settings
 from .common import STALE_HARNESS_SQL, parse_files
@@ -51,13 +51,15 @@ async def create_campaign(c: CampaignIn):
     return {"id": cid}
 
 
-def _campaign_summary(row: dict, jctx: dict | None = None) -> dict:
+def _campaign_summary(row: dict, jctx: dict | None = None, pset: dict | None = None) -> dict:
     counts = db.query("SELECT status, COUNT(*) AS n FROM runs WHERE campaign_id=? GROUP BY status", (row["id"],))
     mj = row.get("machine_json")
     row = {k: v for k, v in row.items() if k not in ("config_json", "machine_json")}
     row["machine"] = machine_info.label(json.loads(mj)) if mj else None
     row["config"] = json.loads(db.one("SELECT config_json FROM campaigns WHERE id=?", (row["id"],))["config_json"])
     row["counts"] = {c["status"]: c["n"] for c in counts}
+    # False = a prompt of the campaign changed since (or was removed): archived automatically in History
+    row["prompts_current"] = campaign_current(pset or load_prompts(settings), row)
     row["stale_runs"] = db.one(f"SELECT COUNT(*) AS n FROM runs WHERE campaign_id=? AND {STALE_HARNESS_SQL}", (row["id"],))["n"]
     row["total"] = sum(row["counts"].values())
     chk = db.one("SELECT SUM(passed = 1) AS passed, SUM(passed IS NOT NULL) AS checked FROM runs WHERE campaign_id=?", (row["id"],))
@@ -71,7 +73,8 @@ def _campaign_summary(row: dict, jctx: dict | None = None) -> dict:
 def list_campaigns():
     rows = db.query("SELECT * FROM campaigns ORDER BY id DESC")
     jctx = manager.judge_context() if any('"judge": "' in (r["config_json"] or "") for r in rows) else None
-    return [_campaign_summary(r, jctx) for r in rows]
+    pset = load_prompts(settings)
+    return [_campaign_summary(r, jctx, pset) for r in rows]
 
 
 @router.get("/api/campaigns/{cid}")

@@ -9,7 +9,7 @@ from fastapi import APIRouter
 
 from .. import machine as machine_info
 from .. import model_summary, strengths
-from ..config import load_evaluation, load_prompts
+from ..config import effective_version, load_evaluation, load_prompts
 from ..judge import good_judgments, grade_score
 from ..share import pc_name
 from ..state import db, machine_cache, settings, share
@@ -28,10 +28,13 @@ COMPARE_COLS = ("model", "harness", "prompt_id", "domain", "repetition", "num_ct
 
 def _compare_runs(with_text: bool = False) -> list[dict]:
     """Essais réussis de ce PC et de l'équipe, au même format. Une campagne de ce PC déjà partagée n'est comptée
-    qu'une fois. Groupe comparable = même version du benchmark et même fenêtre de contexte."""
+    qu'une fois. Groupe comparable = même version du benchmark et même fenêtre de contexte.
+    version = effective_version: an answer to a prompt unchanged since its campaign counts as current."""
     me = pc_name()
     out, shared = [], set()
-    camps = {c["id"]: c for c in db.query("SELECT id, name, prompts_version, machine_json, share_file, created_at FROM campaigns")}
+    pset = load_prompts(settings)
+    camps = {c["id"]: c for c in db.query("SELECT id, name, prompts_version, config_json, machine_json, share_file, created_at "
+                                          "FROM campaigns")}
     cur = machine_cache or None
     grades = good_judgments(db, settings)
     for r in db.query("SELECT * FROM runs WHERE status='success'"):
@@ -39,7 +42,8 @@ def _compare_runs(with_text: bool = False) -> list[dict]:
         if not c:
             continue
         mach = json.loads(c["machine_json"]) if c["machine_json"] else cur
-        out.append(_compare_row({**r, "judgments": grades.get(r["id"], [])}, me, None, c["name"], c["prompts_version"],
+        out.append(_compare_row({**r, "judgments": grades.get(r["id"], [])}, me, None, c["name"],
+                                effective_version(pset, c, r["prompt_id"]),
                                 mach, with_text, c["created_at"], f"{me}#{c['id']}",
                                 Path(c["share_file"]).name if c["share_file"] else f"pc:{me}:{c['id']}"))
     for c in camps.values():
@@ -50,7 +54,8 @@ def _compare_runs(with_text: bool = False) -> list[dict]:
             continue
         camp = fl.get("campaign") if isinstance(fl.get("campaign"), dict) else {}
         for r in (x for x in fl.get("runs") or [] if isinstance(x, dict)):
-            out.append(_compare_row(r, fl.get("pc", "?"), fl.get("author"), camp.get("name"), camp.get("prompts_version"),
+            out.append(_compare_row(r, fl.get("pc", "?"), fl.get("author"), camp.get("name"),
+                                    effective_version(pset, camp, str(r.get("prompt_id"))),
                                     fl.get("machine"), with_text, camp.get("created_at"), fl["file"], fl["file"]))
     return out
 
@@ -100,7 +105,9 @@ def _failure_runs() -> list[dict]:
     """Essais en échec de ce PC et de l'équipe (clé « failures » des fichiers partagés), avec leur cause."""
     me = pc_name()
     out, shared = [], set()
-    camps = {c["id"]: c for c in db.query("SELECT id, prompts_version, machine_json, share_file, created_at FROM campaigns")}
+    pset = load_prompts(settings)
+    camps = {c["id"]: c for c in db.query("SELECT id, prompts_version, config_json, machine_json, share_file, created_at "
+                                          "FROM campaigns")}
     for c in camps.values():
         if c["share_file"]:
             shared.add(Path(c["share_file"]).name)
@@ -117,7 +124,7 @@ def _failure_runs() -> list[dict]:
     for r in db.query("SELECT * FROM runs WHERE status='error'"):
         c = camps.get(r["campaign_id"])
         if c:
-            out.append(row(r, me, None, c["prompts_version"],
+            out.append(row(r, me, None, effective_version(pset, c, r["prompt_id"]),
                            json.loads(c["machine_json"]) if c["machine_json"] else machine_cache, c["created_at"]))
     for fl in share.files():
         if fl["file"] in shared:
@@ -127,7 +134,7 @@ def _failure_runs() -> list[dict]:
             if all(isinstance(r.get(k), str) for k in ("model", "harness", "prompt_id")):
                 r = {**r, "domain": str(r.get("domain") or ""), "error": str(r.get("error") or "")[:1500],
                      **{k: r.get(k) if isinstance(r.get(k), (int, float)) else None for k in ("repetition", "num_ctx", "attempts")}}
-                out.append(row(r, str(fl.get("pc") or "?"), fl.get("author"), camp.get("prompts_version"),
+                out.append(row(r, str(fl.get("pc") or "?"), fl.get("author"), effective_version(pset, camp, r["prompt_id"]),
                                fl.get("machine"), camp.get("created_at")))
     return out
 

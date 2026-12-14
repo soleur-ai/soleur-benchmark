@@ -306,7 +306,7 @@ def test_harness_uses_derived_context_model(client):
 def test_benchmark_endpoint(client):
     b = client.get("/api/benchmark").json()
     assert b["version"] == client.get("/api/catalog").json()["prompts_version"]
-    assert "DoctoAnimo" in b["context"] and len(b["prompts"]) == 26
+    assert "DoctoAnimo" in b["context"] and len(b["prompts"]) == 44
     sup = next(x for x in b["prompts"] if x["id"] == "support-ticket")
     assert "Dr Martin" in sup["prompt"] and {"max_words": 150} in sup["checks"]
     assert {"min_bullets": 6} in next(x for x in b["prompts"] if x["id"] == "legal-rgpd")["checks"]
@@ -321,7 +321,9 @@ def test_benchmark_endpoint(client):
         if x["depends_on"]:
             parent = next(p for p in b["prompts"] if p["id"] == x["depends_on"])
             assert ids.index(parent["id"]) < ids.index(x["id"]) and parent["domain"] == x["domain"]
-    assert {x["id"] for x in b["prompts"] if x["depends_on"]} == {"eng-tailwind", "mkt-flyer", "legal-terms", "ops-cicd"}
+    assert {x["id"] for x in b["prompts"] if x["depends_on"]} == {
+        "eng-tailwind", "mkt-flyer", "legal-terms", "ops-cicd",
+        "eng-landing-chain-2", "eng-landing-chain-3", "eng-sql-chain-2", "eng-sql-chain-3"}
     # every benchmark prompt has a stored judge prompt with many criteria and the run-time placeholders
     for x in b["prompts"]:
         assert len(x["judge_criteria"]) >= 6, x["id"]

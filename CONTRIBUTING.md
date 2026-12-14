@@ -28,7 +28,7 @@ HTML, CSS and JavaScript are read on every page load.
 | `app/campaigns.py`, `app/stats.py`, `app/checks.py` | Campaigns, statistics, automatic checks |
 | `app/share.py` | Sharing of results on the `resultats` branch |
 | `config/*.yaml` | Models, harnesses, catalogs, criteria, presets |
-| `prompts/` | DoctoAnimo context + benchmark prompts (**changing them changes the benchmark version**) |
+| `prompts/` | DoctoAnimo context + benchmark prompts (**editing a prompt changes its version**: its older answers are no longer compared; adding one changes nothing) |
 | `data/` | Local SQLite database, logs, worktree of the `resultats` branch (never committed) |
 | `docs/DESIGN.md` | The design system and its rules |
 | `docs/DATA_SCIENCE.md` | Every calculation (gaps, tags, adjusted score…): method, limits, code. Add yours there |

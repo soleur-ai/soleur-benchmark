@@ -6,6 +6,9 @@
 # 01/12/2026: new set of 26 prompts by department, each written with a prompting technique
 # (zero-shot, few-shot, chain-of-thought, tree of thoughts, generate knowledge, self-consistency, prompt chaining).
 # The 9 former prompts keep their id but use the improved text.
+# 14/12/2026: + 18 prompts (eng-landing-*, eng-sql-*): the landing page and the SQL database written with each of the
+# 7 techniques. Each prompt has its own version (app/prompt_versions.py): adding or editing a prompt does not make
+# the answers to the other prompts out of date.
 #
 # Fields of a prompt:
 #   id, domain, title, prompt, checks (below), harness_checks (optional)
@@ -104,6 +107,272 @@ prompts:
     checks:
       - contains_all: ["import csv", "excess_cents", "def test_"]
       - regex: '```[\s\S]*```[\s\S]*```[\s\S]*```'   # two code blocks
+
+  # ------------------------------------------- Engineering: one task, every prompting technique
+  # 14/12/2026: the landing page and the SQL database, each written with the 7 techniques, to compare the techniques
+  # on the same task (same model, same harness). Page texts in French on purpose: the team's original prompts asked
+  # for a French page. Not included: the "multi-run" variant of self-consistency (3 zero-shot answers merged), the
+  # app chains one previous answer only.
+  - id: eng-landing-zs
+    domain: engineering
+    title: "Landing page: zero-shot"
+    technique: Zero-shot
+    prompt: |
+      Build the DoctoAnimo landing page for individual pet owners. Sections: header, hero, how it works (3 steps), consultation modes (video, audio call, message), reassurance (licensed veterinarians, GDPR, HDS), pricing (€2.90 fee per booking, price of the medical service set by the veterinarian), FAQ (4 questions), footer. A single HTML file with inline CSS and JS, responsive, colors #1F3F6E and #4A86C5, page texts in French, no invented figure or testimonial, code comments in English.
+      Output: only the complete HTML code.
+    checks:
+      - landing_html: true
+
+  - id: eng-landing-fs
+    domain: engineering
+    title: "Landing page: few-shot"
+    technique: Few-shot
+    prompt: |
+      Build the DoctoAnimo landing page for individual pet owners. Sections: header, hero, how it works (3 steps), consultation modes, reassurance, pricing (€2.90 per booking), FAQ (4 questions), footer. A single HTML file with inline CSS and JS, responsive, #1F3F6E and #4A86C5, page texts in French, no invented figure, comments in English.
+      Strictly imitate these examples.
+      HTML example (semantic, BEM naming, accessibility): <section class="reassurance" aria-labelledby="t-reassurance"><h2 id="t-reassurance">Une consultation en confiance</h2><ul class="cards"><li class="card"><h3 class="card__title">Vétérinaires diplômés</h3><p class="card__text">Chaque consultation est assurée par un vétérinaire diplômé.</p></li></ul></section>
+      CSS example (variables, no hard-coded values): :root{--navy:#1F3F6E;--blue:#4A86C5;--radius:12px} .card{border:1px solid var(--blue);border-radius:var(--radius);padding:1.25rem}
+      Tone example: title « Un vétérinaire à portée de clic »; button « Réserver une consultation ». Short sentences, formal "vous", no jargon.
+      Output: only the complete HTML code.
+    checks:
+      - landing_html: true
+      - regex: '--navy|var\(--'
+
+  - id: eng-landing-cot
+    domain: engineering
+    title: "Landing page: chain-of-thought"
+    technique: Chain-of-thought
+    prompt: |
+      Build the DoctoAnimo landing page for individual pet owners. Sections: header, hero, how it works (3 steps), consultation modes (video, audio call, message), reassurance (licensed veterinarians, GDPR, HDS), pricing (€2.90 per booking), FAQ (4 questions), footer. A single HTML file with inline CSS and JS, responsive, #1F3F6E and #4A86C5, page texts in French, no invented figure, comments in English.
+      Reason step by step before coding: (1) conversion goal and visitor journey; (2) order and visual hierarchy of the sections for an audience of all ages; (3) responsive strategy (mobile first, breakpoints); (4) accessibility points (contrast, keyboard, sizes); (5) JS components needed. Then code, applying this reasoning.
+      Output: a "Reasoning" block of 120 words maximum, then the complete HTML code.
+    checks:
+      - landing_html: true
+      - regex: 'reasoning|raisonnement'
+
+  - id: eng-landing-chain-1
+    domain: engineering
+    title: "Landing page: prompt chaining, step 1 (structure and texts)"
+    technique: Prompt chaining
+    prompt: |
+      Write the structure and the texts of the DoctoAnimo landing page for individual pet owners: header, hero, how it works (3 steps), consultation modes (video, audio call, message), reassurance (licensed veterinarians, GDPR, HDS), pricing (€2.90 per booking, price of the medical service set by the veterinarian), FAQ (4 questions), footer. Texts in French, short sentences, formal "vous", no invented figure or testimonial, a reminder that a life-threatening emergency → clinic.
+      Output: only a JSON array of objects with the keys "section", "title", "text", "cta".
+    checks:
+      - json_valid: true
+      - json_objects_keys: [section, title, text, cta]
+      - regex: '2[.,]90'
+
+  - id: eng-landing-chain-2
+    domain: engineering
+    title: "Landing page: prompt chaining, step 2 (HTML and CSS)"
+    technique: Prompt chaining
+    depends_on: eng-landing-chain-1
+    prompt: |
+      Here are the validated structure and texts:
+      {{previous_output}}
+      Code the HTML and the CSS of the page from these texts, without changing them. A single file, inline CSS, no JS, responsive mobile first, #1F3F6E and #4A86C5, AA contrast, semantic HTML, comments in English.
+      Output: only the complete HTML code.
+    checks:
+      - contains_all: ["<html", "<style", "@media", "#1F3F6E", "#4A86C5"]
+      - regex: '^(?![\s\S]*<script)'   # no JS at this step
+
+  - id: eng-landing-chain-3
+    domain: engineering
+    title: "Landing page: prompt chaining, step 3 (JS and review)"
+    technique: Prompt chaining
+    depends_on: eng-landing-chain-2
+    prompt: |
+      Here is the page:
+      {{previous_output}}
+      Add the inline JS: mobile menu, accessible FAQ accordion (aria-expanded, keyboard), smooth scrolling. Along the way, fix any accessibility or responsive defect you spot, without changing the texts.
+      Output: only the final complete HTML file, with, as a final comment, the list of the fixes made.
+    checks:
+      - landing_html: true
+      - contains_all: ["aria-expanded"]
+
+  - id: eng-landing-sc
+    domain: engineering
+    title: "Landing page: self-consistency"
+    technique: Self-consistency
+    prompt: |
+      Build the DoctoAnimo landing page for individual pet owners. Sections: header, hero, how it works (3 steps), consultation modes, reassurance, pricing (€2.90 per booking), FAQ (4 questions), footer. A single HTML file with inline CSS and JS, responsive, #1F3F6E and #4A86C5, page texts in French, no invented figure, comments in English.
+      Method: mentally design 3 independent versions that differ in the hero approach (A: centered, B: two columns, C: full screen). Score them from 1 to 5 on: mobile readability, clarity of the call to action, accessibility, code simplicity. Keep only the structure and design choices found in at least 2 versions; settle disagreements by total score.
+      Output: a table (version | score /20 | choices kept), then the complete HTML code of the final version.
+    checks:
+      - landing_html: true
+      - min_table_rows: 3
+
+  - id: eng-landing-gk
+    domain: engineering
+    title: "Landing page: generate knowledge"
+    technique: Generate knowledge
+    prompt: |
+      Step 1: list 8 reliable best practices for the landing page of a consumer online health service (WCAG accessibility, readability for all ages, performance, reassurance, forms, GDPR and cookie notices, basic SEO, call to action). For each one: one sentence + how it applies to DoctoAnimo. If you are not sure of a practice, do not list it.
+      Step 2: relying only on these 8 practices, build the DoctoAnimo landing page: header, hero, how it works (3 steps), consultation modes, reassurance, pricing (€2.90 per booking), FAQ (4 questions), footer. A single HTML file with inline CSS and JS, responsive, #1F3F6E and #4A86C5, page texts in French, no invented figure, comments in English.
+      Output: the list of the 8 practices (8 lines), then the complete HTML code.
+    checks:
+      - landing_html: true
+      - min_bullets: 8
+
+  - id: eng-landing-tot
+    domain: engineering
+    title: "Landing page: tree of thoughts"
+    technique: Tree of thoughts
+    prompt: |
+      Design the DoctoAnimo landing page for individual pet owners (mandatory sections, free order: header, hero, how it works, consultation modes, reassurance, pricing at €2.90 per booking, FAQ of 4 questions, footer).
+      Step 1: propose 3 branches of conversion approach: A: the 3-step journey right in the hero; B: reassurance (veterinarians, HDS, GDPR) first; C: pricing transparency first. Step 2: for each branch, give the order of the sections and the 2 main risks, then score from 1 to 5: trust, clarity, conversion, ease of implementation. Step 3: eliminate the branches under 12/20, develop the best one (or merge two branches) and check it against its risks.
+      Constraints: a single HTML file with inline CSS and JS, responsive, #1F3F6E and #4A86C5, page texts in French, no invented figure, comments in English.
+      Output: evaluation table (3 rows), then the complete HTML code.
+    checks:
+      - landing_html: true
+      - min_table_rows: 3
+
+  - id: eng-sql-zs
+    domain: engineering
+    title: "SQL database: zero-shot"
+    technique: Zero-shot
+    prompt: |
+      Design the PostgreSQL database of DoctoAnimo: pet owners, pets, clinics, veterinarians, subscriptions, teleconsultations, messages, health records, payments, GDPR consents. Amounts in cents (subscription €59 excl. VAT/month, service fee €2.90, 0% commission on the medical service). Add a test dataset: at least 3 clinics, 5 veterinarians, 10 pet owners, 15 pets, 20 consultations. Fictitious data, SQL comments in English.
+      Output: creation script, test dataset, then design choices in 300 words maximum.
+    checks:
+      # Run in SQLite; each table is found by fragments of its name.
+      - sql_sqlite:
+          clinics: [3, [clini, cabinet]]
+          veterinarians: [5, [veterin, vet]]
+          pet_owners: [10, [particuli, proprietaire, owner, utilisateur, user, client]]
+          pets: [15, [anima, pet]]
+          consultations: [20, [consult, appointment, rendez]]
+
+  - id: eng-sql-fs
+    domain: engineering
+    title: "SQL database: few-shot"
+    technique: Few-shot
+    prompt: |
+      Design the PostgreSQL database of DoctoAnimo: pet owners, pets, clinics, veterinarians, subscriptions, teleconsultations, messages, health records, payments, GDPR consents. Amounts in cents (subscription €59 excl. VAT/month, service fee €2.90, 0% commission). Test dataset: at least 3 clinics, 5 veterinarians, 10 pet owners, 15 pets, 20 consultations, fictitious data.
+      Strictly follow the conventions of these examples (singular snake_case table names, <table>_id keys, amounts suffixed _cents, column names in English).
+      Table example: CREATE TABLE owner (owner_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, email TEXT NOT NULL UNIQUE, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+      Example of a table with a foreign key and a constraint: CREATE TABLE consent (consent_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, owner_id BIGINT NOT NULL REFERENCES owner(owner_id) ON DELETE CASCADE, purpose TEXT NOT NULL CHECK (purpose IN ('terms','privacy','marketing')), text_version TEXT NOT NULL, granted BOOLEAN NOT NULL, recorded_at TIMESTAMPTZ NOT NULL DEFAULT now());
+      Insert example: INSERT INTO owner (email) VALUES ('test.owner01@example.com');
+      Output: creation script, test dataset, then design choices in 300 words maximum. SQL comments in English.
+    checks:
+      - sql_sqlite:
+          clinics: [3, [clini, cabinet]]
+          veterinarians: [5, [veterin, vet]]
+          pet_owners: [10, [particuli, proprietaire, owner, utilisateur, user, client]]
+          pets: [15, [anima, pet]]
+          consultations: [20, [consult, appointment, rendez]]
+      - regex: '_cents\b'
+      - regex: '\bowner_id\b'
+
+  - id: eng-sql-cot
+    domain: engineering
+    title: "SQL database: chain-of-thought"
+    technique: Chain-of-thought
+    prompt: |
+      Design the PostgreSQL database of DoctoAnimo: pet owners, pets, clinics, veterinarians, subscriptions, teleconsultations, messages, health records, payments, GDPR consents. Amounts in cents (subscription €59 excl. VAT/month, service fee €2.90, 0% commission). Test dataset: at least 3 clinics, 5 veterinarians, 10 pet owners, 15 pets, 20 consultations, fictitious data.
+      Reason step by step before writing the script: (1) entities, key attributes and cardinalities (can a veterinarian work for several clinics? can a pet have several owners?); (2) useful constraints and indexes; (3) sensitive data and GDPR processing; (4) insertion order that respects the foreign keys.
+      Output: a "Reasoning" block of 150 words maximum, then the creation script, the test dataset, and the design choices in 300 words maximum. SQL comments in English.
+    checks:
+      - sql_sqlite:
+          clinics: [3, [clini, cabinet]]
+          veterinarians: [5, [veterin, vet]]
+          pet_owners: [10, [particuli, proprietaire, owner, utilisateur, user, client]]
+          pets: [15, [anima, pet]]
+          consultations: [20, [consult, appointment, rendez]]
+      - regex: 'reasoning|raisonnement'
+
+  - id: eng-sql-chain-1
+    domain: engineering
+    title: "SQL database: prompt chaining, step 1 (conceptual model)"
+    technique: Prompt chaining
+    prompt: |
+      Design the conceptual model of the DoctoAnimo database: pet owners, pets, clinics, veterinarians, subscriptions (€59 excl. VAT/month), teleconsultations (€2.90 service fee, 0% commission), messages, health records, payments, GDPR consents. Settle the cardinality questions (veterinarian ↔ clinic, pet ↔ owner).
+      Output: a Markdown table Entity | Key attributes | Relationships and cardinalities | Sensitive data (yes/no).
+    checks:
+      - min_table_rows: 8
+
+  - id: eng-sql-chain-2
+    domain: engineering
+    title: "SQL database: prompt chaining, step 2 (creation script)"
+    technique: Prompt chaining
+    depends_on: eng-sql-chain-1
+    prompt: |
+      Here is the validated model:
+      {{previous_output}}
+      Write the PostgreSQL creation script of the tables: primary and foreign keys, NOT NULL, CHECK, UNIQUE, useful indexes, amounts in cents, consents timestamped with purpose and text version. Comments in English.
+      Output: the script, then the design choices in 300 words maximum.
+    checks:
+      # Schema only: the script must run in SQLite without error (no row expected yet).
+      - sql_sqlite:
+          clinics: [0, [clini, cabinet]]
+      - contains_all: ["CREATE TABLE", "REFERENCES"]
+
+  - id: eng-sql-chain-3
+    domain: engineering
+    title: "SQL database: prompt chaining, step 3 (test dataset)"
+    technique: Prompt chaining
+    depends_on: eng-sql-chain-2
+    prompt: |
+      Here is the creation script:
+      {{previous_output}}
+      Write the test dataset: at least 3 clinics, 5 veterinarians, 10 pet owners, 15 pets, 20 teleconsultations, with consistent messages, payments, health records and consents. Fictitious data, INSERTs in foreign-key order, runnable in one go inside a transaction, without changing the schema.
+      Output: only the insert script.
+    checks:
+      # The inserts need the schema of the previous step: they are not run here (the judge runs both, inspect sql_seed).
+      - contains_all: ["INSERT INTO", "COMMIT"]
+      - regex: '\b(BEGIN|START\s+TRANSACTION)\b'
+      - regex: '^(?![\s\S]*CREATE\s+TABLE)'   # schema unchanged
+
+  - id: eng-sql-sc
+    domain: engineering
+    title: "SQL database: self-consistency"
+    technique: Self-consistency
+    prompt: |
+      Design the PostgreSQL database of DoctoAnimo: pet owners, pets, clinics, veterinarians, subscriptions, teleconsultations, messages, health records, payments, GDPR consents. Amounts in cents (subscription €59 excl. VAT/month, service fee €2.90, 0% commission).
+      Method: mentally design 3 independent schemas (A, B, C). Compare them on the ambiguous decisions: veterinarian ↔ clinic cardinality, pet ownership, storage of the history of the exchanges, payment ↔ consultation/subscription link. For each decision, keep the option chosen by at least 2 schemas out of 3.
+      Output, in this order: (a) table Decision | A | B | C | Kept; (b) creation script of the final schema; (c) test dataset (at least 3 clinics, 5 veterinarians, 10 pet owners, 15 pets, 20 consultations, fictitious data); (d) design choices in 300 words maximum. SQL comments in English.
+    checks:
+      - sql_sqlite:
+          clinics: [3, [clini, cabinet]]
+          veterinarians: [5, [veterin, vet]]
+          pet_owners: [10, [particuli, proprietaire, owner, utilisateur, user, client]]
+          pets: [15, [anima, pet]]
+          consultations: [20, [consult, appointment, rendez]]
+      - min_table_rows: 4
+
+  - id: eng-sql-gk
+    domain: engineering
+    title: "SQL database: generate knowledge"
+    technique: Generate knowledge
+    prompt: |
+      Step 1: list 8 reliable PostgreSQL modelling principles for an application that handles personal data (suitable types for amounts and dates, foreign key and deletion strategy, indexes, CHECK constraints, data minimisation, proof of consent, retention periods, separation of sensitive data). For each one: one sentence + how it applies to DoctoAnimo. Only list what you are certain of.
+      Step 2: relying only on these 8 principles, design the DoctoAnimo database: pet owners, pets, clinics, veterinarians, subscriptions (€59 excl. VAT/month), teleconsultations (€2.90 fee, 0% commission), messages, health records, payments, GDPR consents. Test dataset: at least 3 clinics, 5 veterinarians, 10 pet owners, 15 pets, 20 consultations, fictitious data.
+      Output: the 8 principles (8 lines), the creation script, the test dataset, then the design choices in 300 words maximum. SQL comments in English.
+    checks:
+      - sql_sqlite:
+          clinics: [3, [clini, cabinet]]
+          veterinarians: [5, [veterin, vet]]
+          pet_owners: [10, [particuli, proprietaire, owner, utilisateur, user, client]]
+          pets: [15, [anima, pet]]
+          consultations: [20, [consult, appointment, rendez]]
+      - min_bullets: 8
+
+  - id: eng-sql-tot
+    domain: engineering
+    title: "SQL database: tree of thoughts"
+    technique: Tree of thoughts
+    prompt: |
+      Design the PostgreSQL database of DoctoAnimo (pet owners, pets, clinics, veterinarians, subscriptions, teleconsultations, messages, health records, payments, GDPR consents; amounts in cents; subscription €59 excl. VAT, service fee €2.90, 0% commission).
+      Step 1: explore 3 branches to model the health record and the history of the exchanges: A: normalised, typed tables; B: flexible JSONB columns; C: append-only event log. Step 2: score each branch from 1 to 5 on data integrity, GDPR compliance (proof, erasure, minimisation), ease of evolution, simplicity of the queries. Step 3: eliminate the branches under 12/20, keep the best one (or a combination) and justify it in 2 sentences.
+      Output: evaluation table (3 rows), creation script, test dataset (at least 3 clinics, 5 veterinarians, 10 pet owners, 15 pets, 20 consultations, fictitious data), then design choices in 300 words maximum. SQL comments in English.
+    checks:
+      - sql_sqlite:
+          clinics: [3, [clini, cabinet]]
+          veterinarians: [5, [veterin, vet]]
+          pet_owners: [10, [particuli, proprietaire, owner, utilisateur, user, client]]
+          pets: [15, [anima, pet]]
+          consultations: [20, [consult, appointment, rendez]]
+      - min_table_rows: 3
 
   # ---------------------------------------------------------------- Marketing
   - id: mkt-email-subjects

@@ -35,6 +35,15 @@ def test_sql_run_in_memory_with_errors_rows_and_dangling_keys():
     assert "owners" not in C.inspection("sql", run("see file", {"db.sql": "CREATE TABLE t (id INT);"}), None)
 
 
+def test_sql_seed_runs_the_schema_of_the_previous_step_first():
+    schema = run("Schema:\n```sql\nCREATE TABLE owners (id INTEGER PRIMARY KEY, email TEXT);\n```\nDesign notes.")
+    seed = run("```sql\nBEGIN;\nINSERT INTO owners (email) VALUES ('a@x.fr'), ('b@x.fr');\nCOMMIT;\n```")
+    out = C.inspection("sql_seed", seed, schema)
+    assert "0 error(s)" in out and "owners: 2 row(s)" in out and "previous step" in out
+    alone = C.inspection("sql_seed", seed, None)
+    assert "not found" in alone and "no such table" in alone
+
+
 SCRIPTS = """Here are the scripts.
 ```bash
 #!/bin/bash

@@ -54,7 +54,8 @@ p.nr-alert.nr-body.warn{margin:0 var(--nr-pad) var(--space-4)}
 /* Columns of the three selection tables (the table itself is in css/components.css) */
 .tbl-m .tr{grid-template-columns:18px minmax(0,1.6fr) minmax(0,1fr) 72px 56px}
 .tbl-h .tr{grid-template-columns:18px minmax(0,1.3fr) minmax(0,2fr) 120px}
-.tbl-p .tr{grid-template-columns:18px minmax(0,2fr) 120px 64px}
+.tbl-p .tr{grid-template-columns:18px minmax(0,2fr) minmax(0,1fr) 64px}
+.tbl-p .tr.grp{cursor:pointer} /* department row: its box ticks all the prompts of the department */
 .new-run .tbl{--row-pad:var(--nr-pad)}
 
 /* Cloud model search, at the bottom of the models table */

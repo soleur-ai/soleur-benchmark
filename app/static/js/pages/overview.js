@@ -97,13 +97,12 @@ async function refreshOverviewLive() {
 
 // When a campaign ended (shared file), else when it was launched: a long campaign launched first can end last.
 const ovWhen = c => String(c.finished_at || c.created_at || "");
-// Same rule as History: archived by hand by the team (latest choice wins), else automatically when made with an
-// older version of the prompts. Archived campaigns are left out of the figures.
+// Same rule as History: archived by hand by the team (latest choice wins), else automatically when one of its prompts
+// changed since (prompts_current, computed by the server). Archived campaigns are left out of the figures.
 function isArchived(c, arch) {
   const e = arch && arch.entries && arch.entries[c.file];
   if (e) return !!e.archived;
-  const cur = (arch && arch.prompts_version) || state.cat.prompts_version;
-  return !!c.prompts_version && !!cur && c.prompts_version !== cur;
+  return c.prompts_current === false;
 }
 
 function renderOverviewStats(team, sum, arch) {

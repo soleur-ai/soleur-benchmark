@@ -133,6 +133,8 @@ class CampaignManager:
         if judge and (why := campaign_problem(self.s, judge, models)):
             raise ValueError(why)
         config = {"models": models, "harnesses": harnesses, "prompts": prompt_ids,
+                  # version of each prompt run (answers stay comparable when other prompts change)
+                  "prompt_versions": {p: pset["versions"][p] for p in prompt_ids},
                   "repetitions": repetitions, "temperature": self.s.temperature,
                   "timeout": self.s.request_timeout, "harness_timeout": self.s.harness_timeout,
                   "retries": self.s.retries,

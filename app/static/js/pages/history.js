@@ -69,7 +69,7 @@ function buildRows() {
     checked: c.checked,
     stale: c.stale_runs,
     camp: c,
-    pv: c.prompts_version,
+    old: c.prompts_current === false,
     archKey: c.share_file ? fileName(c.share_file) : `pc:${t.pc}:${c.id}`,
   }));
   const team = t.campaigns
@@ -91,14 +91,13 @@ function buildRows() {
       passed: c.passed,
       checked: c.checked,
       stale: c.stale_runs,
-      pv: c.prompts_version,
+      old: c.prompts_current === false,
       archKey: c.file,
     }));
-  // Archived = manual choice of the team (most recent wins), else automatic when made with older prompts
-  const arch = lastArchive || { entries: {}, prompts_version: state.cat.prompts_version },
-    cur = arch.prompts_version || state.cat.prompts_version;
+  // Archived = manual choice of the team (most recent wins), else automatic when one of its prompts changed since
+  // (r.old, computed by the server prompt by prompt: adding prompts to the benchmark archives nothing)
+  const arch = lastArchive || { entries: {} };
   for (const r of [...pc, ...team]) {
-    r.old = !!r.pv && r.pv !== cur;
     const e = arch.entries[r.archKey];
     r.archived = e ? e.archived : r.old;
     r.arch = e || null;

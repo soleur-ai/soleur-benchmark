@@ -66,7 +66,7 @@ def catalog():
                       for h in load_harnesses(settings)],
         "presets": _load_presets(),
         "prompts": [{"id": x["id"], "domain": x["domain"], "title": x.get("title", x["id"]),
-                     "depends_on": x.get("depends_on")} for x in p["prompts"]],
+                     "technique": x.get("technique"), "depends_on": x.get("depends_on")} for x in p["prompts"]],
         "prompts_version": p["version"],
         "defaults": {"max_parallel": settings.max_parallel, "timeout": settings.request_timeout, "harness_timeout": settings.harness_timeout, "retries": settings.retries,
                      "cpu_count": os.cpu_count()},
