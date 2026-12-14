@@ -63,9 +63,11 @@ def _kind(g: dict | None) -> str | None:
     return "strength" if g["rel"] > 0 else "weakness"
 
 
-def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
+def compute(runs: list[dict], domains: list[str], skills: list[dict], weight=None) -> dict:
     """runs: successful answers with `config` (model|harness, every PC pooled), `domain`, `prompt_id` and
     `judge.scores` ({criterion id: score}). skills: the common criteria [{id, label}].
+    weight(prompt_id, criterion id) -> number: the severity weight of a criterion (SAE-63), 1 when omitted. It weighs
+    the gaps of one answer when they are averaged into the answer's own gap (domain value and level).
     Returns {config: {"domains": {d: gap}, "skills": {id: gap}, "tags": [...], "score", "answers", "prompts",
     "missing": [{id, n}]}} where gap = {gap, rel, n, t, kind}."""
     skill_ids = {s["id"] for s in skills}
@@ -74,7 +76,7 @@ def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
     skill_vals: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     level: dict[str, list[float]] = defaultdict(list)  # gap of each answer vs the others: the model's own level
     for r in runs:
-        deltas = []
+        deltas, weights = [], []
         for cid, sc in ((r.get("judge") or {}).get("scores") or {}).items():
             if not isinstance(sc, (int, float)):
                 continue
@@ -83,11 +85,13 @@ def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
                 continue  # nobody else did this task: nothing to compare with
             d = sc - st.fmean(others)
             deltas.append(d)
+            weights.append(weight(r["prompt_id"], cid) if weight else 1)
             if cid in skill_ids:
                 skill_vals[r["config"]][cid].append(d)
-        if deltas:  # one value per answer for the domain
-            dom_vals[r["config"]][r["domain"]].append(st.fmean(deltas))
-            level[r["config"]].append(st.fmean(deltas))
+        if deltas:  # one value per answer for the domain: the gaps weighted by the severity of their criterion
+            mean_gap = sum(d * w for d, w in zip(deltas, weights)) / sum(weights)
+            dom_vals[r["config"]][r["domain"]].append(mean_gap)
+            level[r["config"]].append(mean_gap)
     out: dict[str, dict] = {}
     all_scores = [x for r in runs for x in ((r.get("judge") or {}).get("scores") or {}).values()
                   if isinstance(x, (int, float))]

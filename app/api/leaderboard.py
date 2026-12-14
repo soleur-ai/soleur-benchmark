@@ -24,7 +24,7 @@ from fastapi import APIRouter
 
 from .. import strengths
 from ..config import load_evaluation, load_prompts
-from ..judge import load_judges
+from ..judge import SEVERITY_WEIGHT, load_judges, severity_of
 from ..state import settings
 from .archive import _archive_merged
 from .compare import _compare_runs, model_meta
@@ -126,7 +126,8 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             "local": ":" in model or any(r.get("vram_mb") is not None or r.get("ram_model_mb") is not None for r in rs),
             "origin": meta.get("origin"), "maker": meta.get("maker"),
         })
-    adj = strengths.compute(pool, list(dict.fromkeys(p["domain"] for p in prompts)), _common_criteria())
+    adj = strengths.compute(pool, list(dict.fromkeys(p["domain"] for p in prompts)), _common_criteria(),
+                            _severity_weight())
     for e in out:
         a = adj.get(f"{e['model']}|{e['harness']}")
         e["raw_score"] = e["score"]
@@ -145,6 +146,13 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             rank += 1
             e["rank"] = rank
     return out
+
+
+def _severity_weight():
+    """weight(prompt id, criterion id): critical 3, major 2, minor 1 (prompts/evaluation.yaml, SAE-63)."""
+    ev = load_evaluation(settings)["prompts"]
+    w = {(pid, c["id"]): SEVERITY_WEIGHT[severity_of(c)] for pid, spec in ev.items() for c in spec["criteria"]}
+    return lambda pid, cid: w.get((pid, cid), SEVERITY_WEIGHT["major"])
 
 
 def _common_criteria() -> list[dict]:
@@ -228,9 +236,9 @@ def judge_criteria():
         if spec:
             prompts.append({"id": p["id"], "title": p.get("title", p["id"]), "domain": p["domain"],
                             "harness": spec["harness"], "tools": spec["tools"],
-                            "criteria": [{k: c.get(k) for k in ("id", "label", "description")}
+                            "criteria": [{k: c.get(k) for k in ("id", "label", "description", "severity")}
                                          for c in spec["criteria"] if c.get("scope") == "specific"]})
-    return {"common": [{k: c.get(k) for k in ("id", "label", "description")} for c in _common_criteria()],
+    return {"common": [{k: c.get(k) for k in ("id", "label", "description", "severity")} for c in _common_criteria()],
             "prompts": prompts, "default": cfg.get("default"),
             "judges": [{"id": j["id"], "label": j.get("label", j["id"]), "families": j.get("families") or []}
                        for j in cfg["judges"]]}

@@ -36,8 +36,12 @@ export async function loadCriteria() {
   renderJudgeCriteria(d, jcNotes);
 }
 
+// Severity: weighs the score (critical 3, major 2, minor 1); a score of 2 or less on a critical or major criterion fails.
+const SEVERITY_TXT = { critical: T("critical"), major: T("major"), minor: T("minor") };
 const critRow = c =>
-  `<div class="jc-crit"><b>${esc(c.label)}</b><code>${esc(c.id)}</code><p>${esc(c.description)}</p></div>`;
+  `<div class="jc-crit"><b>${esc(c.label)}</b><code>${esc(c.id)}</code>` +
+  `${c.severity ? `<code title="${T("Severity: weighs the score (critical 3, major 2, minor 1); a score of 2 or less on a critical or major criterion fails the answer")}">${SEVERITY_TXT[c.severity] || esc(c.severity)}</code>` : ""}` +
+  `<p>${esc(c.description)}</p></div>`;
 
 function renderJudgeCriteria(d, notes) {
   const count = id => notes.filter(n => n.scope === "judge" && n.target === id && n.comment).length,

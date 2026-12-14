@@ -112,6 +112,19 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   is written in the pattern (`7[.,](7|69|70)`). Only five criteria use it so far (sales-stats, sales-invoice).
   Criteria of a prompt judged in a harness (the judge recomputes with a script) were left to the judge.
 
+### Severity of the criteria (SAE-63)
+- **Question:** a wrong figure and an awkward sentence should not weigh the same.
+- **Method:** each criterion of `prompts/evaluation.yaml` is **critical**, **major** (default) or **minor**. The
+  judge is not told (it would bias its scores); the app applies it:
+  * *verdict* (`judge.verdict_of`): fail = a score <= 2 on a critical or major criterion; pass = every critical and
+    major score >= 4 and every minor one >= 3; otherwise partial. A minor criterion never fails an answer.
+  * *score of an answer* (`judge.grade_score`): mean of the criterion scores weighted 3 / 2 / 1.
+  * *adjusted score and tags* (`strengths.compute`): the gaps of one answer are averaged with the same weights.
+- **Limits:** the weights 3 / 2 / 1 are a choice, not measured. The severities were set by hand (critical = facts,
+  figures, legal accuracy, safety, broken deliverable; minor = tone, style, polish): the team should review them in the
+  Criteria tab. Grades made before this change have no severity stored: their verdict and answer score stay as
+  they were (every criterion counts as major), but the adjusted score and tags read the severity from the current file.
+
 ## Ideas to develop
 - Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.
 - Fit `SHRINK_PROMPTS` from the data (variance between models vs variance within a model).

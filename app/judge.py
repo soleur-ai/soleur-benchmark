@@ -214,14 +214,27 @@ def _score(v) -> int | None:
     return None
 
 
-def verdict_of(scores: list[int], missing: int = 0) -> str:
-    """Computed by the app, never asked to the judge: pass = all >= 4, fail = any <= 2, otherwise partial.
+SEVERITY_WEIGHT = {"critical": 3, "major": 2, "minor": 1}  # weight of a criterion in the score of an answer (SAE-63)
+
+
+def severity_of(c: dict) -> str:
+    """critical | major | minor, as written in prompts/evaluation.yaml; major when absent or unknown."""
+    return c.get("severity") if c.get("severity") in SEVERITY_WEIGHT else "major"
+
+
+def verdict_of(scores: list[int], missing: int = 0, severities: list[str] | None = None) -> str:
+    """Computed by the app, never asked to the judge, from the scores and the severity of each criterion:
+    - fail: a score <= 2 on a critical or major criterion;
+    - pass: every critical and major score >= 4, every minor one >= 3, nothing missing;
+    - partial: otherwise (so a minor criterion never fails an answer, and a minor 3 does not stop a pass).
     A criterion the judge did not score (missing or invalid score) was not verified, so it can never pass."""
     if not scores:
         return "n/a"
-    if min(scores) <= 2:
+    sev = severities or ["major"] * len(scores)
+    if any(s <= 2 and v != "minor" for s, v in zip(scores, sev)):
         return "fail"
-    return "pass" if min(scores) >= 4 and not missing else "partial"
+    ok = all(s >= (3 if v == "minor" else 4) for s, v in zip(scores, sev))
+    return "pass" if ok and not missing else "partial"
 
 
 def parse_reply(text: str, criteria: list[dict]) -> dict:
@@ -245,7 +258,7 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
         value = _score(raw.get(c["id"]))
         not_applicable = c["id"] in raw and raw[c["id"]] is None
         scores.append({"id": c["id"], "label": str(c.get("label") or c["id"]), "score": value,
-                       "missing": value is None and not not_applicable})
+                       "missing": value is None and not not_applicable, "severity": severity_of(c)})
     given = [x["score"] for x in scores if x["score"] is not None]
     if not given:
         raise ValueError("the judge's reply has no usable score")
@@ -255,7 +268,8 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
                          if 1 <= int(m.group(1)) <= len(criteria) else m.group(0), i) for i in issues]
     missing = [x["id"] for x in scores if x["missing"]]
     issues += [f"{cid}: no valid score in the judge's reply (not verified)" for cid in missing]
-    return {"scores": scores, "issues": issues, "verdict": verdict_of(given, len(missing))}
+    return {"scores": scores, "issues": issues, "verdict": verdict_of(
+        given, len(missing), [x["severity"] for x in scores if x["score"] is not None])}
 
 
 def auto_scores(criteria: list[dict], response: str, files: dict[str, str]) -> tuple[dict[str, dict], list[str]]:
@@ -270,7 +284,7 @@ def auto_scores(criteria: list[dict], response: str, files: dict[str, str]) -> t
         decided = [r for r in results if r["ok"] is not None]
         ok = all(r["ok"] for r in decided) if decided else None
         out[c["id"]] = {"id": c["id"], "label": str(c.get("label") or c["id"]), "score": None if ok is None else 5 if ok else 1,
-                        "missing": False, "auto": True}
+                        "missing": False, "auto": True, "severity": severity_of(c)}
         issues += [f"{c['id']}: checked by the app, {r['detail']}" for r in decided if not r["ok"]]
     return out, issues
 
@@ -283,9 +297,10 @@ def merge_auto(parsed: dict, criteria: list[dict], response: str, files: dict[st
         return parsed
     judged = {x["id"]: x for x in parsed["scores"]}
     scores = [auto.get(c["id"]) or judged[c["id"]] for c in criteria if c["id"] in auto or c["id"] in judged]
-    given = [x["score"] for x in scores if x["score"] is not None]
+    scored = [x for x in scores if x["score"] is not None]
     return {"scores": scores, "issues": parsed["issues"] + issues,
-            "verdict": verdict_of(given, sum(1 for x in scores if x["missing"]))}
+            "verdict": verdict_of([x["score"] for x in scored], sum(1 for x in scores if x["missing"]),
+                                  [x.get("severity", "major") for x in scored])}
 
 
 # ---------- Calling the judge ----------
@@ -548,9 +563,11 @@ def good_judgments(db: DB, s: Settings) -> dict[int, list[dict]]:
 
 
 def grade_score(g: dict) -> float | None:
-    """Mean of the criterion scores (1-5) of one grade, None when the judge gave none."""
-    xs = [x["score"] for x in g.get("scores") or [] if isinstance(x.get("score"), (int, float))]
-    return round(sum(xs) / len(xs), 2) if xs else None
+    """Mean of the criterion scores (1-5) of one grade, weighted by severity (critical 3, major 2, minor 1; a grade
+    made before the severities counts every criterion as major). None when the judge gave no score."""
+    xs = [(x["score"], SEVERITY_WEIGHT.get(x.get("severity"), 2)) for x in g.get("scores") or []
+          if isinstance(x.get("score"), (int, float))]
+    return round(sum(s * w for s, w in xs) / sum(w for _, w in xs), 2) if xs else None
 
 
 def _num(v):
@@ -564,7 +581,9 @@ def clean_shared_judgments(raw, current_version: str | None) -> list[dict]:
         if not isinstance(g, dict) or g.get("verdict") not in VERDICTS:
             continue
         scores = [{"id": str(x.get("id", ""))[:80], "label": str(x.get("label") or x.get("id", ""))[:200],
-                   "score": _score(x.get("score")), "missing": x.get("missing") is True}
+                   "score": _score(x.get("score")), "missing": x.get("missing") is True,
+                   "severity": x.get("severity") if x.get("severity") in SEVERITY_WEIGHT else "major",
+                   **({"auto": True} if x.get("auto") is True else {})}
                   for x in (g.get("scores") if isinstance(g.get("scores"), list) else []) if isinstance(x, dict)][:50]
         issues = [str(i)[:500] for i in (g.get("issues") if isinstance(g.get("issues"), list) else [])][:50]
         cv = g.get("criteria_version") if isinstance(g.get("criteria_version"), str) else None
