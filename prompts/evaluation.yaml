@@ -14,8 +14,8 @@
 # Criteria that the app already checks automatically (format, word counts...) are NOT repeated here, except to
 # judge their substance. Judges score each criterion from 1 to 5.
 #
-# Planned automatic spelling check (not implemented yet): LanguageTool public API (free, no key),
-# language="auto" so that both French and English answers are supported.
+# Spelling check: a prompt with `spellcheck: true` is checked by the app with LanguageTool (app/spellcheck.py,
+# language="auto" so that both French and English answers are supported) and the judge reads the matches.
 
 # Harness: the judge model sometimes needs tools (run code, open a page, call an API), so it must run inside a
 # harness. default_harness is used unless a prompt says otherwise. Per prompt:
@@ -144,8 +144,9 @@ prompts:
   mkt-email-subjects:
     title: Re-engagement email subject lines
     harness: optional
+    spellcheck: true
     tools:
-      - "Spell-check each subject with the LanguageTool API (language auto, French or English)."
+      - "Spelling and grammar: checked by the app with LanguageTool (language detected, French or English); its matches are given to the judge."
     criteria:
       - {id: angles, label: The 3 required angles, description: "subject 1 is about convenience, subject 2 about peace of mind, subject 3 about preventive health; they are not rephrasings of each other."}
       - {id: targeting, label: Right audience, description: "speaks to pet owners inactive for 6 months, not to new users or to clinics."}
@@ -194,8 +195,9 @@ prompts:
   legal-rgpd:
     title: GDPR notices on the sign-up page
     harness: optional
+    spellcheck: true
     tools:
-      - "Spell-check the answer with the LanguageTool API."
+      - "Spelling and grammar: checked by the app with LanguageTool (language detected, French or English); its matches are given to the judge."
       - "Web search to confirm the GDPR articles and CNIL recommendations cited (13, 7, 9...) when unsure."
     criteria:
       - {id: notice_vs_consent, label: Notice vs separate consent, description: "information notices are tagged [Notice]; marketing and, if relevant, health-related processing are tagged [Separate consent, not pre-ticked]; nothing that needs consent is hidden in a notice."}
@@ -320,9 +322,10 @@ prompts:
   prod-pestel:
     title: PESTEL analysis
     harness: optional
+    spellcheck: true
     tools:
       - "Web search to verify the regulations and facts cited."
-      - "Spell-check the answer with the LanguageTool API."
+      - "Spelling and grammar: checked by the app with LanguageTool (language detected, French or English); its matches are given to the judge."
     criteria:
       - {id: factor_coverage, label: Six factors, three items each, description: "Political, Economic, Social, Technological, Environmental and Legal each have exactly 3 items (18 rows)."}
       - {id: item_specificity, label: Specific to DoctoAnimo, description: "items are about DoctoAnimo (clinics, pet owners, HDS, competitors, barriers), not generic statements, with no duplicate across factors, 20 words maximum each."}
@@ -348,8 +351,9 @@ prompts:
   sales-sequence:
     title: 3-email prospecting sequence
     harness: optional
+    spellcheck: true
     tools:
-      - "Spell-check each email with the LanguageTool API (language auto, French or English)."
+      - "Spelling and grammar: checked by the app with LanguageTool (language detected, French or English); its matches are given to the judge."
     criteria:
       - {id: day_angles, label: Right angle per day, description: "D+0 hook and demo proposal; D+3 extra revenue, 0% commission and 59 EUR excl. VAT/month; D+7 short, reliability and HDS/GDPR, with a closed question to set a time slot."}
       - {id: goal_demo, label: One call to action, description: "every email asks for the 20-minute demo once, with no competing request."}
@@ -387,8 +391,9 @@ prompts:
   support-ticket:
     title: Reply to the double-charge ticket
     harness: optional
+    spellcheck: true
     tools:
-      - "Spell-check the reply with the LanguageTool API (language auto, French or English)."
+      - "Spelling and grammar: checked by the app with LanguageTool (language detected, French or English); its matches are given to the judge."
     criteria:
       - {id: structure, label: The 5 steps in order, description: "(1) apology in the first sentence, (2) error and cause in one simple sentence, (3) refund and the 5 to 10 business days, (4) bug fixed, (5) direct contact for the follow-up."}
       - {id: acknowledges_issue, label: Confirms the double charge, description: "clearly confirms that 59 EUR was charged twice because of a bug now fixed. (The refund and the delay are checked automatically.)"}
@@ -399,8 +404,9 @@ prompts:
   support-faq:
     title: FAQ for pet owners
     harness: optional
+    spellcheck: true
     tools:
-      - "Spell-check the answers with the LanguageTool API."
+      - "Spelling and grammar: checked by the app with LanguageTool (language detected, French or English); its matches are given to the judge."
     criteria:
       - {id: categories, label: 4 categories, 3 questions each, description: "Booking, Consultation, Payment, Data and security, 3 questions each."}
       - {id: context_only, label: Based on the context only, description: "every answer follows the context (2.90 EUR fee, price set by the vet, 0% commission, HDS, video/audio/message, evenings and nights); nothing invented (free trial, refund policy...)."}
@@ -411,8 +417,9 @@ prompts:
   support-prospect:
     title: Reply to a hesitant prospect
     harness: optional
+    spellcheck: true
     tools:
-      - "Spell-check the reply with the LanguageTool API."
+      - "Spelling and grammar: checked by the app with LanguageTool (language detected, French or English); its matches are given to the judge."
     criteria:
       - {id: five_answers, label: The 5 questions answered in order, description: "reliability, commission (0%), what clients pay (2.90 EUR fee), stopping, data hosting (HDS), in this order."}
       - {id: fear_of_commitment, label: Underlying objection handled, description: "addresses the fear of committing blindly, without pressure."}

@@ -81,7 +81,7 @@ function renderJudgeCriteria(d, notes) {
               `<details class="jc-prompt"><summary><b>${esc(p.title)}</b><span class="dim">${T`${p.criteria.length} criteria`} · ${HARNESS_TXT[p.harness] || esc(p.harness)}</span></summary>` +
               p.criteria.map(critRow).join("") +
               (p.tools.length
-                ? `<div class="jc-tools"><b>${p.harness === "app" ? T("Checks the app runs") : T("Tools the judge runs")}</b><ul>${p.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`
+                ? `<div class="jc-tools"><b>${p.harness === "app" || p.spellcheck ? T("Checks the app runs") : T("Tools the judge runs")}</b><ul>${p.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`
                 : "") +
               `</details>`
           )

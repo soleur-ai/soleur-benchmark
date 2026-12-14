@@ -209,6 +209,8 @@ def load_evaluation(s: Settings | None = None) -> dict:
         tools = (spec or {}).get("tools") or []
         name = raw.get("default_harness", "opencode")
         text_note = "No tools needed: judge from the text of the answer alone."
+        if (spec or {}).get("spellcheck"):  # run by the app (app/spellcheck.py), its report is filled in {{inspection}}
+            text_note += "\nSpell and grammar check made by the app:\n{{inspection}}"
         if harness == "none":
             note = text_note
         elif harness == "app":  # the app inspects the page itself, the judge reads its report (app/page_inspect.py)
@@ -223,6 +225,6 @@ def load_evaluation(s: Settings | None = None) -> dict:
         template = base.replace("{{tools}}", note)
         # text_prompt: same prompt without tools, used when the judge is called without a harness (app/judge.py).
         out[pid] = {"criteria": crit, "judge_prompt": template.strip(), "harness": harness, "tools": tools,
-                    "harness_name": name, "inspect": (spec or {}).get("inspect"),
+                    "harness_name": name, "spellcheck": bool((spec or {}).get("spellcheck")), "inspect": (spec or {}).get("inspect"),
                     "text_prompt": (template if harness == "app" else base.replace("{{tools}}", text_note)).strip()}
     return {"prompts": out}
