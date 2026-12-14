@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import time
@@ -181,13 +182,99 @@ def load_harnesses(s: Settings | None = None) -> list[dict]:
 
 
 def load_prompts(s: Settings | None = None) -> dict:
-    """Retourne {context, prompts, version}. `version` = hash court du contexte + prompts."""
+    """Returns {context, prompts, version, versions}. `version` = short hash of the context + the whole benchmark
+    file (shown in the app); `versions` = {prompt id: version of that prompt} (see prompt_versions)."""
     s = s or get_settings()
     context = (s.prompts_dir / "context.md").read_text(encoding="utf-8")
     raw = (s.prompts_dir / "benchmark.yaml").read_text(encoding="utf-8")
     prompts = yaml.safe_load(raw).get("prompts", [])
-    version = hashlib.sha256((context + "\n---\n" + raw).encode("utf-8")).hexdigest()[:12]
-    return {"context": context, "prompts": prompts, "version": version}
+    version = global_version(context, raw)
+    return {"context": context, "prompts": prompts, "version": version,
+            "versions": prompt_versions(context, prompts), "legacy": legacy_versions(s)}
+
+
+def global_version(context: str, raw: str) -> str:
+    return hashlib.sha256((context + "\n---\n" + raw).encode("utf-8")).hexdigest()[:12]
+
+
+def prompt_versions(context: str, prompts: list[dict]) -> dict[str, str]:
+    """Version of each prompt: short hash of the context, of the prompt's own entry (text, checks...) and of the
+    version of the prompt it is chained to (depends_on). Two answers to a prompt are comparable when their versions
+    are equal: adding, removing or editing ANOTHER prompt changes nothing (comments of the file are ignored too)."""
+    by_id = {p["id"]: p for p in prompts}
+    out: dict[str, str] = {}
+
+    def version(pid: str, seen: tuple = ()) -> str:
+        if pid not in out:
+            p = by_id[pid]
+            dep = p.get("depends_on")
+            parent = version(dep, seen + (pid,)) if dep in by_id and dep not in seen else ""
+            entry = json.dumps(p, sort_keys=True, ensure_ascii=False, default=str)
+            out[pid] = hashlib.sha256(f"{context}\n---\n{entry}\n---\n{parent}".encode("utf-8")).hexdigest()[:12]
+        return out[pid]
+
+    for pid in by_id:
+        version(pid)
+    return out
+
+
+def legacy_versions(s: Settings | None = None) -> dict[str, dict[str, str]]:
+    """{global version: {prompt id: prompt version}} for the campaigns made before each prompt had its own version
+    (they only stored the global version). Generated from the git history by scripts/legacy_prompt_versions.py."""
+    s = s or get_settings()
+    try:
+        raw = yaml.safe_load((s.prompts_dir / "legacy-versions.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+    return {str(k): v for k, v in (raw.get("versions") or {}).items() if isinstance(v, dict)}
+
+
+def _campaign_config(campaign: dict | None) -> dict:
+    """Config of a campaign: `config` (shared file) or `config_json` (database row); {} when unreadable."""
+    cfg = (campaign or {}).get("config")
+    if cfg is None and isinstance((campaign or {}).get("config_json"), str):
+        try:
+            cfg = json.loads(campaign["config_json"])
+        except ValueError:
+            cfg = None
+    return cfg if isinstance(cfg, dict) else {}
+
+
+def run_prompt_version(pset: dict, campaign: dict | None, prompt_id: str) -> str | None:
+    """Version of the prompt an answer was made with. campaign: {prompts_version, config} (config as a dict or as
+    config_json), from this PC or from a shared file (untrusted: anything unexpected gives None = unknown)."""
+    campaign = campaign or {}
+    pv = _campaign_config(campaign).get("prompt_versions")
+    if isinstance(pv, dict) and isinstance(pv.get(prompt_id), str):
+        return pv[prompt_id]
+    gv = campaign.get("prompts_version")
+    if gv == pset["version"]:
+        return pset["versions"].get(prompt_id)
+    old = pset["legacy"].get(gv) if isinstance(gv, str) else None
+    return old.get(prompt_id) if isinstance(old, dict) and isinstance(old.get(prompt_id), str) else None
+
+
+def is_current(pset: dict, campaign: dict | None, prompt_id: str) -> bool:
+    """True when the answer was made with the prompt as it is in the benchmark today."""
+    v = run_prompt_version(pset, campaign, prompt_id)
+    return v is not None and v == pset["versions"].get(prompt_id)
+
+
+def effective_version(pset: dict, campaign: dict | None, prompt_id: str) -> str | None:
+    """Version used to group answers (Compare, leaderboard): the current benchmark version when the answer was made
+    with today's prompt, even in a campaign made before other prompts were added; otherwise the campaign's version."""
+    if is_current(pset, campaign, prompt_id):
+        return pset["version"]
+    return (campaign or {}).get("prompts_version")
+
+
+def campaign_current(pset: dict, campaign: dict | None) -> bool:
+    """A campaign is up to date when every prompt it ran is still the same in the benchmark (History, Overview:
+    the other campaigns are archived automatically)."""
+    ids = _campaign_config(campaign).get("prompts")
+    if not isinstance(ids, list) or not ids:
+        return (campaign or {}).get("prompts_version") == pset["version"]
+    return all(isinstance(i, str) and is_current(pset, campaign, i) for i in ids)
 
 
 def load_evaluation(s: Settings | None = None) -> dict:

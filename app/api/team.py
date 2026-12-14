@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 
 from .. import machine as machine_info
+from ..config import campaign_current, load_prompts
 from ..judge import shared_judgments
 from ..share import HELP, ShareError, author, filename_for, pc_name, scrub_home
 from ..state import (
@@ -141,7 +142,7 @@ async def share_all():
 @router.get("/api/team")
 def team():
     """Campagnes partagées par toute l'équipe (fichiers de la branche `resultats` déjà récupérés)."""
-    camps = []
+    camps, pset = [], load_prompts(settings)
     for fl in share.files():
         camp = fl.get("campaign") if isinstance(fl.get("campaign"), dict) else {}
         runs = [clean_run(r) for r in fl.get("runs") or [] if isinstance(r, dict)]
@@ -149,6 +150,7 @@ def team():
                       "machine": machine_info.label(fl.get("machine")) if isinstance(fl.get("machine"), dict) else None,
                       **{k: camp.get(k) for k in ("name", "created_at", "finished_at", "prompts_version")},
                       "config": camp.get("config") if isinstance(camp.get("config"), dict) else {},
+                      "prompts_current": campaign_current(pset, camp),
                       "success": len(runs), "passed": sum(1 for r in runs if r["passed"] == 1),
                       "stale_runs": sum(1 for r in runs if stale_harness(r)),
                       "checked": sum(1 for r in runs if r["passed"] is not None)})

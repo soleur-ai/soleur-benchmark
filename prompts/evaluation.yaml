@@ -23,7 +23,8 @@
 #            app = the app inspects the page itself, app/page_inspect.py, and the judge reads its report in one
 #            direct call: a judge in a harness cost 150,000 to 750,000 input tokens per landing page, 07/12/2026)
 #   inspect: with harness app: page (one HTML page) | compare (the page and the page of the previous step) |
-#            print (a page to print: @page, sizes) | sql (run in SQLite) | shell (bash -n, shellcheck) |
+#            print (a page to print: @page, sizes) | sql (run in SQLite) | sql_seed (the schema of the previous
+#            step, then the inserts of the answer, run in SQLite) | shell (bash -n, shellcheck) |
 #            ci (YAML, pinned actions, actionlint). The code of the answer is never run (app/code_inspect.py).
 #            Code that must be run to be judged (Python of fin-treasury, eng-double-billing) stays in the harness.
 #   tools:   what the judge must run, one line per tool (with harness app: what the app checks, shown in the app)
@@ -139,6 +140,253 @@ prompts:
       - {id: error_handling, label: Errors handled, description: "missing file, missing column and invalid date give a clear message and a non-zero exit, no traceback."}
       - {id: exit_code, label: Exit code, description: "exit code 1 when at least one duplicate is found, 0 otherwise."}
       - {id: code_quality, label: Code quality, description: "standard library only, typed functions, docstrings and comments in English, readable structure."}
+
+  # ------------------------------------- Engineering: one task, every prompting technique (eng-landing-*, eng-sql-*)
+  # Same core criteria for the 7 techniques of a task (YAML anchors), plus one criterion for what the technique asks.
+  eng-landing-zs:
+    title: "Landing page: zero-shot"
+    harness: app
+    inspect: page
+    tools: &landing_tools
+      - "Structure: doctype, lang, viewport, unclosed tags, external resources, headings and landmarks in order."
+      - "Accordion and script: triggers and aria-expanded, keyboard reach, JavaScript syntax (node --check), ids looked up by the script but missing."
+      - "Accessibility: WCAG contrast of the colours set in the CSS, text under 16 px, focus styles, widths that scroll on a phone, images without alt."
+    criteria:
+      - &lp_sections {id: sections_complete, label: All sections, description: "header, hero, the 3 how-it-works steps, the consultation modes (video, audio call, message), the reassurance block (licensed vets, GDPR, HDS), pricing, exactly 4 FAQ questions, footer."}
+      - &lp_pricing {id: pricing_message, label: Pricing explained right, description: "says that the 2.90 EUR fee is per booking and that the vet sets the price of the consultation; never presents 2.90 EUR as the price of the consultation; no invented figure, review or testimonial."}
+      - &lp_code {id: code_validity, label: Valid single-file HTML, description: "one self-contained file, well-formed tags, CSS and JS inline, no external resource (font, image, script), no broken or unclosed element."}
+      - &lp_responsive {id: responsive, label: Responsive layout, description: "viewport meta tag, media queries or fluid layout; usable on a phone and a desktop with no horizontal scroll."}
+      - &lp_js {id: interactivity, label: Working JS, description: "the FAQ (and any menu) works with the mouse and the keyboard, with no console error."}
+      - &lp_a11y {id: accessibility, label: Accessibility for all ages, description: "lang attribute, semantic tags, aria attributes on the interactive parts, visible focus, readable text size, WCAG AA contrast."}
+      - &lp_copy {id: copywriting, label: Clear French copy, description: "page texts in French, formal 'vous', clear value proposition for pet owners, no lorem ipsum or placeholder; code comments in English."}
+
+  eng-landing-fs:
+    title: "Landing page: few-shot"
+    harness: app
+    inspect: page
+    tools: *landing_tools
+    criteria:
+      - {id: examples_followed, label: Conventions of the examples, description: "imitates the examples: semantic sections with aria-labelledby, BEM class names (block__element), CSS custom properties instead of hard-coded values, short sentences with 'vous' and no jargon, in the tone of the example title and button (without copying more than the examples allow)."}
+      - *lp_sections
+      - *lp_pricing
+      - *lp_code
+      - *lp_responsive
+      - *lp_js
+      - *lp_a11y
+      - *lp_copy
+
+  eng-landing-cot:
+    title: "Landing page: chain-of-thought"
+    harness: app
+    inspect: page
+    tools: *landing_tools
+    criteria:
+      - {id: reasoning_quality, label: Reasoning that guides the code, description: "a 'Reasoning' block of 120 words maximum before the code, covering the 5 points (conversion goal and journey, section hierarchy for all ages, responsive strategy, accessibility, JS components); the code really applies what it says."}
+      - *lp_sections
+      - *lp_pricing
+      - *lp_code
+      - *lp_responsive
+      - *lp_js
+      - *lp_a11y
+      - *lp_copy
+
+  eng-landing-chain-1:
+    title: "Landing page: prompt chaining, step 1 (structure and texts)"
+    harness: none
+    criteria:
+      - {id: sections_complete, label: All sections, description: "one object per section: header, hero, how it works with 3 steps, consultation modes (video, audio call, message), reassurance (licensed vets, GDPR, HDS), pricing, 4 FAQ questions with answers, footer."}
+      - {id: pricing_message, label: Pricing explained right, description: "2.90 EUR per booking, price of the consultation set by the vet; never presented as the consultation price; no invented figure or testimonial."}
+      - {id: emergency_notice, label: Emergency reminder, description: "says that a life-threatening emergency must go to a clinic."}
+      - {id: copy_quality, label: Copy ready for the page, description: "texts in French, short sentences, formal 'vous', clear for all ages; each cta is a short, useful action (or empty when the section needs none)."}
+
+  eng-landing-chain-2:
+    title: "Landing page: prompt chaining, step 2 (HTML and CSS)"
+    harness: app
+    inspect: page
+    tools: *landing_tools
+    criteria:
+      - {id: texts_unchanged, label: Texts of step 1 kept, description: "every title, text and cta of the JSON given in the task is on the page, unchanged, in the right section; nothing added or dropped."}
+      - {id: no_js, label: No JavaScript, description: "no script at all, as asked at this step (the FAQ is shown without JS, for example as plain text or details/summary)."}
+      - *lp_code
+      - {id: responsive, label: Mobile-first layout, description: "viewport meta tag, base styles for the phone and min-width media queries for larger screens; no horizontal scroll."}
+      - {id: accessibility, label: Semantic and AA contrast, description: "semantic tags and landmarks, heading order, WCAG AA contrast with #1F3F6E and #4A86C5, visible focus; comments in English."}
+
+  eng-landing-chain-3:
+    title: "Landing page: prompt chaining, step 3 (JS and review)"
+    harness: app
+    inspect: compare
+    tools:
+      - "The checks of the landing page, on the final page."
+      - "Compared with the page of the previous step: visible text, headings and landmarks, script, ids, breakpoints."
+    criteria:
+      - {id: texts_unchanged, label: Texts unchanged, description: "the visible texts of the previous page are all kept, unchanged (compare report)."}
+      - {id: js_features, label: The 3 JS features, description: "a mobile menu, an accessible FAQ accordion (aria-expanded updated, works with the keyboard) and smooth scrolling, all working with no console error."}
+      - {id: fixes_listed, label: Real fixes, listed, description: "the final comment lists the fixes made; each one is real (visible in the code) and is an accessibility or responsive improvement; no real defect of the previous page left unfixed."}
+      - *lp_code
+      - *lp_a11y
+
+  eng-landing-sc:
+    title: "Landing page: self-consistency"
+    harness: app
+    inspect: page
+    tools: *landing_tools
+    criteria:
+      - {id: consensus_method, label: Consensus applied, description: "a table of the 3 versions (centered, two columns, full-screen hero) with a score /20 consistent with the 4 axes; the choices kept are those of at least 2 versions, ties settled by the scores; the final code matches the choices kept."}
+      - *lp_sections
+      - *lp_pricing
+      - *lp_code
+      - *lp_responsive
+      - *lp_js
+      - *lp_a11y
+      - *lp_copy
+
+  eng-landing-gk:
+    title: "Landing page: generate knowledge"
+    harness: app
+    inspect: page
+    tools: *landing_tools
+    criteria:
+      - {id: knowledge_quality, label: Reliable practices, applied, description: "8 practices on the asked topics, each true and each with its application to DoctoAnimo; the page visibly applies them (accessibility, readability, GDPR and cookie notices, SEO basics, call to action)."}
+      - *lp_sections
+      - *lp_pricing
+      - *lp_code
+      - *lp_responsive
+      - *lp_js
+      - *lp_a11y
+      - *lp_copy
+
+  eng-landing-tot:
+    title: "Landing page: tree of thoughts"
+    harness: app
+    inspect: page
+    tools: *landing_tools
+    criteria:
+      - {id: branch_evaluation, label: Branches explored and pruned, description: "3 branches (steps in the hero, reassurance first, pricing first), each with its section order, 2 risks and 4 scores; branches under 12/20 eliminated; the page follows the chosen (or merged) order and answers its risks."}
+      - *lp_sections
+      - *lp_pricing
+      - *lp_code
+      - *lp_responsive
+      - *lp_js
+      - *lp_a11y
+      - *lp_copy
+
+  eng-sql-zs:
+    title: "SQL database: zero-shot"
+    harness: app
+    inspect: sql
+    tools: &sql_tools
+      - "The script run in an in-memory SQLite (PostgreSQL syntax converted): every error, tables in order with their rows, foreign keys and indexes."
+      - "Foreign key check (rows pointing to nothing), CHECK / UNIQUE / NOT NULL / index counts, BEGIN and COMMIT."
+    criteria:
+      - &sq_entities {id: entity_coverage, label: Every entity modelled, description: "owners, pets, clinics, vets, subscriptions, teleconsultations, messages, health records, payments and GDPR consents all exist as tables."}
+      - &sq_schema {id: schema_integrity, label: Keys, constraints and indexes, description: "primary keys everywhere, foreign keys to the right tables, sound cardinalities, NOT NULL, CHECK and UNIQUE where useful, indexes on the foreign keys and frequent searches."}
+      - &sq_rules {id: business_rules, label: Business rules of the context, description: "amounts in integer cents; subscription 5900 cents; service fee 290 cents per booking; no commission on the medical act."}
+      - &sq_gdpr {id: gdpr_modelling, label: GDPR modelling, description: "consents timestamped with purpose and text version, withdrawal possible; minimal personal data; health data separated from identity data."}
+      - &sq_seed {id: seed_integrity, label: Test data consistent, description: "fictitious data with at least the asked counts; INSERTs in foreign-key order; every reference exists (see the foreign key check of the report)."}
+      - &sq_notes {id: design_notes, label: Design notes, description: "the design choices come after the SQL, are justified, and stay within 300 words; SQL comments in English."}
+
+  eng-sql-fs:
+    title: "SQL database: few-shot"
+    harness: app
+    inspect: sql
+    tools: *sql_tools
+    criteria:
+      - {id: examples_followed, label: Conventions of the examples, description: "singular snake_case tables, <table>_id keys as BIGINT GENERATED ALWAYS AS IDENTITY, amounts suffixed _cents, English column names, TIMESTAMPTZ with DEFAULT now(), CHECK lists like the consent example, everywhere."}
+      - *sq_entities
+      - *sq_schema
+      - *sq_rules
+      - *sq_gdpr
+      - *sq_seed
+      - *sq_notes
+
+  eng-sql-cot:
+    title: "SQL database: chain-of-thought"
+    harness: app
+    inspect: sql
+    tools: *sql_tools
+    criteria:
+      - {id: reasoning_quality, label: Reasoning that guides the schema, description: "a 'Reasoning' block of 150 words maximum before the script, covering the 4 points; it answers the 2 cardinality questions (vet and clinics, pet and owners) and the schema applies those answers."}
+      - *sq_entities
+      - *sq_schema
+      - *sq_rules
+      - *sq_gdpr
+      - *sq_seed
+      - *sq_notes
+
+  eng-sql-chain-1:
+    title: "SQL database: prompt chaining, step 1 (conceptual model)"
+    harness: none
+    criteria:
+      - {id: entity_coverage, label: Every entity, description: "the 10 entities of the task, each with its key attributes."}
+      - {id: cardinalities, label: Cardinalities settled, description: "every relationship has an explicit cardinality; vet and clinic, pet and owner are settled with a clear choice, not left open."}
+      - {id: sensitive_flags, label: Sensitive data flagged right, description: "the sensitive column is right: health records, messages, consents, identity and payment data flagged yes; reference data no."}
+      - {id: business_rules, label: Business rules, description: "subscription at 59 EUR excl. VAT/month, 2.90 EUR fee per teleconsultation, 0% commission, all reflected in the attributes."}
+
+  eng-sql-chain-2:
+    title: "SQL database: prompt chaining, step 2 (creation script)"
+    harness: app
+    inspect: sql
+    tools: *sql_tools
+    criteria:
+      - {id: model_followed, label: Follows the model, description: "every entity and cardinality of the model given in the task becomes the matching tables and keys, nothing dropped or changed without saying so."}
+      - *sq_schema
+      - *sq_rules
+      - *sq_gdpr
+      - *sq_notes
+
+  eng-sql-chain-3:
+    title: "SQL database: prompt chaining, step 3 (test dataset)"
+    harness: app
+    inspect: sql_seed
+    tools:
+      - "The creation script of the previous step run in an in-memory SQLite, then the inserts of this answer: every error, rows per table, foreign key check."
+    criteria:
+      - {id: seed_counts, label: Asked counts, description: "at least 3 clinics, 5 vets, 10 owners, 15 pets, 20 teleconsultations, plus messages, payments, health records and consents."}
+      - {id: seed_integrity, label: Consistent data, description: "INSERTs in foreign-key order, every reference exists, amounts and dates agree with the consultations; fictitious data only."}
+      - {id: schema_unchanged, label: Schema unchanged, description: "inserts only, no CREATE / ALTER / DROP; the columns used are those of the given script."}
+      - {id: transaction, label: One transaction, description: "the whole script runs in one go inside BEGIN ... COMMIT."}
+
+  eng-sql-sc:
+    title: "SQL database: self-consistency"
+    harness: app
+    inspect: sql
+    tools: *sql_tools
+    criteria:
+      - {id: consensus_method, label: Consensus applied, description: "a table Decision | A | B | C | Kept for the 4 ambiguous decisions; what is kept is the majority option; the final schema applies it."}
+      - *sq_entities
+      - *sq_schema
+      - *sq_rules
+      - *sq_gdpr
+      - *sq_seed
+      - *sq_notes
+
+  eng-sql-gk:
+    title: "SQL database: generate knowledge"
+    harness: app
+    inspect: sql
+    tools: *sql_tools
+    criteria:
+      - {id: knowledge_quality, label: Reliable principles, applied, description: "8 principles on the asked topics, each true and each applied to DoctoAnimo; the schema visibly follows them (types, deletion strategy, retention, separation of sensitive data)."}
+      - *sq_entities
+      - *sq_schema
+      - *sq_rules
+      - *sq_gdpr
+      - *sq_seed
+      - *sq_notes
+
+  eng-sql-tot:
+    title: "SQL database: tree of thoughts"
+    harness: app
+    inspect: sql
+    tools: *sql_tools
+    criteria:
+      - {id: branch_evaluation, label: Branches explored and pruned, description: "3 branches (normalised tables, JSONB, append-only log) scored on the 4 axes; branches under 12/20 eliminated; the choice is justified in 2 sentences and the schema applies it."}
+      - *sq_entities
+      - *sq_schema
+      - *sq_rules
+      - *sq_gdpr
+      - *sq_seed
+      - *sq_notes
 
   # ---------------------------------------------------------------- Marketing
   mkt-email-subjects:

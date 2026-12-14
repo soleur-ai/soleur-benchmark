@@ -188,6 +188,13 @@ def test_refusals_cost_nothing(env):
     c, run = env["c"], env["run"]
     assert c.post(f"/api/runs/{run(status='error')}/judge", json={"judge": "glm-5.3"}).status_code == 409
     assert c.post(f"/api/runs/{run(campaign=2)}/judge", json={"judge": "glm-5.3"}).status_code == 409  # old prompts
+    # a campaign of an older benchmark version whose prompt is unchanged today (per-prompt version): judged
+    pv = load_prompts(env["s"])["versions"]["support-ticket"]
+    env["db"].execute("INSERT INTO campaigns (id, name, created_at, status, prompts_version, config_json) VALUES "
+                      "(3, 'before new prompts', '2026-12-01', 'done', 'oldversion', ?)",
+                      (json.dumps({"prompts": ["support-ticket"], "prompt_versions": {"support-ticket": pv}}),))
+    refused = c.get(f"/api/runs/{run(campaign=3)}/judgments").json()["refused"]
+    assert refused["glm-5.3"] is None
     assert c.post(f"/api/runs/{run(prompt='no-such-prompt')}/judge", json={"judge": "glm-5.3"}).status_code == 409
     assert c.post(f"/api/runs/{run()}/judge", json={"judge": "some-other-model"}).status_code == 400
     assert c.post("/api/runs/999/judge", json={"judge": "glm-5.3"}).status_code == 404

@@ -244,6 +244,13 @@ essai avec harnais est signalée (« coupée (contexte trop petit) »).
 Chaque campagne enregistre sa configuration et la **version du jeu de prompts** (hash de `prompts/`). Deux campagnes
 avec la même version et la même configuration utilisent exactement les mêmes prompts et contextes.
 
+Since 14/12/2026 each campaign also stores the **version of each prompt** it ran (`prompt_versions` in its config:
+hash of the context, of the prompt's entry and of the prompt it is chained to). Two answers to a prompt are compared
+when their prompt versions are equal, whatever the rest of the benchmark: adding a prompt, or editing another one,
+leaves older answers current. Campaigns made before only stored the global version: `prompts/legacy-versions.yaml`
+(written by `scripts/legacy_prompt_versions.py` from the git history) gives the prompt versions of each old global
+version.
+
 ## Configuration
 
 | Fichier | Rôle |
@@ -281,19 +288,29 @@ essai au plus). Ils s'affichent sous la réponse (aperçu des pages HTML), et so
         file: "*.sql"
 ```
 
-Modifier `prompts/benchmark.yaml` change la version du benchmark : les nouvelles campagnes ne sont alors plus
-comparées aux anciennes dans l'onglet Comparer.
+Editing a prompt of `prompts/benchmark.yaml` changes the version of that prompt (and of the prompts chained to it):
+answers made with the former text are no longer compared with the new ones in Compare, can no longer be judged, and
+their campaign is archived automatically. Adding a prompt changes nothing for the existing answers.
 
 ### Chained prompts (since 01/12/2026)
 
-The benchmark has 26 prompts in 8 departments, each written with a prompting technique (`technique` field: zero-shot,
-few-shot, chain-of-thought, tree of thoughts, generate knowledge, self-consistency, prompt chaining). Four prompts are
-**chained** (`depends_on`): `eng-tailwind` ← `eng-landing`, `mkt-flyer` ← `mkt-brand-guide`,
+The benchmark has 44 prompts in 8 departments (26 until 14/12/2026), each written with a prompting technique
+(`technique` field: zero-shot, few-shot, chain-of-thought, tree of thoughts, generate knowledge, self-consistency,
+prompt chaining). Among the first 26, four prompts are **chained** (`depends_on`): `eng-tailwind` ← `eng-landing`, `mkt-flyer` ← `mkt-brand-guide`,
 `legal-terms` ← `legal-terms-clauses`, `ops-cicd` ← `ops-deploy-scripts`. Their text contains `{{previous_output}}`,
 replaced at run time by the answer of the **same model, harness and repetition** to the previous prompt (plus the
 files written by a harness). The previous prompt is added to the campaign automatically and runs first; if it fails,
 the chained run is marked as an error. The prompt actually sent is saved in `runs.prompt_text` and shown to the AI
 judge.
+
+### One task, every technique (since 14/12/2026)
+
+18 more engineering prompts write the **same two tasks with each of the 7 techniques**, to compare the techniques on
+one model: `eng-landing-{zs,fs,cot,sc,gk,tot}` and `eng-landing-chain-1` → `-2` → `-3` (landing page, page texts in
+French), `eng-sql-{zs,fs,cot,sc,gk,tot}` and `eng-sql-chain-1` → `-2` → `-3` (PostgreSQL database). In New campaign,
+pick these prompts only (a chained step brings its previous steps). The judge of `eng-sql-chain-3` runs the schema of
+step 2, then the inserts (`inspect: sql_seed`). The "multi-run" variant of self-consistency (3 zero-shot answers
+merged by a 4th prompt) is not included: a chained prompt receives one previous answer only.
 
 ## Harnais en ligne de commande
 

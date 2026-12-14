@@ -29,7 +29,7 @@ import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from .config import Settings, _load_yaml, load_evaluation, load_harnesses, load_prompts
+from .config import Settings, _load_yaml, is_current, load_evaluation, load_harnesses, load_prompts
 from . import code_inspect
 from .db import DB
 from .harness_install import find_bin
@@ -343,19 +343,22 @@ def judge_variant(harness: dict) -> dict:
 
 # ---------- One answer ----------
 def load_run(db: DB, rid: int) -> dict | None:
-    return db.one("SELECT r.*, c.prompts_version FROM runs r JOIN campaigns c ON c.id = r.campaign_id WHERE r.id=?", (rid,))
+    return db.one("SELECT r.*, c.prompts_version, c.config_json AS campaign_config FROM runs r "
+                  "JOIN campaigns c ON c.id = r.campaign_id WHERE r.id=?", (rid,))
 
 
-def refusal(s: Settings, run: dict, judge: dict, spec: dict | None, version: str) -> str | None:
-    """Why this judge cannot grade this answer, checked BEFORE any paid call (None = it can)."""
+def refusal(s: Settings, run: dict, judge: dict, spec: dict | None, pset: dict) -> str | None:
+    """Why this judge cannot grade this answer, checked BEFORE any paid call (None = it can).
+    pset: load_prompts(), to compare the version of the prompt of the answer with today's."""
     if why := judge_ready(judge):
         return why
     if spec is None:
         return f"no judge prompt for {run['prompt_id']} in prompts/evaluation.yaml"
     if run["status"] != "success" or not answer_text(run)[0].strip():
         return "only a successful answer can be judged"
-    if run.get("prompts_version") != version:
-        return "this answer was made with an older version of the benchmark prompts"
+    if not is_current(pset, {"prompts_version": run.get("prompts_version"), "config_json": run.get("campaign_config")},
+                      run["prompt_id"]):
+        return "this answer was made with an older version of this benchmark prompt"
     if parent_of(s, run["prompt_id"]) and not run.get("prompt_text"):
         return "chained prompt: the task actually sent (with the previous answer) was not saved with this answer"
     if same_family(judge, run["model"]):
@@ -391,7 +394,7 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
         raise JudgeError(f"unknown judge: {judge_id}", 400)
     prompts = load_prompts(s)
     spec = load_evaluation(s)["prompts"].get(run["prompt_id"])
-    if why := refusal(s, run, judge, spec, prompts["version"]):
+    if why := refusal(s, run, judge, spec, prompts):
         raise JudgeError(why, 409)
     task = next((p["prompt"] for p in prompts["prompts"] if p["id"] == run["prompt_id"]), None)
     if task is not None and run.get("prompt_text"):
@@ -575,7 +578,7 @@ def make_router(db: DB, s: Settings, collector: UsageCollector, on_judged=None) 
             raise HTTPException(404, "unknown run")
         cfg, version, lab = load_judges(s), criteria_version(s), labels()
         spec = load_evaluation(s)["prompts"].get(run["prompt_id"])
-        pv = load_prompts(s)["version"]
+        pv = load_prompts(s)
         rows = db.query("SELECT * FROM judgments WHERE run_id=? ORDER BY created_at DESC", (rid,))
         return {"judgments": [_out(r, lab.get(r["judge"], r["judge"]), version) for r in rows],
                 "mode": spec and ("harness" if uses_harness(spec) else "api"),
