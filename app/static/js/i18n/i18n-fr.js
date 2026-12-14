@@ -71,6 +71,8 @@ window.I18N_FR = {
     "Median duration of one answer": "Durée médiane d'une réponse",
     "Time": "Durée",
     "Cost / answer": "Coût / réponse",
+    "Cost / accepted task": "Coût / tâche acceptée",
+    "Cost of the graded answers, failed ones included, divided by the answers the judge accepted (pass)": "Coût des réponses notées, échecs compris, divisé par le nombre de réponses acceptées (pass) par le juge",
     "not graded by this judge": "pas noté par ce juge",
     "Mean score of each model in each department. The best of each column is outlined.": "Note moyenne de chaque modèle dans chaque département. Le meilleur de chaque colonne est encadré.",
     "Prompt-specific": "Propres au prompt",

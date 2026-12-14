@@ -52,6 +52,9 @@ const costTxt = e =>
     : e.cost_usd == null
       ? `<span title="${T("Price not published by the provider")}">?</span>`
       : "$" + nf(e.cost_usd, 4);
+// Cost of the graded answers (failed ones included) / answers accepted ("pass") by the judge. "–" = none accepted.
+const acceptedTxt = e =>
+  e.local ? T("local") : e.cost_usd == null ? "?" : e.cost_per_accepted == null ? "–" : "$" + nf(e.cost_per_accepted, 4);
 const durTxt = s => (s == null ? "–" : s >= 60 ? nf(s / 60, 1) + " min" : nf(s, 0) + " s");
 
 // ---------- Load ----------
@@ -107,7 +110,8 @@ function renderBoard() {
   $("#lb-table").innerHTML =
     `<thead><tr><th class="num">#</th><th>${T("Model")}</th><th>${T("Score /5")}</th><th>${T("Profile")}</th>` +
     `<th class="num lb-x" title="${T("Prompts graded / prompts of the benchmark")}">${T("Prompts")}</th>` +
-    `<th class="num lb-x">${T("Cost / answer")}</th></tr></thead><tbody>` +
+    `<th class="num lb-x">${T("Cost / answer")}</th>` +
+    `<th class="num lb-x" title="${T("Cost of the graded answers, failed ones included, divided by the answers the judge accepted (pass)")}">${T("Cost / accepted task")}</th></tr></thead><tbody>` +
     es
       .map(e => {
         return (
@@ -116,7 +120,7 @@ function renderBoard() {
             ? `<td colspan="2" class="mut">${T("not graded by this judge")}</td>`
             : `<td class="lb-score"><b>${nf(e.score, 2)}</b>${scoreBar(e.score)}</td><td>${profileTags(e, lb.domains.length)}</td>`) +
           `<td class="num lb-x">${e.prompts}/${lb.common ? lb.common_prompts : lb.prompts_total}</td>` +
-          `<td class="num lb-x">${costTxt(e)}</td></tr>`
+          `<td class="num lb-x">${costTxt(e)}</td><td class="num lb-x">${acceptedTxt(e)}</td></tr>`
         );
       })
       .join("") +
@@ -296,13 +300,13 @@ function renderValue() {
       kpi(T("Cheapest API of the near-best"), cheap, e => `${e.local ? T("local") : "$" + nf(e.cost_usd, 4) + T(" per answer")} · ${nf(e.score, 2)} /5`)
     : "";
   $("#an-value").innerHTML = rs.length
-    ? `<thead><tr><th>${T("Model")}</th><th>${T("Score /5")}</th><th class="num">${T("Cost / answer")}</th><th class="num">${T("Cost / 100 answers")}</th><th class="num">${T("Time / answer")}</th></tr></thead><tbody>` +
+    ? `<thead><tr><th>${T("Model")}</th><th>${T("Score /5")}</th><th class="num">${T("Cost / answer")}</th><th class="num">${T("Cost / 100 answers")}</th><th class="num">${T("Cost / accepted task")}</th><th class="num">${T("Time / answer")}</th></tr></thead><tbody>` +
       rs
         .map(
           e =>
             `<tr><td>${modelCell(e)}</td><td class="lb-score"><b>${nf(e.score, 2)}</b>${scoreBar(e.score)}</td>` +
             `<td class="num">${costTxt(e)}</td><td class="num">${e.local ? "–" : e.cost_usd == null ? "–" : "$" + nf(100 * e.cost_usd, 2)}</td>` +
-            `<td class="num">${durTxt(e.latency_s)}</td></tr>`
+            `<td class="num">${acceptedTxt(e)}</td><td class="num">${durTxt(e.latency_s)}</td></tr>`
         )
         .join("") +
       "</tbody>"
