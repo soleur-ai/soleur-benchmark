@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CALLS: list[dict] = []
 REPLY = {"text": ""}
 TICKET_SCORES = {"acknowledges_issue": 4, "no_unauthorised_commitment": 5, "empathy": 4, "deescalation": 4,
-                 "structure": 4, "instruction_following": 5, "factual_accuracy": 4, "language_quality": 2, "usability": 4}
+                 "structure": 4, "instruction_following": 5, "factual_accuracy": 4, "language_quality": 4, "usability": 2}
 
 fake = FastAPI()
 
@@ -455,7 +455,7 @@ def test_grades_shared_with_the_team_and_cleaned_when_read_back(env):
     env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"})  # failed grade: stays here
     shared = J.shared_judgments(env["db"], env["s"], rid)
     assert [g["judge"] for g in shared] == ["glm-5.3"] and shared[0]["verdict"] == "fail"
-    assert {s["id"]: s["score"] for s in shared[0]["scores"]}["language_quality"] == 2
+    assert {s["id"]: s["score"] for s in shared[0]["scores"]}["usability"] == 2
     assert "current" not in shared[0] and "error" not in shared[0]
 
     back = J.clean_shared_judgments(json.loads(json.dumps(shared)), J.criteria_version(env["s"]))
@@ -464,7 +464,7 @@ def test_grades_shared_with_the_team_and_cleaned_when_read_back(env):
             {"verdict": "pass", "judge": 5, "scores": [{"id": "a", "score": 9}, "x"], "issues": "no", "cost_usd": "1",
              "mode": "<b>", "criteria_version": "old"}]
     g, = J.clean_shared_judgments(evil, J.criteria_version(env["s"]))
-    assert g["judge"] == "5" and g["scores"] == [{"id": "a", "label": "a", "score": None, "missing": False}] and g["issues"] == []
+    assert g["judge"] == "5" and g["scores"] == [{"id": "a", "label": "a", "score": None, "missing": False, "severity": "major"}] and g["issues"] == []
     assert g["cost_usd"] is None and g["mode"] == "api" and not g["current"]
     assert J.clean_shared_judgments("garbage", None) == []
 
@@ -650,3 +650,35 @@ def test_invoice_dates_and_amounts_checked_by_the_app():
     assert {k: v["score"] for k, v in bad.items()} == {"amounts_right": 1, "dates": 1}
     assert len(issues) >= 3
     assert J.auto_scores([{"id": "x"}], "text", {}) == ({}, [])  # no auto criterion: nothing to add
+
+
+# ---------- Severity levels (SAE-63) ----------
+def test_every_criterion_has_a_severity_and_the_judge_is_not_told_about_it():
+    from app.config import load_evaluation
+    for pid, spec in load_evaluation()["prompts"].items():
+        for c in spec["criteria"]:
+            assert c.get("severity") in J.SEVERITY_WEIGHT, (pid, c["id"])
+        assert "severity" not in spec["judge_prompt"].lower()  # the app applies it: it never biases the judge
+
+
+def test_severity_decides_the_verdict():
+    V = J.verdict_of
+    assert V([5, 2], severities=["major", "minor"]) == "partial"  # a minor 2 never fails the answer
+    assert V([5, 3], severities=["major", "minor"]) == "pass"     # and a minor 3 does not stop a pass
+    assert V([5, 3], severities=["major", "major"]) == "partial"
+    assert V([5, 2], severities=["critical", "major"]) == "fail"
+    assert V([2, 5], severities=["critical", "minor"]) == "fail"
+    assert V([4, 5]) == "pass" and V([3, 5]) == "partial" and V([1]) == "fail"  # no severity = every criterion major
+    assert V([5, 5], missing=1, severities=["minor", "minor"]) == "partial"  # a missing score still blocks a pass
+    crit = [{"id": "a", "severity": "critical"}, {"id": "b", "severity": "minor"}]
+    p = J.parse_reply('{"scores": {"a": 5, "b": 2}}', crit)
+    assert p["verdict"] == "partial" and [x["severity"] for x in p["scores"]] == ["critical", "minor"]
+    assert J.parse_reply('{"scores": {"a": 2, "b": 5}}', crit)["verdict"] == "fail"
+    assert J.severity_of({}) == "major" and J.severity_of({"severity": "huge"}) == "major"
+
+
+def test_grade_score_weighs_critical_criteria_more_than_minor_ones():
+    g = {"scores": [{"score": 5, "severity": "minor"}, {"score": 1, "severity": "critical"}]}
+    assert J.grade_score(g) == pytest.approx((5 * 1 + 1 * 3) / 4)
+    old = {"scores": [{"score": 5}, {"score": 1}]}  # a grade made before the severities: plain mean
+    assert J.grade_score(old) == 3

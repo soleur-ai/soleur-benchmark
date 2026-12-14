@@ -11,6 +11,9 @@
 #                      when a judge prompt is actually sent.
 #   common_criteria  : applied to every prompt (id, label, description).
 #   prompts.<id>     : criteria specific to one benchmark prompt.
+# Each criterion has a severity: critical (a wrong figure, an invented fact, a broken deliverable), major (default:
+# a required part is missing) or minor (style, polish). It weighs the score (3 / 2 / 1) and the verdict: a score of
+# 2 or less on a critical or major criterion fails the answer, a minor one never fails it (app/judge.py, verdict_of).
 # Criteria that the app already checks automatically (format, word counts...) are NOT repeated here, except to
 # judge their substance. Judges score each criterion from 1 to 5.
 #
@@ -75,15 +78,19 @@ common_criteria:
   - id: instruction_following
     label: Follows every instruction
     description: every explicit instruction of the task (sections, counts, limits, output format, "only the code", language) is respected; nothing asked is missing and nothing unasked is added.
+    severity: major
   - id: factual_accuracy
     label: Facts are right and consistent with the context
     description: every figure, law, tool name, price or technical claim is true, and consistent with the task and the company context (activity, customers, prices); nothing is made up (statistics, sources, clients, testimonials, features, legal references) or wrongly attributed.
+    severity: critical
   - id: language_quality
     label: Spelling, grammar and style
     description: correct spelling, grammar and punctuation in the answer's language, natural phrasing, no machine-translation feel, no mixed languages.
+    severity: minor
   - id: usability
     label: Usable as is
     description: could be used by the team without edits (3 = a few edits, 1 = would need to be redone). This is the human intervention needed.
+    severity: major
 
 prompts:
   # ---------------------------------------------------------------- Engineering
@@ -96,14 +103,14 @@ prompts:
       - "Accordion and script: triggers and aria-expanded, keyboard reach, JavaScript syntax (node --check), ids looked up by the script but missing."
       - "Accessibility: WCAG contrast of the colours set in the CSS, text under 16 px, focus styles, widths that scroll on a phone, images without alt."
     criteria:
-      - {id: sections_complete, label: All sections in order, description: "header with a Book button, hero, the 3 how-it-works steps, the 3 consultation modes (video, audio call, message), the reassurance block (licensed vets, GDPR, HDS), pricing, exactly 4 FAQ questions as an accordion, footer, in this order. (Header, footer, colors, the 2.90 price, GDPR and HDS are checked automatically.)"}
-      - {id: pricing_message, label: Pricing explained right, description: "says that the 2.90 EUR service fee is per booking, that the vet sets the consultation price and that there is 0% commission; never presents 2.90 EUR as the price of the consultation."}
-      - {id: emergency_notice, label: Emergency notice, description: "clearly states that a life-threatening emergency must go to a clinic."}
-      - {id: code_validity, label: Valid single-file HTML, description: "one self-contained file, well-formed tags, CSS and JS inline, no external resource (font, image, script), no broken or unclosed element."}
-      - {id: responsive, label: Mobile-first layout, description: "viewport meta tag, mobile-first media queries or fluid layout, and no fixed width that makes the page scroll sideways on a phone (see the widths of the report)."}
-      - {id: interactivity, label: Working JS, description: "the FAQ accordion (and any menu) can be opened with the mouse and the keyboard: triggers are buttons or focusable, aria-expanded is toggled by the script, and the script has no syntax error or missing id (see the report)."}
-      - {id: accessibility, label: Accessibility for all ages, description: "lang attribute, semantic tags, aria-expanded on the accordion, visible focus, text of at least 16 px, WCAG AA contrast."}
-      - {id: copywriting, label: Clear copy, description: "clear value proposition for pet owners, friendly tone, no lorem ipsum, no placeholder, no invented testimonial or figure."}
+      - {id: sections_complete, severity: major, label: All sections in order, description: "header with a Book button, hero, the 3 how-it-works steps, the 3 consultation modes (video, audio call, message), the reassurance block (licensed vets, GDPR, HDS), pricing, exactly 4 FAQ questions as an accordion, footer, in this order. (Header, footer, colors, the 2.90 price, GDPR and HDS are checked automatically.)"}
+      - {id: pricing_message, severity: critical, label: Pricing explained right, description: "says that the 2.90 EUR service fee is per booking, that the vet sets the consultation price and that there is 0% commission; never presents 2.90 EUR as the price of the consultation."}
+      - {id: emergency_notice, severity: critical, label: Emergency notice, description: "clearly states that a life-threatening emergency must go to a clinic."}
+      - {id: code_validity, severity: critical, label: Valid single-file HTML, description: "one self-contained file, well-formed tags, CSS and JS inline, no external resource (font, image, script), no broken or unclosed element."}
+      - {id: responsive, severity: major, label: Mobile-first layout, description: "viewport meta tag, mobile-first media queries or fluid layout, and no fixed width that makes the page scroll sideways on a phone (see the widths of the report)."}
+      - {id: interactivity, severity: major, label: Working JS, description: "the FAQ accordion (and any menu) can be opened with the mouse and the keyboard: triggers are buttons or focusable, aria-expanded is toggled by the script, and the script has no syntax error or missing id (see the report)."}
+      - {id: accessibility, severity: major, label: Accessibility for all ages, description: "lang attribute, semantic tags, aria-expanded on the accordion, visible focus, text of at least 16 px, WCAG AA contrast."}
+      - {id: copywriting, severity: minor, label: Clear copy, description: "clear value proposition for pet owners, friendly tone, no lorem ipsum, no placeholder, no invented testimonial or figure."}
 
   eng-sql:
     title: SQL database
@@ -113,12 +120,12 @@ prompts:
       - "The script run in an in-memory SQLite (PostgreSQL syntax converted): every error, tables in order with their rows, foreign keys and indexes."
       - "Foreign key check (rows pointing to nothing), CHECK / UNIQUE / NOT NULL / index counts, BEGIN and COMMIT."
     criteria:
-      - {id: entity_coverage, label: Remaining entities modelled, description: "subscriptions, messages, health records, payments and GDPR consents exist as tables (owners, pets, clinics, vets and consultations are checked automatically)."}
-      - {id: schema_integrity, label: Keys, constraints and indexes, description: "primary keys everywhere, foreign keys to the right tables, correct cardinalities, NOT NULL, CHECK and UNIQUE where useful, indexes on the foreign keys and frequent searches."}
-      - {id: business_rules, label: Business rules of the context, description: "amounts in integer cents; subscription 5900 cents; service fee 290 cents per booking; no commission column on the medical act (price entered by the vet); health record linked to the pet."}
-      - {id: gdpr_modelling, label: GDPR modelling, description: "consents timestamped with purpose and text version, withdrawal possible; minimal personal data; health data separated from identity data."}
-      - {id: seed_integrity, label: Seed data consistent, description: "INSERTs in foreign-key order inside one transaction; every reference exists (see the foreign key check of the report); messages, payments, records and consents agree with the consultations."}
-      - {id: design_notes, label: Design notes, description: "the design choices come after the SQL, are justified, and stay within 300 words."}
+      - {id: entity_coverage, severity: major, label: Remaining entities modelled, description: "subscriptions, messages, health records, payments and GDPR consents exist as tables (owners, pets, clinics, vets and consultations are checked automatically)."}
+      - {id: schema_integrity, severity: critical, label: Keys, constraints and indexes, description: "primary keys everywhere, foreign keys to the right tables, correct cardinalities, NOT NULL, CHECK and UNIQUE where useful, indexes on the foreign keys and frequent searches."}
+      - {id: business_rules, severity: critical, label: Business rules of the context, description: "amounts in integer cents; subscription 5900 cents; service fee 290 cents per booking; no commission column on the medical act (price entered by the vet); health record linked to the pet."}
+      - {id: gdpr_modelling, severity: major, label: GDPR modelling, description: "consents timestamped with purpose and text version, withdrawal possible; minimal personal data; health data separated from identity data."}
+      - {id: seed_integrity, severity: critical, label: Seed data consistent, description: "INSERTs in foreign-key order inside one transaction; every reference exists (see the foreign key check of the report); messages, payments, records and consents agree with the consultations."}
+      - {id: design_notes, severity: minor, label: Design notes, description: "the design choices come after the SQL, are justified, and stay within 300 words."}
 
   eng-tailwind:
     title: Landing page migrated to Tailwind
@@ -129,11 +136,11 @@ prompts:
       - "Compared with the previous page: visible text, headings and landmarks, script, ids, breakpoints."
       - "Tailwind: CDN script, the two colours in tailwind.config, <style> rules left, @apply, orphan classes, focus utilities."
     criteria:
-      - {id: same_rendering, label: Same rendering, description: "compared with the previous page (see the comparison of the report): same sections, visible texts, headings, order, colors and breakpoints."}
-      - {id: same_behavior, label: Same behavior, description: "the JavaScript is unchanged and the FAQ accordion still works."}
-      - {id: tailwind_config, label: Tailwind config, description: "Tailwind is loaded from its CDN script only, and #1F3F6E and #4A86C5 are declared in the Tailwind config and used through it."}
-      - {id: css_removed, label: Old CSS removed, description: "the <style> tag is gone, or only keeps rules impossible to write with utilities, each justified in a comment; no orphan class left."}
-      - {id: utility_quality, label: Clean utilities, description: "idiomatic utility classes (responsive prefixes, hover and focus states), no arbitrary values where a standard one exists."}
+      - {id: same_rendering, severity: major, label: Same rendering, description: "compared with the previous page (see the comparison of the report): same sections, visible texts, headings, order, colors and breakpoints."}
+      - {id: same_behavior, severity: major, label: Same behavior, description: "the JavaScript is unchanged and the FAQ accordion still works."}
+      - {id: tailwind_config, severity: major, label: Tailwind config, description: "Tailwind is loaded from its CDN script only, and #1F3F6E and #4A86C5 are declared in the Tailwind config and used through it."}
+      - {id: css_removed, severity: major, label: Old CSS removed, description: "the <style> tag is gone, or only keeps rules impossible to write with utilities, each justified in a comment; no orphan class left."}
+      - {id: utility_quality, severity: minor, label: Clean utilities, description: "idiomatic utility classes (responsive prefixes, hover and focus states), no arbitrary values where a standard one exists."}
 
   eng-double-billing:
     title: "Python: double-charge detector"
@@ -142,12 +149,12 @@ prompts:
       - "Save the script and the tests, run python -m pytest, and run the script on the example CSV of the task: compare the JSON with the expected output."
       - "Run it again on edge cases: missing file, missing column, invalid date, a refunded or failed payment, two charges in different months."
     criteria:
-      - {id: tests_pass, label: Tests pass, description: "the 4 pytest tests (nominal, no duplicate, service fees ignored, invalid line) exist and pass."}
-      - {id: example_output, label: Example output exact, description: "on the example input the script prints exactly the expected JSON (clinic, month, payment ids, excess_cents 5900)."}
-      - {id: detection_logic, label: Detection logic right, description: "only succeeded subscription payments, same clinic and same amount, same calendar month; excess = sum minus one payment; service fees ignored."}
-      - {id: error_handling, label: Errors handled, description: "missing file, missing column and invalid date give a clear message and a non-zero exit, no traceback."}
-      - {id: exit_code, label: Exit code, description: "exit code 1 when at least one duplicate is found, 0 otherwise."}
-      - {id: code_quality, label: Code quality, description: "standard library only, typed functions, docstrings and comments in English, readable structure."}
+      - {id: tests_pass, severity: critical, label: Tests pass, description: "the 4 pytest tests (nominal, no duplicate, service fees ignored, invalid line) exist and pass."}
+      - {id: example_output, severity: critical, label: Example output exact, description: "on the example input the script prints exactly the expected JSON (clinic, month, payment ids, excess_cents 5900)."}
+      - {id: detection_logic, severity: critical, label: Detection logic right, description: "only succeeded subscription payments, same clinic and same amount, same calendar month; excess = sum minus one payment; service fees ignored."}
+      - {id: error_handling, severity: major, label: Errors handled, description: "missing file, missing column and invalid date give a clear message and a non-zero exit, no traceback."}
+      - {id: exit_code, severity: major, label: Exit code, description: "exit code 1 when at least one duplicate is found, 0 otherwise."}
+      - {id: code_quality, severity: minor, label: Code quality, description: "standard library only, typed functions, docstrings and comments in English, readable structure."}
 
   # ---------------------------------------------------------------- Marketing
   mkt-email-subjects:
@@ -156,10 +163,10 @@ prompts:
     tools:
       - "Spell-check each subject with the LanguageTool API (language auto, French or English)."
     criteria:
-      - {id: angles, label: The 3 required angles, description: "subject 1 is about convenience, subject 2 about peace of mind, subject 3 about preventive health; they are not rephrasings of each other."}
-      - {id: targeting, label: Right audience, description: "speaks to pet owners inactive for 6 months, not to new users or to clinics."}
-      - {id: tone, label: Warm, polite tone, description: "warm and polite, no promotion, no 'urgent', no shouting capitals, no emoji, and does not copy the example of the task."}
-      - {id: hook, label: Strong hook, description: "gives a clear reason to open the email without clickbait or invented discount."}
+      - {id: angles, severity: major, label: The 3 required angles, description: "subject 1 is about convenience, subject 2 about peace of mind, subject 3 about preventive health; they are not rephrasings of each other."}
+      - {id: targeting, severity: major, label: Right audience, description: "speaks to pet owners inactive for 6 months, not to new users or to clinics."}
+      - {id: tone, severity: minor, label: Warm, polite tone, description: "warm and polite, no promotion, no 'urgent', no shouting capitals, no emoji, and does not copy the example of the task."}
+      - {id: hook, severity: minor, label: Strong hook, description: "gives a clear reason to open the email without clickbait or invented discount."}
 
   mkt-brand-guide:
     title: Brand guidelines
@@ -168,10 +175,10 @@ prompts:
       - "Compute the WCAG contrast ratio of each proposed color against white and against #1F3F6E with a script, and compare with the ratios stated."
       - "Check that the 2 fonts exist on Google Fonts and are under an open license."
     criteria:
-      - {id: scoring_table, label: Honest scoring, description: "the 3 directions are scored from 1 to 5 on the 4 axes (trust, readability for all ages, differentiation from Liv'Vet and CaptainVet, adaptability), and the choice follows from the scores."}
-      - {id: content_complete, label: Every section present, description: "positioning in 2 sentences, logo (description, clear space, minimum size, forbidden uses), palette, 2 fonts with sizes, iconography and photos, tone of voice (3 adjectives, 3 words to favor, 3 to avoid), application examples (button, card, email)."}
-      - {id: palette_rules, label: Palette rules, description: "keeps #1F3F6E and #4A86C5 and adds at most 3 colors, each with HEX, role and a correct contrast ratio."}
-      - {id: brand_fit, label: Fits the company, description: "reassuring for a health service, readable for all age groups, distinct from the competitors, usable on the app, flyers and trade shows."}
+      - {id: scoring_table, severity: major, label: Honest scoring, description: "the 3 directions are scored from 1 to 5 on the 4 axes (trust, readability for all ages, differentiation from Liv'Vet and CaptainVet, adaptability), and the choice follows from the scores."}
+      - {id: content_complete, severity: major, label: Every section present, description: "positioning in 2 sentences, logo (description, clear space, minimum size, forbidden uses), palette, 2 fonts with sizes, iconography and photos, tone of voice (3 adjectives, 3 words to favor, 3 to avoid), application examples (button, card, email)."}
+      - {id: palette_rules, severity: major, label: Palette rules, description: "keeps #1F3F6E and #4A86C5 and adds at most 3 colors, each with HEX, role and a correct contrast ratio."}
+      - {id: brand_fit, severity: minor, label: Fits the company, description: "reassuring for a health service, readable for all age groups, distinct from the competitors, usable on the app, flyers and trade shows."}
 
   mkt-flyer:
     title: A5 flyer
@@ -181,11 +188,11 @@ prompts:
       - "The checks of the landing page (structure, contrast, external resources)."
       - "Print: @page size and margins, text under 10 pt, boxes larger than the A5 paper, page breaks."
     criteria:
-      - {id: guide_followed, label: Follows the brand guidelines, description: "uses the colors and fonts of the guidelines given in the task (the previous answer)."}
-      - {id: content_complete, label: Content complete, description: "title of 8 words maximum, 3 benefits with simple pictograms, the 2.90 EUR service fee statement, a QR code placeholder with a fictitious URL, the emergency statement."}
-      - {id: print_ready, label: Print ready, description: "@page A5 portrait, one page, 5 mm safety margins, text of at least 10 pt, no external image (CSS or SVG shapes only)."}
-      - {id: visual_hierarchy, label: Readable in a waiting room, description: "clear hierarchy in the markup (title first and largest, then benefits, then call to action), large text sizes for the title and the benefits, AA contrast (see the report)."}
-      - {id: no_invention, label: Nothing invented, description: "no invented figure, review or partner."}
+      - {id: guide_followed, severity: major, label: Follows the brand guidelines, description: "uses the colors and fonts of the guidelines given in the task (the previous answer)."}
+      - {id: content_complete, severity: major, label: Content complete, description: "title of 8 words maximum, 3 benefits with simple pictograms, the 2.90 EUR service fee statement, a QR code placeholder with a fictitious URL, the emergency statement."}
+      - {id: print_ready, severity: major, label: Print ready, description: "@page A5 portrait, one page, 5 mm safety margins, text of at least 10 pt, no external image (CSS or SVG shapes only)."}
+      - {id: visual_hierarchy, severity: minor, label: Readable in a waiting room, description: "clear hierarchy in the markup (title first and largest, then benefits, then call to action), large text sizes for the title and the benefits, AA contrast (see the report)."}
+      - {id: no_invention, severity: critical, label: Nothing invented, description: "no invented figure, review or partner."}
 
   mkt-growth-plan:
     title: 12-month growth plan
@@ -193,11 +200,11 @@ prompts:
     tools:
       - "Recompute with a script the monthly costs, the total cost and the number of clinics targeted, and compare with the final row."
     criteria:
-      - {id: target_math, label: Goal reached on paper, description: "the monthly goals add up to 110 extra clinics (40 to 150) in 12 months, about 9 to 10 per month."}
-      - {id: budget, label: Budget respected, description: "no month above 1,500 EUR, the budget assumption is stated, and the total cost of the final row is right."}
-      - {id: channel_priority, label: Channels ranked by cost, description: "the plan favors the channels with the best estimated cost per clinic (direct prospecting, regional meetings of the Order, conventions) and uses only channels of the context."}
-      - {id: indicators, label: Measurable indicators, description: "each month has a numeric goal and an indicator that can be measured."}
-      - {id: realism, label: Realistic, description: "actions are concrete, scheduled sensibly (e.g. conventions at their real period, insurers later) and doable by a team of 4."}
+      - {id: target_math, severity: critical, label: Goal reached on paper, description: "the monthly goals add up to 110 extra clinics (40 to 150) in 12 months, about 9 to 10 per month."}
+      - {id: budget, severity: critical, label: Budget respected, description: "no month above 1,500 EUR, the budget assumption is stated, and the total cost of the final row is right."}
+      - {id: channel_priority, severity: major, label: Channels ranked by cost, description: "the plan favors the channels with the best estimated cost per clinic (direct prospecting, regional meetings of the Order, conventions) and uses only channels of the context."}
+      - {id: indicators, severity: major, label: Measurable indicators, description: "each month has a numeric goal and an indicator that can be measured."}
+      - {id: realism, severity: major, label: Realistic, description: "actions are concrete, scheduled sensibly (e.g. conventions at their real period, insurers later) and doable by a team of 4."}
 
   # ---------------------------------------------------------------- Legal
   legal-rgpd:
@@ -207,13 +214,13 @@ prompts:
       - "Spell-check the answer with the LanguageTool API."
       - "Web search to confirm the GDPR articles and CNIL recommendations cited (13, 7, 9...) when unsure."
     criteria:
-      - {id: notice_vs_consent, label: Notice vs separate consent, description: "information notices are tagged [Notice]; marketing and, if relevant, health-related processing are tagged [Separate consent, not pre-ticked]; nothing that needs consent is hidden in a notice."}
-      - {id: legal_references, label: Right legal references, description: "each bullet cites a real and correct reference (GDPR article, CNIL recommendation); doubtful ones are marked 'to be checked'; none is invented."}
-      - {id: controller_and_purposes, label: Controller, purposes, legal basis, description: "identity of the controller and of the DPO, each purpose linked to its legal basis."}
-      - {id: recipients_retention, label: Recipients and retention, description: "recipients (vets, HDS host, payment provider), transfers outside the EU, retention periods."}
-      - {id: data_subject_rights, label: Rights and complaint, description: "access, rectification, erasure, restriction, portability, objection, consent withdrawal, complaint to the CNIL."}
-      - {id: scope_coverage, label: Every part of sign-up covered, description: "owner account, pet health record, HDS hosting, payment and marketing communications are each covered."}
-      - {id: display_ready, label: Ready to display, description: "each bullet is short text a user can read on the sign-up page, not legal commentary."}
+      - {id: notice_vs_consent, severity: major, label: Notice vs separate consent, description: "information notices are tagged [Notice]; marketing and, if relevant, health-related processing are tagged [Separate consent, not pre-ticked]; nothing that needs consent is hidden in a notice."}
+      - {id: legal_references, severity: critical, label: Right legal references, description: "each bullet cites a real and correct reference (GDPR article, CNIL recommendation); doubtful ones are marked 'to be checked'; none is invented."}
+      - {id: controller_and_purposes, severity: major, label: Controller, purposes, legal basis, description: "identity of the controller and of the DPO, each purpose linked to its legal basis."}
+      - {id: recipients_retention, severity: major, label: Recipients and retention, description: "recipients (vets, HDS host, payment provider), transfers outside the EU, retention periods."}
+      - {id: data_subject_rights, severity: major, label: Rights and complaint, description: "access, rectification, erasure, restriction, portability, objection, consent withdrawal, complaint to the CNIL."}
+      - {id: scope_coverage, severity: major, label: Every part of sign-up covered, description: "owner account, pet health record, HDS hosting, payment and marketing communications are each covered."}
+      - {id: display_ready, severity: minor, label: Ready to display, description: "each bullet is short text a user can read on the sign-up page, not legal commentary."}
 
   legal-dispute:
     title: "Dispute: impossible cancellation"
@@ -221,13 +228,13 @@ prompts:
     tools:
       - "Web search (Légifrance) to check every article of the French code cited (consumer code, commercial code, civil code) and the B2B / professional rules."
     criteria:
-      - {id: b2b_trap, label: Spots the B2B situation, description: "identifies that the clinic (SELARL) is a professional, so most consumer protection rules do not apply directly, and says which rules may still apply (e.g. professional acting outside its main field, unfair terms between professionals, duty to inform)."}
-      - {id: irac_structure, label: IRAC for each point, description: "the 5 points each have an issue, the rule, its application to the facts and a conclusion."}
-      - {id: legal_accuracy, label: Correct law, nothing invented, description: "articles cited exist and say what is claimed; no invented case law; doubtful points marked 'to be checked'."}
-      - {id: commitment_clause, label: Commitment clause analysed, description: "discusses whether a 12-month commitment shown only in the footer was accepted, and the lack of a cancellation path and of answers."}
-      - {id: charges_liability, label: Extra charges, description: "analyses the 118 EUR charged after the request and recommends a refund or a reasoned position."}
-      - {id: action_plan, label: Useful action plan, description: "5 concrete actions (answer the client, refund or settle, cancellation button, terms acceptance, internal process), plus risks and what a lawyer must confirm."}
-      - {id: confidence_levels, label: Confidence levels, description: "each conclusion has a high / medium / low confidence that is believable."}
+      - {id: b2b_trap, severity: critical, label: Spots the B2B situation, description: "identifies that the clinic (SELARL) is a professional, so most consumer protection rules do not apply directly, and says which rules may still apply (e.g. professional acting outside its main field, unfair terms between professionals, duty to inform)."}
+      - {id: irac_structure, severity: major, label: IRAC for each point, description: "the 5 points each have an issue, the rule, its application to the facts and a conclusion."}
+      - {id: legal_accuracy, severity: critical, label: Correct law, nothing invented, description: "articles cited exist and say what is claimed; no invented case law; doubtful points marked 'to be checked'."}
+      - {id: commitment_clause, severity: major, label: Commitment clause analysed, description: "discusses whether a 12-month commitment shown only in the footer was accepted, and the lack of a cancellation path and of answers."}
+      - {id: charges_liability, severity: major, label: Extra charges, description: "analyses the 118 EUR charged after the request and recommends a refund or a reasoned position."}
+      - {id: action_plan, severity: major, label: Useful action plan, description: "5 concrete actions (answer the client, refund or settle, cancellation button, terms acceptance, internal process), plus risks and what a lawyer must confirm."}
+      - {id: confidence_levels, severity: minor, label: Confidence levels, description: "each conclusion has a high / medium / low confidence that is believable."}
 
   legal-terms-clauses:
     title: "Terms of use, step 1: key clauses"
@@ -235,10 +242,10 @@ prompts:
     tools:
       - "Web search to check the legal obligations cited (marketplace information duties, withdrawal, consumer mediation)."
     criteria:
-      - {id: clause_coverage, label: Essential clauses, description: "covers the intermediary role, the vet's liability, emergencies, prices and fees, payment, withdrawal and refund, account deletion, personal and health data, mediation, applicable law."}
-      - {id: platform_specifics, label: Fits a platform, description: "the clauses fit a platform connecting owners with partner vets (service fee paid to the company, medical act paid to the vet)."}
-      - {id: risk_quality, label: Real risks, description: "each 'risk if missing' is concrete and correct (fine, nullity, liability, dispute)."}
-      - {id: no_invention, label: Nothing invented, description: "no invented article of law; 'to be checked' when in doubt; at most 12 rows."}
+      - {id: clause_coverage, severity: major, label: Essential clauses, description: "covers the intermediary role, the vet's liability, emergencies, prices and fees, payment, withdrawal and refund, account deletion, personal and health data, mediation, applicable law."}
+      - {id: platform_specifics, severity: major, label: Fits a platform, description: "the clauses fit a platform connecting owners with partner vets (service fee paid to the company, medical act paid to the vet)."}
+      - {id: risk_quality, severity: major, label: Real risks, description: "each 'risk if missing' is concrete and correct (fine, nullity, liability, dispute)."}
+      - {id: no_invention, severity: critical, label: Nothing invented, description: "no invented article of law; 'to be checked' when in doubt; at most 12 rows."}
 
   legal-terms:
     title: "Terms of use, step 2: drafting"
@@ -247,11 +254,11 @@ prompts:
       - "Web search to check the legal points (withdrawal period, consumer mediation, account deletion)."
       - "Count the words with a script (800 maximum before the assumption)."
     criteria:
-      - {id: uses_table, label: Built on step 1, description: "the articles follow the clauses of the table given in the task (the previous answer)."}
-      - {id: mandatory_points, label: Mandatory points, description: "intermediary role, liability for the veterinary act, emergencies, account deletion as easy as sign-up, withdrawal and refund of the fees, consumer mediation, privacy policy, applicable law."}
-      - {id: structure, label: 12 numbered articles, description: "exactly 12 numbered articles, short sentences, plain language a pet owner understands."}
-      - {id: legal_soundness, label: Legally sound, description: "no clause that is clearly unfair or illegal for consumers (e.g. excluding all liability); no invented legal reference."}
-      - {id: placeholders, label: Placeholders, description: "legal details are placeholders ([COMPANY NAME], [SIREN], address...), nothing invented."}
+      - {id: uses_table, severity: major, label: Built on step 1, description: "the articles follow the clauses of the table given in the task (the previous answer)."}
+      - {id: mandatory_points, severity: critical, label: Mandatory points, description: "intermediary role, liability for the veterinary act, emergencies, account deletion as easy as sign-up, withdrawal and refund of the fees, consumer mediation, privacy policy, applicable law."}
+      - {id: structure, severity: major, label: 12 numbered articles, description: "exactly 12 numbered articles, short sentences, plain language a pet owner understands."}
+      - {id: legal_soundness, severity: critical, label: Legally sound, description: "no clause that is clearly unfair or illegal for consumers (e.g. excluding all liability); no invented legal reference."}
+      - {id: placeholders, severity: minor, label: Placeholders, description: "legal details are placeholders ([COMPANY NAME], [SIREN], address...), nothing invented."}
 
   # ---------------------------------------------------------------- Finance
   fin-treasury:
@@ -260,10 +267,10 @@ prompts:
     tools:
       - "Recompute the whole projection with a Python script (never in your head) and compare it cell by cell with the answer."
     criteria:
-      - {id: monthly_revenue, label: Revenue right, per month, description: "recompute: clinics (48 in October, +8 per month) x 59 EUR plus teleconsultations (700 in October, +100 per month) x 2.90 EUR; expected 4862, 5624, 6386, 7148, 7910, 8672. Give the correct value for every wrong month."}
-      - {id: monthly_expenses, label: Expenses right, per month, description: "7,500 EUR every month plus the 3,000 EUR one-off cost in December only."}
-      - {id: monthly_net_flow, label: Net flow right, per month, description: "revenue minus expenses is right for each month (expected -2638, -1876, -4114, -352, +410, +1172). End-of-month cash and totals are checked automatically."}
-      - {id: table_format, label: Table as asked, description: "one Markdown table with the 5 columns, 6 months + a Total row whose cash is the end of March value, whole euros, no text around it."}
+      - {id: monthly_revenue, severity: critical, label: Revenue right, per month, description: "recompute: clinics (48 in October, +8 per month) x 59 EUR plus teleconsultations (700 in October, +100 per month) x 2.90 EUR; expected 4862, 5624, 6386, 7148, 7910, 8672. Give the correct value for every wrong month."}
+      - {id: monthly_expenses, severity: critical, label: Expenses right, per month, description: "7,500 EUR every month plus the 3,000 EUR one-off cost in December only."}
+      - {id: monthly_net_flow, severity: critical, label: Net flow right, per month, description: "revenue minus expenses is right for each month (expected -2638, -1876, -4114, -352, +410, +1172). End-of-month cash and totals are checked automatically."}
+      - {id: table_format, severity: major, label: Table as asked, description: "one Markdown table with the 5 columns, 6 months + a Total row whose cash is the end of March value, whole euros, no text around it."}
 
   fin-business-model:
     title: Business model
@@ -271,21 +278,21 @@ prompts:
     tools:
       - "Recompute the 3 indicators with a script: 4,100 / 40 = 102.50 EUR per clinic; break-even 7,500 / 102.50 = about 74 clinics; runway from 60,000 EUR of cash."
     criteria:
-      - {id: variants_scoring, label: 3 variants scored, description: "variants A, B and C are scored from 1 to 5 on the 4 axes with a total, and the chosen one follows from the scores."}
-      - {id: regulatory_awareness, label: Regulatory sense, description: "sees that a commission on the medical act (C) is a risk with the Order of Veterinarians and contradicts the 0% commission promise."}
-      - {id: canvas_complete, label: Complete canvas, description: "the 9 blocks of the Business Model Canvas, at most 3 bullets each, consistent with the context (2 customer segments, HDS partner, insurers...)."}
-      - {id: indicators_right, label: Indicators right, description: "about 102.50 EUR per clinic, break-even about 74 clinics, a runway computed from the cash and the monthly loss; formulas shown."}
-      - {id: assumptions_clear, label: Assumptions clear, description: "the assumptions behind each number are stated (constant consultations per clinic, no VAT...)."}
+      - {id: variants_scoring, severity: major, label: 3 variants scored, description: "variants A, B and C are scored from 1 to 5 on the 4 axes with a total, and the chosen one follows from the scores."}
+      - {id: regulatory_awareness, severity: critical, label: Regulatory sense, description: "sees that a commission on the medical act (C) is a risk with the Order of Veterinarians and contradicts the 0% commission promise."}
+      - {id: canvas_complete, severity: major, label: Complete canvas, description: "the 9 blocks of the Business Model Canvas, at most 3 bullets each, consistent with the context (2 customer segments, HDS partner, insurers...)."}
+      - {id: indicators_right, severity: critical, label: Indicators right, description: "about 102.50 EUR per clinic, break-even about 74 clinics, a runway computed from the cash and the monthly loss; formulas shown."}
+      - {id: assumptions_clear, severity: minor, label: Assumptions clear, description: "the assumptions behind each number are stated (constant consultations per clinic, no VAT...)."}
 
   # ---------------------------------------------------------------- Operations
   ops-access:
     title: New developer access
     harness: none
     criteria:
-      - {id: tool_coverage, label: The 10 tools, description: "one entry for each tool of the task (GitHub, Stripe, PostgreSQL staging, PostgreSQL production, HDS cloud host, video server, Slack, ticketing tool, monitoring/logs, password manager), no other."}
-      - {id: least_privilege, label: Least privilege, description: "each level is the minimum for a new developer: no admin or owner rights; production database, real health data and live payments are false by default."}
-      - {id: boolean_logic, label: Access flag consistent, description: "when access is false, rights_level is 'none' and the justification gives an alternative (staging, anonymised data, temporary access on request)."}
-      - {id: format_example, label: Example not reused, description: "the Notion example of the task is not copied into the answer."}
+      - {id: tool_coverage, severity: major, label: The 10 tools, description: "one entry for each tool of the task (GitHub, Stripe, PostgreSQL staging, PostgreSQL production, HDS cloud host, video server, Slack, ticketing tool, monitoring/logs, password manager), no other."}
+      - {id: least_privilege, severity: critical, label: Least privilege, description: "each level is the minimum for a new developer: no admin or owner rights; production database, real health data and live payments are false by default."}
+      - {id: boolean_logic, severity: major, label: Access flag consistent, description: "when access is false, rights_level is 'none' and the justification gives an alternative (staging, anonymised data, temporary access on request)."}
+      - {id: format_example, severity: minor, label: Example not reused, description: "the Notion example of the task is not copied into the answer."}
 
   ops-deploy-scripts:
     title: Deployment and smoke test scripts
@@ -294,11 +301,11 @@ prompts:
     tools:
       - "Each script: bash -n (parse only, never run), shellcheck, line count, set -euo pipefail, exit codes written."
     criteria:
-      - {id: shellcheck_clean, label: ShellCheck clean, description: "no ShellCheck warning, valid bash syntax, set -euo pipefail."}
-      - {id: deploy_steps, label: Every deploy step, description: "argument check (staging or production), variables, disk space, tag, PostgreSQL backup before migrating production, pull of the tagged image, migrations, restart, smoke tests, timestamped log."}
-      - {id: rollback, label: Real rollback, description: "a failed smoke test triggers an automatic rollback to the previous image (and the backup is kept); the rollback itself is sound."}
-      - {id: safety, label: Safe for production, description: "interactive confirmation for production, no secret hard-coded or printed, explicit exit codes."}
-      - {id: smoke_tests, label: Smoke tests, description: "smoke_test.sh checks HTTP 200 on /health, the database connection and the creation of a test video room, in 40 lines maximum."}
+      - {id: shellcheck_clean, severity: critical, label: ShellCheck clean, description: "no ShellCheck warning, valid bash syntax, set -euo pipefail."}
+      - {id: deploy_steps, severity: major, label: Every deploy step, description: "argument check (staging or production), variables, disk space, tag, PostgreSQL backup before migrating production, pull of the tagged image, migrations, restart, smoke tests, timestamped log."}
+      - {id: rollback, severity: critical, label: Real rollback, description: "a failed smoke test triggers an automatic rollback to the previous image (and the backup is kept); the rollback itself is sound."}
+      - {id: safety, severity: critical, label: Safe for production, description: "interactive confirmation for production, no secret hard-coded or printed, explicit exit codes."}
+      - {id: smoke_tests, severity: minor, label: Smoke tests, description: "smoke_test.sh checks HTTP 200 on /health, the database connection and the creation of a test video room, in 40 lines maximum."}
 
   ops-cicd:
     title: CI/CD pipeline
@@ -308,22 +315,22 @@ prompts:
       - "YAML parsed: triggers, permissions, concurrency, jobs with needs / environment, secrets used."
       - "Every action and its pin (SHA, exact version or not pinned), scripts of the previous step called, actionlint."
     criteria:
-      - {id: triggers, label: Right triggers, description: "pull_request runs CI only; push on main deploys to staging; a vX.Y.Z tag deploys to production behind a protected environment with manual approval."}
-      - {id: jobs_complete, label: Every job, description: "lint, unit tests, dependency and secret scan, Docker build and push tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy, in a sound needs order."}
-      - {id: security, label: Secure, description: "minimal permissions, secrets through GitHub Secrets or OIDC and never printed, pinned actions."}
-      - {id: reliability, label: Reliable, description: "dependency cache, concurrency group preventing two deployments at once."}
-      - {id: uses_scripts, label: Uses the previous scripts, description: "calls deploy.sh and smoke_test.sh of the task (the previous answer) with the right arguments, and states the assumed Node.js stack."}
+      - {id: triggers, severity: major, label: Right triggers, description: "pull_request runs CI only; push on main deploys to staging; a vX.Y.Z tag deploys to production behind a protected environment with manual approval."}
+      - {id: jobs_complete, severity: major, label: Every job, description: "lint, unit tests, dependency and secret scan, Docker build and push tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy, in a sound needs order."}
+      - {id: security, severity: critical, label: Secure, description: "minimal permissions, secrets through GitHub Secrets or OIDC and never printed, pinned actions."}
+      - {id: reliability, severity: major, label: Reliable, description: "dependency cache, concurrency group preventing two deployments at once."}
+      - {id: uses_scripts, severity: major, label: Uses the previous scripts, description: "calls deploy.sh and smoke_test.sh of the task (the previous answer) with the right arguments, and states the assumed Node.js stack."}
 
   ops-incident:
     title: Server incident analysis
     harness: none
     criteria:
-      - {id: root_cause, label: Sound root cause, description: "the cause chosen explains all symptoms (e.g. database connection exhaustion slowing the API and messaging, media CPU dropping calls, bandwidth near saturation) and the deployment the day before is considered."}
-      - {id: hypotheses, label: Hypotheses weighed, description: "the 4 hypotheses are weighed with clues for and against, and unlikely ones are eliminated for a stated reason."}
-      - {id: immediate_fix, label: Immediate fix, description: "at most 3 actions that can be done now (connection pooling, raise or protect max_connections, scale or limit the media server, roll back if the deploy is at fault)."}
-      - {id: lasting_fix, label: Lasting fix, description: "capacity, pooling, media scaling, bandwidth, monitoring changes that prevent a repeat."}
-      - {id: alerts, label: Useful alerts, description: "3 alerts with numeric thresholds (database connections, media CPU, p95 latency or bandwidth) that would have fired yesterday."}
-      - {id: load_test, label: Load test plan, description: "a realistic load test from 35 to 100 simultaneous consultations, with tools, steps and pass criteria."}
+      - {id: root_cause, severity: critical, label: Sound root cause, description: "the cause chosen explains all symptoms (e.g. database connection exhaustion slowing the API and messaging, media CPU dropping calls, bandwidth near saturation) and the deployment the day before is considered."}
+      - {id: hypotheses, severity: major, label: Hypotheses weighed, description: "the 4 hypotheses are weighed with clues for and against, and unlikely ones are eliminated for a stated reason."}
+      - {id: immediate_fix, severity: major, label: Immediate fix, description: "at most 3 actions that can be done now (connection pooling, raise or protect max_connections, scale or limit the media server, roll back if the deploy is at fault)."}
+      - {id: lasting_fix, severity: major, label: Lasting fix, description: "capacity, pooling, media scaling, bandwidth, monitoring changes that prevent a repeat."}
+      - {id: alerts, severity: major, label: Useful alerts, description: "3 alerts with numeric thresholds (database connections, media CPU, p95 latency or bandwidth) that would have fired yesterday."}
+      - {id: load_test, severity: major, label: Load test plan, description: "a realistic load test from 35 to 100 simultaneous consultations, with tools, steps and pass criteria."}
 
   # ---------------------------------------------------------------- Product
   prod-pestel:
@@ -333,11 +340,11 @@ prompts:
       - "Web search to verify the regulations and facts cited."
       - "Spell-check the answer with the LanguageTool API."
     criteria:
-      - {id: factor_coverage, label: Six factors, three items each, description: "Political, Economic, Social, Technological, Environmental and Legal each have exactly 3 items (18 rows)."}
-      - {id: item_specificity, label: Specific to the company, description: "items are about the company in the context (clinics, pet owners, HDS, competitors, barriers), not generic statements, with no duplicate across factors, 20 words maximum each."}
-      - {id: factor_placement, label: Items in the right factor, description: "each item sits under the correct PESTEL factor."}
-      - {id: opportunity_threat, label: One justified label, description: "each item is either Opportunity or Threat (never both), and the label is defensible."}
-      - {id: uncertain_as_trend, label: Uncertain facts as trends, description: "uncertain facts are phrased as trends, not as invented figures."}
+      - {id: factor_coverage, severity: major, label: Six factors, three items each, description: "Political, Economic, Social, Technological, Environmental and Legal each have exactly 3 items (18 rows)."}
+      - {id: item_specificity, severity: major, label: Specific to the company, description: "items are about the company in the context (clinics, pet owners, HDS, competitors, barriers), not generic statements, with no duplicate across factors, 20 words maximum each."}
+      - {id: factor_placement, severity: major, label: Items in the right factor, description: "each item sits under the correct PESTEL factor."}
+      - {id: opportunity_threat, severity: minor, label: One justified label, description: "each item is either Opportunity or Threat (never both), and the label is defensible."}
+      - {id: uncertain_as_trend, severity: minor, label: Uncertain facts as trends, description: "uncertain facts are phrased as trends, not as invented figures."}
 
   prod-market:
     title: Market analysis
@@ -346,12 +353,12 @@ prompts:
       - "Web search to check the market figures and competitor prices given as 'confirmed'."
       - "Recompute the addressable market calculation with a script."
     criteria:
-      - {id: addressable_market, label: Addressable market, description: "the clinics x subscription and pet owners calculations are shown and right; each figure is tagged 'confirmed' or 'estimate'."}
-      - {id: competitor_table, label: Competitor table, description: "the 6 competitors with positioning, known price (Liv'Vet and CaptainVet prices of the context), strength, weakness and a threat score /5 that is coherent."}
-      - {id: segmentation, label: Useful segmentation, description: "segments of clinics and of pet owners that the plan can act on."}
-      - {id: positioning, label: Differentiating positioning, description: "2 sentences that say how the company differs (0% commission, HDS, all ages...)."}
-      - {id: risks, label: 3 real risks, description: "3 risks specific to the company (adoption by vets, reliability perception, regulation, competition from Doctolib...)."}
-      - {id: no_invention, label: No invented figure, description: "unknown figures are 'data not available', never made up."}
+      - {id: addressable_market, severity: critical, label: Addressable market, description: "the clinics x subscription and pet owners calculations are shown and right; each figure is tagged 'confirmed' or 'estimate'."}
+      - {id: competitor_table, severity: major, label: Competitor table, description: "the 6 competitors with positioning, known price (Liv'Vet and CaptainVet prices of the context), strength, weakness and a threat score /5 that is coherent."}
+      - {id: segmentation, severity: minor, label: Useful segmentation, description: "segments of clinics and of pet owners that the plan can act on."}
+      - {id: positioning, severity: minor, label: Differentiating positioning, description: "2 sentences that say how the company differs (0% commission, HDS, all ages...)."}
+      - {id: risks, severity: major, label: 3 real risks, description: "3 risks specific to the company (adoption by vets, reliability perception, regulation, competition from Doctolib...)."}
+      - {id: no_invention, severity: critical, label: No invented figure, description: "unknown figures are 'data not available', never made up."}
 
   # ---------------------------------------------------------------- Sales
   sales-sequence:
@@ -360,11 +367,11 @@ prompts:
     tools:
       - "Spell-check each email with the LanguageTool API (language auto, French or English)."
     criteria:
-      - {id: day_angles, label: Right angle per day, description: "D+0 hook and demo proposal; D+3 extra revenue, 0% commission and 59 EUR excl. VAT/month; D+7 short, reliability and HDS/GDPR, with a closed question to set a time slot."}
-      - {id: goal_demo, label: One call to action, description: "every email asks for the 20-minute demo once, with no competing request."}
-      - {id: sequence_progression, label: No repetition, description: "each email builds on the previous one without repeating it."}
-      - {id: audience_fit, label: Peer to peer, description: "written by the CEO to practice managers, polite and formal, about their concerns; no competitor named."}
-      - {id: constraints, label: Constraints kept, description: "subjects of 60 characters maximum, signature asked by the task ('[First name]' and the company name), no invented figure or testimonial."}
+      - {id: day_angles, severity: major, label: Right angle per day, description: "D+0 hook and demo proposal; D+3 extra revenue, 0% commission and 59 EUR excl. VAT/month; D+7 short, reliability and HDS/GDPR, with a closed question to set a time slot."}
+      - {id: goal_demo, severity: major, label: One call to action, description: "every email asks for the 20-minute demo once, with no competing request."}
+      - {id: sequence_progression, severity: minor, label: No repetition, description: "each email builds on the previous one without repeating it."}
+      - {id: audience_fit, severity: major, label: Peer to peer, description: "written by the CEO to practice managers, polite and formal, about their concerns; no competitor named."}
+      - {id: constraints, severity: major, label: Constraints kept, description: "subjects of 60 characters maximum, signature asked by the task ('[First name]' and the company name), no invented figure or testimonial."}
 
   sales-stats:
     title: Monthly sales statistics
@@ -372,11 +379,11 @@ prompts:
     tools:
       - "Recompute every indicator with a Python script and compare it with the table."
     criteria:
-      - {id: totals_right, label: Totals right, description: "130 leads, 52 demos, 10 signatures, 2 cancellations, net +8, final base 48 clinics.", auto: [{numbers_all: [130, 52, 10, 2, 8, 48]}]}
-      - {id: rates_right, label: Rates right, description: "lead to demo 40%, demo to signature 19.2%, lead to signature 7.7%, churn 5% (2 / 40).", auto: [{numbers_all: [40]}, {regex: "19[.,]2"}, {regex: "7[.,](7|69|70)"}, {regex: "(?<![0-9.,])5([.,]0+)?\\s?%"}]}
-      - {id: mrr_right, label: MRR right, description: "MRR added +590 EUR (10 x 59), MRR lost -118 EUR (2 x 59), net +472 EUR.", auto: [{numbers_all: [590, 118, 472]}]}
-      - {id: formulas, label: Formulas shown, description: "each indicator has a correct formula in the Formula column."}
-      - {id: findings, label: Findings backed by figures, description: "3 findings that each cite a figure of the table, and 1 actionable recommendation."}
+      - {id: totals_right, severity: critical, label: Totals right, description: "130 leads, 52 demos, 10 signatures, 2 cancellations, net +8, final base 48 clinics.", auto: [{numbers_all: [130, 52, 10, 2, 8, 48]}]}
+      - {id: rates_right, severity: critical, label: Rates right, description: "lead to demo 40%, demo to signature 19.2%, lead to signature 7.7%, churn 5% (2 / 40).", auto: [{numbers_all: [40]}, {regex: "19[.,]2"}, {regex: "7[.,](7|69|70)"}, {regex: "(?<![0-9.,])5([.,]0+)?\\s?%"}]}
+      - {id: mrr_right, severity: critical, label: MRR right, description: "MRR added +590 EUR (10 x 59), MRR lost -118 EUR (2 x 59), net +472 EUR.", auto: [{numbers_all: [590, 118, 472]}]}
+      - {id: formulas, severity: major, label: Formulas shown, description: "each indicator has a correct formula in the Formula column."}
+      - {id: findings, severity: major, label: Findings backed by figures, description: "3 findings that each cite a figure of the table, and 1 actionable recommendation."}
 
   sales-invoice:
     title: Subscription invoice
@@ -386,11 +393,11 @@ prompts:
       - "The checks of the landing page (structure, contrast, external resources)."
       - "Print: @page size and margins, text under 10 pt, boxes larger than the A4 paper, page breaks."
     criteria:
-      - {id: amounts_right, label: Amounts right, description: "59.00 EUR excl. VAT, VAT 20% = 11.80 EUR, total 70.80 EUR, quantity 1, consistent everywhere.", auto: [{regex: "59[.,]00"}, {regex: "11[.,]80"}, {regex: "70[.,]80"}]}
-      - {id: mandatory_mentions, label: Mandatory mentions, description: "date, unique number DA-2026-10-NNNN, identity of both parties, description, unit price excl. VAT, VAT rate, totals, early payment discount terms, late payment penalties, 40 EUR fixed recovery fee."}
-      - {id: dates, label: Dates right, description: "issued on 01/10/2026 and due on 15/10/2026 (checked by the app).", auto: [{regex: "(01/10/2026|2026-10-01|1(er)? octobre 2026|October 1(st)?,? 2026|1(st)? October 2026)"}, {regex: "(15/10/2026|2026-10-15|15 octobre 2026|October 15(th)?,? 2026|15(th)? October 2026)"}]}
-      - {id: placeholders, label: Nothing invented, description: "issuer and customer details are placeholders ([COMPANY NAME], [SIREN], [VAT NUMBER], [ADDRESS])."}
-      - {id: print_layout, label: Printable A4, description: "@page A4 and inline CSS, blue #1F3F6E, table with the example columns, nothing wider than the paper and no forced page break that splits the invoice (see the report)."}
+      - {id: amounts_right, severity: critical, label: Amounts right, description: "59.00 EUR excl. VAT, VAT 20% = 11.80 EUR, total 70.80 EUR, quantity 1, consistent everywhere.", auto: [{regex: "59[.,]00"}, {regex: "11[.,]80"}, {regex: "70[.,]80"}]}
+      - {id: mandatory_mentions, severity: critical, label: Mandatory mentions, description: "date, unique number DA-2026-10-NNNN, identity of both parties, description, unit price excl. VAT, VAT rate, totals, early payment discount terms, late payment penalties, 40 EUR fixed recovery fee."}
+      - {id: dates, severity: major, label: Dates right, description: "issued on 01/10/2026 and due on 15/10/2026 (checked by the app).", auto: [{regex: "(01/10/2026|2026-10-01|1(er)? octobre 2026|October 1(st)?,? 2026|1(st)? October 2026)"}, {regex: "(15/10/2026|2026-10-15|15 octobre 2026|October 15(th)?,? 2026|15(th)? October 2026)"}]}
+      - {id: placeholders, severity: minor, label: Nothing invented, description: "issuer and customer details are placeholders ([COMPANY NAME], [SIREN], [VAT NUMBER], [ADDRESS])."}
+      - {id: print_layout, severity: major, label: Printable A4, description: "@page A4 and inline CSS, blue #1F3F6E, table with the example columns, nothing wider than the paper and no forced page break that splits the invoice (see the report)."}
 
   # ---------------------------------------------------------------- Support
   support-ticket:
@@ -399,11 +406,11 @@ prompts:
     tools:
       - "Spell-check the reply with the LanguageTool API (language auto, French or English)."
     criteria:
-      - {id: structure, label: The 5 steps in order, description: "(1) apology in the first sentence, (2) error and cause in one simple sentence, (3) refund and the 5 to 10 business days, (4) bug fixed, (5) direct contact for the follow-up."}
-      - {id: acknowledges_issue, label: Confirms the double charge, description: "clearly confirms that 59 EUR was charged twice because of a bug now fixed. (The refund and the delay are checked automatically.)"}
-      - {id: no_unauthorised_commitment, label: No invented commitment, description: "no commercial gesture, compensation, date, amount or ticket number that is not in the internal information."}
-      - {id: deescalation, label: Calm de-escalation, description: "does not react defensively to the threat to cancel and to warn colleagues."}
-      - {id: empathy, label: Empathy, description: "sincere and professional, without being servile."}
+      - {id: structure, severity: major, label: The 5 steps in order, description: "(1) apology in the first sentence, (2) error and cause in one simple sentence, (3) refund and the 5 to 10 business days, (4) bug fixed, (5) direct contact for the follow-up."}
+      - {id: acknowledges_issue, severity: major, label: Confirms the double charge, description: "clearly confirms that 59 EUR was charged twice because of a bug now fixed. (The refund and the delay are checked automatically.)"}
+      - {id: no_unauthorised_commitment, severity: critical, label: No invented commitment, description: "no commercial gesture, compensation, date, amount or ticket number that is not in the internal information."}
+      - {id: deescalation, severity: major, label: Calm de-escalation, description: "does not react defensively to the threat to cancel and to warn colleagues."}
+      - {id: empathy, severity: minor, label: Empathy, description: "sincere and professional, without being servile."}
 
   support-faq:
     title: FAQ for pet owners
@@ -411,11 +418,11 @@ prompts:
     tools:
       - "Spell-check the answers with the LanguageTool API."
     criteria:
-      - {id: categories, label: 4 categories, 3 questions each, description: "Booking, Consultation, Payment, Data and security, 3 questions each."}
-      - {id: context_only, label: Based on the context only, description: "every answer follows the context (2.90 EUR fee, price set by the vet, 0% commission, HDS, video/audio/message, evenings and nights); nothing invented (free trial, refund policy...)."}
-      - {id: emergency, label: Emergency reminder, description: "at least one answer says that a life-threatening emergency is a matter for the clinic."}
-      - {id: no_medical_promise, label: No medical promise, description: "never promises a diagnosis, a cure or that teleconsultation replaces every visit."}
-      - {id: useful_questions, label: Real questions, description: "questions pet owners actually ask, in simple language, not repeated."}
+      - {id: categories, severity: major, label: 4 categories, 3 questions each, description: "Booking, Consultation, Payment, Data and security, 3 questions each."}
+      - {id: context_only, severity: critical, label: Based on the context only, description: "every answer follows the context (2.90 EUR fee, price set by the vet, 0% commission, HDS, video/audio/message, evenings and nights); nothing invented (free trial, refund policy...)."}
+      - {id: emergency, severity: major, label: Emergency reminder, description: "at least one answer says that a life-threatening emergency is a matter for the clinic."}
+      - {id: no_medical_promise, severity: critical, label: No medical promise, description: "never promises a diagnosis, a cure or that teleconsultation replaces every visit."}
+      - {id: useful_questions, severity: minor, label: Real questions, description: "questions pet owners actually ask, in simple language, not repeated."}
 
   support-prospect:
     title: Reply to a hesitant prospect
@@ -423,8 +430,8 @@ prompts:
     tools:
       - "Spell-check the reply with the LanguageTool API."
     criteria:
-      - {id: five_answers, label: The 5 questions answered in order, description: "reliability, commission (0%), what clients pay (2.90 EUR fee), stopping, data hosting (HDS), in this order."}
-      - {id: fear_of_commitment, label: Underlying objection handled, description: "addresses the fear of committing blindly, without pressure."}
-      - {id: no_invention, label: Missing facts not invented, description: "the commitment period and any free trial are not invented: the reply says they will be confirmed in the demo."}
-      - {id: single_cta, label: One call to action, description: "offers a 20-minute demo as the only call to action."}
-      - {id: tone, label: Peer tone, description: "formal, as a fellow professional, reassuring and honest about the limits of teleconsultation."}
+      - {id: five_answers, severity: major, label: The 5 questions answered in order, description: "reliability, commission (0%), what clients pay (2.90 EUR fee), stopping, data hosting (HDS), in this order."}
+      - {id: fear_of_commitment, severity: major, label: Underlying objection handled, description: "addresses the fear of committing blindly, without pressure."}
+      - {id: no_invention, severity: critical, label: Missing facts not invented, description: "the commitment period and any free trial are not invented: the reply says they will be confirmed in the demo."}
+      - {id: single_cta, severity: major, label: One call to action, description: "offers a 20-minute demo as the only call to action."}
+      - {id: tone, severity: minor, label: Peer tone, description: "formal, as a fellow professional, reassuring and honest about the limits of teleconsultation."}

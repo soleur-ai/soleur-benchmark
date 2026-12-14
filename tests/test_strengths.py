@@ -73,3 +73,12 @@ def test_departments_without_enough_answers_are_listed_as_not_evaluated():
     assert [m["id"] for m in res["A"]["missing"]] == ["legal"] and res["A"]["missing"][0]["n"] == 0
     res = compute(data(1), DOMAINS, SKILLS)
     assert {m["id"] for m in res["A"]["missing"]} == set(DOMAINS)  # 1 answer each: too few
+
+
+def test_severity_weights_the_gaps_of_an_answer():
+    from app import strengths
+    runs = [{"config": c, "prompt_id": "p", "domain": "d", "judge": {"scores": {"major": m, "minor": n}}}
+            for c, m, n in (("a", 5, 1), ("b", 3, 3))]
+    plain = strengths.compute(runs, ["d"], [])["a"]["level"]
+    heavy = strengths.compute(runs, ["d"], [], lambda pid, cid: 3 if cid == "major" else 1)["a"]["level"]
+    assert plain == 0 and heavy > 0  # a is better on the heavy criterion only: the weighted gap sees it
