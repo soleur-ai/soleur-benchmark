@@ -204,7 +204,13 @@ def load_evaluation(s: Settings | None = None) -> dict:
     out = {}
     for pid, spec in (raw.get("prompts") or {}).items():
         crit = [dict(c, scope="specific") for c in (spec or {}).get("criteria") or []] + common
-        lines = "\n".join(f"{n}. {c['id']}: {c['description']}" for n, c in enumerate(crit, 1))
+        # A criterion with `auto:` (a list of checks of app/checks.py) is scored by the app, not by the model.
+        asked = [c for c in crit if not c.get("auto")]
+        lines = "\n".join(f"{n}. {c['id']}: {c['description']}" for n, c in enumerate(asked, 1))
+        by_app = [c for c in crit if c.get("auto")]
+        if by_app:
+            lines += ("\n\nChecked by the app, do NOT score them (their scores are added to yours): "
+                      + ", ".join(c["id"] for c in by_app) + ".")
         harness = (spec or {}).get("harness", "none")
         tools = (spec or {}).get("tools") or []
         name = raw.get("default_harness", "opencode")
@@ -222,7 +228,7 @@ def load_evaluation(s: Settings | None = None) -> dict:
         base = (raw.get("template") or "").replace("{{criteria}}", lines)
         template = base.replace("{{tools}}", note)
         # text_prompt: same prompt without tools, used when the judge is called without a harness (app/judge.py).
-        out[pid] = {"criteria": crit, "judge_prompt": template.strip(), "harness": harness, "tools": tools,
+        out[pid] = {"criteria": crit, "asked": asked, "judge_prompt": template.strip(), "harness": harness, "tools": tools,
                     "harness_name": name, "inspect": (spec or {}).get("inspect"),
                     "text_prompt": (template if harness == "app" else base.replace("{{tools}}", text_note)).strip()}
     return {"prompts": out}

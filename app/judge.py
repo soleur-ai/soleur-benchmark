@@ -31,6 +31,7 @@ from pydantic import BaseModel
 
 from .config import Settings, _load_yaml, load_evaluation, load_harnesses, load_prompts
 from . import code_inspect
+from .checks import run_checks
 from .db import DB
 from .harness_install import find_bin
 from .runner import UsageCollector, cost_usd, run_cli
@@ -257,6 +258,36 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
     return {"scores": scores, "issues": issues, "verdict": verdict_of(given, len(missing))}
 
 
+def auto_scores(criteria: list[dict], response: str, files: dict[str, str]) -> tuple[dict[str, dict], list[str]]:
+    """Criteria with `auto:` in prompts/evaluation.yaml are yes/no: the app runs their checks (app/checks.py) instead
+    of asking the model. All checks pass = 5, any fails = 1 (no check able to decide = not scored, left out).
+    Returns ({criterion id: score entry}, issues for the checks that failed)."""
+    out, issues = {}, []
+    for c in criteria:
+        if not c.get("auto"):
+            continue
+        results = run_checks(response, c["auto"], files)
+        decided = [r for r in results if r["ok"] is not None]
+        ok = all(r["ok"] for r in decided) if decided else None
+        out[c["id"]] = {"id": c["id"], "label": str(c.get("label") or c["id"]), "score": None if ok is None else 5 if ok else 1,
+                        "missing": False, "auto": True}
+        issues += [f"{c['id']}: checked by the app, {r['detail']}" for r in decided if not r["ok"]]
+    return out, issues
+
+
+def merge_auto(parsed: dict, criteria: list[dict], response: str, files: dict[str, str]) -> dict:
+    """Adds the scores of the criteria checked by the app to the judge's, in the order of the criteria list, and
+    computes the verdict again on all of them."""
+    auto, issues = auto_scores(criteria, response, files)
+    if not auto:
+        return parsed
+    judged = {x["id"]: x for x in parsed["scores"]}
+    scores = [auto.get(c["id"]) or judged[c["id"]] for c in criteria if c["id"] in auto or c["id"] in judged]
+    given = [x["score"] for x in scores if x["score"] is not None]
+    return {"scores": scores, "issues": parsed["issues"] + issues,
+            "verdict": verdict_of(given, sum(1 for x in scores if x["missing"]))}
+
+
 # ---------- Calling the judge ----------
 # Wait before another try after a refused connection or a gateway error (× the try number; set to 0 by the tests).
 RETRY_DELAY_S = 3
@@ -441,7 +472,8 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
                 judge, fill(spec["text_prompt"], prompts["context"], task, answer, report), cfg, cfg["timeout"])
             steps = None
         try:
-            parsed = parse_reply(text, spec["criteria"])
+            parsed = merge_auto(parse_reply(text, spec["asked"]), spec["criteria"], run.get("response") or "",
+                                _files_of(run))
         except ValueError as e:  # the calls were made and paid: their tokens are kept with the error
             raise JudgeError(f"{e}. Start of the reply: {text[:200]}", 502, t_in, t_out, steps) from None
         store(parsed["verdict"], parsed["scores"], parsed["issues"], None, t_in, t_out, steps)
