@@ -70,3 +70,22 @@ def test_entries_carry_the_adjusted_score_and_the_coverage(L):
         assert 1 <= e["score"] <= 5 and e["raw_score"] in (4, 2)
         assert isinstance(e["tags"], list) and isinstance(e["domain_gaps"], dict)
         assert {m["id"] for m in e["missing"]} >= {"support"}  # no answer graded in that department: "not evaluated"
+
+
+def test_cost_per_accepted_task_counts_the_failed_answers_too(L):
+    # 3 graded answers cost 0.01 + 0.02 + 0.03; only one is accepted ("pass"): 0.06 per accepted task, not 0.01.
+    runs = [run("m", "p1", {"a": grade(5, "pass")}, cost=0.01), run("m", "p2", {"a": grade(3)}, cost=0.02),
+            run("m", "p3", {"a": grade(1, "fail")}, cost=0.03)]
+    e = L._entries(runs, "a", PROMPTS)[0]
+    assert e["accepted"] == 1 and e["cost_per_accepted"] == pytest.approx(0.06)
+
+
+def test_cost_per_accepted_task_needs_an_accepted_answer_and_every_judge_to_agree(L):
+    none = L._entries([run("m", "p1", {"a": grade(3)})], "a", PROMPTS)[0]
+    assert none["accepted"] == 0 and none["cost_per_accepted"] is None
+    split = [run("m", "p1", {"a": grade(5, "pass"), "b": grade(3, "partial", label="B")}),
+             run("m", "p2", {"a": grade(5, "pass"), "b": grade(5, "pass", label="B")})]
+    e = L._entries(split, L.ALL, PROMPTS)[0]
+    assert e["accepted"] == 1  # with both judges, an answer is accepted only if both said pass
+    free = L._entries([run("m", "p1", {"a": grade(5, "pass")}, cost=0)], "a", PROMPTS)[0]
+    assert free["accepted"] == 1 and free["cost_per_accepted"] is None  # price unknown or local: no cost shown

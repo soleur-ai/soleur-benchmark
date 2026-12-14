@@ -106,6 +106,10 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
         for pid, s in pscores.items():
             doms.setdefault(domain_of.get(pid, "?"), []).append(s)
         costs = [r["cost_usd"] for r in rs if r.get("cost_usd") is not None]
+        # Cost per accepted task (SAE-64): what ALL the graded answers cost (the failed ones too), divided by the
+        # number accepted = answers that every judge who graded them marked "pass".
+        accepted = sum(1 for _, g in graded if all(v == "pass" for v in g["verdicts"]))
+        graded_costs = [r["cost_usd"] for r, _ in graded if r.get("cost_usd") is not None]
         lats = [r["latency_s"] for r in rs if r.get("latency_s") is not None]
         meta = model_meta(model)
         out.append({
@@ -121,6 +125,9 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             "by_prompt": {pid: _r2(s) for pid, s in pscores.items()},
             "latency_s": _r2(median(lats)) if lats else None,
             "cost_usd": round(mean(costs), 5) if costs and any(costs) else None,
+            "accepted": accepted,
+            "cost_per_accepted": (round(sum(graded_costs) / accepted, 5)
+                                  if accepted and graded_costs and any(graded_costs) else None),
             # Local = run by Ollama on a team PC (it reports the model's memory); else a paid API in the cloud,
             # where the machine that sent the request does not matter and a cost of 0 means "price not known".
             "local": ":" in model or any(r.get("vram_mb") is not None or r.get("ram_model_mb") is not None for r in rs),

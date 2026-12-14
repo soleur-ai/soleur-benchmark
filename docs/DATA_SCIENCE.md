@@ -101,6 +101,16 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   the code and the report, not from screenshots. Whether a flyer really fits on one page is estimated from the code.
   SQLite is not PostgreSQL: an error may come from a PostgreSQL-only feature (the report says so to the judge).
 
+### Cost per accepted task (SAE-64)
+- **Question:** a cheap model that fails most tasks is not cheap. What does one *usable* answer really cost?
+- **Method:** `cost_per_accepted = sum(cost of the graded answers) / accepted`, per model × harness
+  (`app/api/leaderboard.py`). The sum includes the failed answers (they were paid for). *Accepted* = the answer got
+  the verdict **pass** (every criterion >= 4, see the verdict rule) from every judge that graded it: with "all
+  judges", both must say pass. Shown in the leaderboard and in the analysis "quality vs cost".
+- **Limits:** only the cost of producing the answers, not the cost of the judge. A local model (Ollama) or an API with
+  no published price has no cost. With nothing accepted the value is "–" (infinite). Few graded answers = a noisy
+  number; "partial" counts as not accepted, which is strict.
+
 ## Ideas to develop
 - Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.
 - Fit `SHRINK_PROMPTS` from the data (variance between models vs variance within a model).
