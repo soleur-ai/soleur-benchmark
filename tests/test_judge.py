@@ -612,3 +612,41 @@ def test_failed_harness_grade_keeps_the_tokens_it_paid(env, monkeypatch):
     row = env["db"].one("SELECT * FROM judgments WHERE run_id=?", (rid,))
     assert "code de sortie 130" in row["error"] and (row["tokens_in"], row["llm_calls"]) == (12000, 1)
     assert row["cost_usd"] > 0
+
+
+# ---------- Criteria checked by the app (SAE-62) ----------
+STATS_OK = ("| Leads | 130 |\n| Demos | 52 |\n| Signatures | 10 |\n| Cancellations | 2 |\n| Net | +8 |\n| Base | 48 |\n"
+            "| Lead to demo | 40 % |\n| Demo to signature | 19.2 % |\n| Lead to signature | 7.69 % |\n| Churn | 5.00 % |\n"
+            "| MRR added | 590 EUR |\n| MRR lost | 118 EUR |\n| MRR net | 472 EUR |")
+
+
+def test_yes_no_criteria_are_scored_by_the_app_not_asked_to_the_model(env):
+    from app.config import load_evaluation
+    spec = load_evaluation(env["s"])["prompts"]["sales-stats"]
+    assert [c["id"] for c in spec["criteria"] if c.get("auto")] == ["totals_right", "rates_right", "mrr_right"]
+    assert "totals_right:" not in spec["text_prompt"].split("Checked by the app")[0]  # not in the list to score
+    assert "Checked by the app, do NOT score them" in spec["text_prompt"]
+    asked = {c["id"]: 4 for c in spec["asked"]}
+    c, rid = env["c"], env["run"](prompt="sales-stats", response=STATS_OK)
+    REPLY["text"] = json.dumps({"issues": [], "scores": asked})
+    g = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).json()
+    scores = {s["id"]: s for s in g["scores"]}
+    assert [s["id"] for s in g["scores"]][:3] == ["totals_right", "rates_right", "mrr_right"]  # order of the criteria
+    assert all(scores[i]["score"] == 5 and scores[i]["auto"] for i in ("totals_right", "rates_right", "mrr_right"))
+    assert not scores["formulas"].get("auto") and g["verdict"] == "pass"
+    # a wrong answer: the app gives 1, says what is missing, and the verdict follows
+    bad = env["run"](prompt="sales-stats", response=STATS_OK.replace("472", "400").replace("590", "500"))
+    g = c.post(f"/api/runs/{bad}/judge", json={"judge": "glm-5.3"}).json()
+    assert {s["id"]: s["score"] for s in g["scores"]}["mrr_right"] == 1 and g["verdict"] == "fail"
+    assert any(i.startswith("mrr_right: checked by the app") for i in g["issues"])
+
+
+def test_invoice_dates_and_amounts_checked_by_the_app():
+    from app.config import load_evaluation
+    crit = load_evaluation()["prompts"]["sales-invoice"]["criteria"]
+    ok, issues = J.auto_scores(crit, "Date: 2026-10-01, due 15/10/2026. HT 59,00 TVA 11.80 TTC 70.80", {})
+    assert {k: v["score"] for k, v in ok.items()} == {"amounts_right": 5, "dates": 5} and not issues
+    bad, issues = J.auto_scores(crit, "issued 02/10/2026, total 70.80", {})
+    assert {k: v["score"] for k, v in bad.items()} == {"amounts_right": 1, "dates": 1}
+    assert len(issues) >= 3
+    assert J.auto_scores([{"id": "x"}], "text", {}) == ({}, [])  # no auto criterion: nothing to add

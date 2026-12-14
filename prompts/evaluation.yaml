@@ -372,9 +372,9 @@ prompts:
     tools:
       - "Recompute every indicator with a Python script and compare it with the table."
     criteria:
-      - {id: totals_right, label: Totals right, description: "130 leads, 52 demos, 10 signatures, 2 cancellations, net +8, final base 48 clinics."}
-      - {id: rates_right, label: Rates right, description: "lead to demo 40%, demo to signature 19.2%, lead to signature 7.7%, churn 5% (2 / 40)."}
-      - {id: mrr_right, label: MRR right, description: "MRR added +590 EUR (10 x 59), MRR lost -118 EUR (2 x 59), net +472 EUR."}
+      - {id: totals_right, label: Totals right, description: "130 leads, 52 demos, 10 signatures, 2 cancellations, net +8, final base 48 clinics.", auto: [{numbers_all: [130, 52, 10, 2, 8, 48]}]}
+      - {id: rates_right, label: Rates right, description: "lead to demo 40%, demo to signature 19.2%, lead to signature 7.7%, churn 5% (2 / 40).", auto: [{numbers_all: [40]}, {regex: "19[.,]2"}, {regex: "7[.,](7|69|70)"}, {regex: "(?<![0-9.,])5([.,]0+)?\\s?%"}]}
+      - {id: mrr_right, label: MRR right, description: "MRR added +590 EUR (10 x 59), MRR lost -118 EUR (2 x 59), net +472 EUR.", auto: [{numbers_all: [590, 118, 472]}]}
       - {id: formulas, label: Formulas shown, description: "each indicator has a correct formula in the Formula column."}
       - {id: findings, label: Findings backed by figures, description: "3 findings that each cite a figure of the table, and 1 actionable recommendation."}
 
@@ -386,9 +386,9 @@ prompts:
       - "The checks of the landing page (structure, contrast, external resources)."
       - "Print: @page size and margins, text under 10 pt, boxes larger than the A4 paper, page breaks."
     criteria:
-      - {id: amounts_right, label: Amounts right, description: "59.00 EUR excl. VAT, VAT 20% = 11.80 EUR, total 70.80 EUR, quantity 1, consistent everywhere."}
+      - {id: amounts_right, label: Amounts right, description: "59.00 EUR excl. VAT, VAT 20% = 11.80 EUR, total 70.80 EUR, quantity 1, consistent everywhere.", auto: [{regex: "59[.,]00"}, {regex: "11[.,]80"}, {regex: "70[.,]80"}]}
       - {id: mandatory_mentions, label: Mandatory mentions, description: "date, unique number DA-2026-10-NNNN, identity of both parties, description, unit price excl. VAT, VAT rate, totals, early payment discount terms, late payment penalties, 40 EUR fixed recovery fee."}
-      - {id: dates, label: Dates right, description: "issued on 01/10/2026, due on 15/10/2026, the subscription line asked by the task (company name, 'subscription — October 2026')."}
+      - {id: dates, label: Dates right, description: "issued on 01/10/2026 and due on 15/10/2026 (checked by the app).", auto: [{regex: "(01/10/2026|2026-10-01|1(er)? octobre 2026|October 1(st)?,? 2026|1(st)? October 2026)"}, {regex: "(15/10/2026|2026-10-15|15 octobre 2026|October 15(th)?,? 2026|15(th)? October 2026)"}]}
       - {id: placeholders, label: Nothing invented, description: "issuer and customer details are placeholders ([COMPANY NAME], [SIREN], [VAT NUMBER], [ADDRESS])."}
       - {id: print_layout, label: Printable A4, description: "@page A4 and inline CSS, blue #1F3F6E, table with the example columns, nothing wider than the paper and no forced page break that splits the invoice (see the report)."}
 

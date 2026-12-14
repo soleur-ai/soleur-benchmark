@@ -101,6 +101,17 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   the code and the report, not from screenshots. Whether a flyer really fits on one page is estimated from the code.
   SQLite is not PostgreSQL: an error may come from a PostgreSQL-only feature (the report says so to the judge).
 
+### Yes/no criteria scored by the app (SAE-62)
+- **Question:** a criterion that is a plain fact (the totals of a table, an amount, a date) should not depend on the
+  mood of a model.
+- **Method:** in `prompts/evaluation.yaml`, a criterion with `auto: [checks]` is removed from the list sent to the
+  judge and scored by the app (`judge.auto_scores`, with the checks of `app/checks.py`). All checks pass = **5**, any
+  fails = **1** (no middle score: it is a yes/no), and each failed check is added to the issues ("checked by the
+  app"). Their scores join the judge's in the grade (`auto: true`), and the verdict is computed on all of them.
+- **Limits:** a check finds a value in the text, not where it sits: a right number in a wrong cell passes. Rounding
+  is written in the pattern (`7[.,](7|69|70)`). Only five criteria use it so far (sales-stats, sales-invoice).
+  Criteria of a prompt judged in a harness (the judge recomputes with a script) were left to the judge.
+
 ## Ideas to develop
 - Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.
 - Fit `SHRINK_PROMPTS` from the data (variance between models vs variance within a model).
