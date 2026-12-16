@@ -26,6 +26,7 @@ const ROUTES = {
 const ROUTE_OF = Object.fromEntries(Object.entries(ROUTES).map(([slug, tab]) => [tab, slug]));
 const tabFromHash = () => ROUTES[(location.hash.match(/^#\/([\w-]+)/) || [])[1]] || null;
 export const navLabel = t => {
+  if (t === "new") return T("New campaign"); // no sidebar button any more
   const b = document.querySelector(`.side-nav button[data-tab="${t}"] span`);
   return b ? b.textContent.trim() : "";
 };
