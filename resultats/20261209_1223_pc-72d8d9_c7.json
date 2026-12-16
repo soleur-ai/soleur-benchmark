@@ -1,0 +1,173 @@
+{
+ "format": 1,
+ "pc": "pc-72d8d9",
+ "author": "Clem-IUT",
+ "app_commit": "e684227",
+ "machine": {
+  "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics",
+  "cores": 12,
+  "ram_gb": 14.9,
+  "gpu": null,
+  "vram_mb": null,
+  "os": "Linux 7.0.0-44-generic",
+  "ollama": "0.35.0"
+ },
+ "campaign": {
+  "id": 7,
+  "name": "Test GLM",
+  "created_at": "2026-12-09T12:08:09+00:00",
+  "finished_at": "2026-12-09T12:23:25+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "glm-5.3"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "eng-landing"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 99,
+   "model": "glm-5.3",
+   "harness": "direct",
+   "prompt_id": "eng-landing",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-09T12:22:09+00:00",
+   "ended_at": "2026-12-09T12:22:29+00:00",
+   "latency_s": 20.044629083000018,
+   "ttft_s": 1.324824461999924,
+   "tokens_in": 1064,
+   "tokens_out": 3247,
+   "tokens_estimated": 0,
+   "cost_usd": 0.022739755,
+   "response": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>DoctoAnimo — Veterinary teleconsultation for your pet</title>\n<style>\n/* Base styles, mobile first */\n:root {\n  --primary: #1F3F6E;   /* Deep blue */\n  --secondary: #4A86C5; /* Light blue */\n  --bg: #ffffff;\n  --text: #1a1a1a;\n  --muted: #4d4d4d;\n  --light-bg: #f0f5fb;\n}\n* { box-sizing: border-box; margin: 0; padding: 0; }\nhtml { scroll-behavior: smooth; }\nbody {\n  font-family: Arial, Helvetica, sans-serif;\n  font-size: 18px; /* Text >= 16px for readability across age groups */\n  line-height: 1.6;\n  color: var(--text);\n  background: var(--bg);\n}\n.container { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }\n\n/* Header */\nheader {\n  background: var(--primary);\n  color: #ffffff;\n  position: sticky;\n  top: 0;\n  z-index: 10;\n}\n.header-inner {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 0.75rem 1rem;\n  max-width: 1100px;\n  margin: 0 auto;\n}\n.logo {\n  font-size: 1.5rem;\n  font-weight: bold;\n  color: #ffffff;\n  text-decoration: none;\n  letter-spacing: 0.5px;\n}\n.logo span { color: #bfe0ff; }\n.btn {\n  display: inline-block;\n  padding: 0.75rem 1.5rem;\n  border-radius: 6px;\n  font-size: 1rem;\n  font-weight: bold;\n  text-decoration: none;\n  cursor: pointer;\n  border: 2px solid transparent;\n}\n.btn-book {\n  background: #ffffff;\n  color: var(--primary);\n}\n.btn-book:hover, .btn-book:focus-visible {\n  background: var(--light-bg);\n}\n.btn-primary {\n  background: var(--primary);\n  color: #ffffff;\n}\n.btn-primary:hover, .btn-primary:focus-visible {\n  background: var(--secondary);\n}\n.btn-secondary {\n  background: var(--secondary);\n  color: #ffffff;\n}\n.btn-secondary:hover, .btn-secondary:focus-visible {\n  background: var(--primary);\n}\n\n/* Hero */\n.hero {\n  background: var(--light-bg);\n  padding: 3rem 1rem;\n  text-align: center;\n}\n.hero h1 {\n  color: var(--primary);\n  font-size: 2rem;\n  margin-bottom: 1rem;\n}\n.hero p {\n  color: var(--muted);\n  max-width: 600px;\n  margin: 0 auto 1.5rem;\n}\n.hero .btn { margin: 0 auto; }\n\n/* Sections */\nsection { padding: 2.5rem 1rem; }\nsection h2 {\n  color: var(--primary);\n  font-size: 1.6rem;\n  text-align: center;\n  margin-bottom: 1.5rem;\n}\n.card-grid {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 1rem;\n}\n.card {\n  background: var(--light-bg);\n  border-radius: 8px;\n  padding: 1.5rem;\n}\n.card h3 { color: var(--primary); margin-bottom: 0.5rem; }\n.step-number {\n  display: inline-block;\n  width: 2.5rem;\n  height: 2.5rem;\n  line-height: 2.5rem;\n  text-align: center;\n  border-radius: 50%;\n  background: var(--primary);\n  color: #ffffff;\n  font-weight: bold;\n  margin-bottom: 0.75rem;\n}\n\n/* Pricing */\n.pricing {\n  background: var(--primary);\n  color: #ffffff;\n}\n.pricing h2 { color: #ffffff; }\n.pricing ul { list-style: none; max-width: 600px; margin: 0 auto; }\n.pricing li {\n  padding: 0.75rem 0;\n  border-bottom: 1px solid rgba(255,255,255,0.3);\n}\n.pricing li:last-child { border-bottom: none; }\n.pricing .price {\n  font-size: 2rem;\n  font-weight: bold;\n  display: block;\n  text-align: center;\n  margin-bottom: 1rem;\n}\n.emergency {\n  background: #ffffff;\n  color: var(--primary);\n  border-radius: 8px;\n  padding: 1rem 1.5rem;\n  max-width: 700px;\n  margin: 1.5rem auto 0;\n  font-weight: bold;\n  text-align: center;\n}\n\n/* FAQ accordion */\n.faq-item {\n  border: 2px solid var(--secondary);\n  border-radius: 8px;\n  margin-bottom: 1rem;\n  overflow: hidden;\n}\n.faq-item h3 { margin: 0; }\n.faq-question {\n  display: block;\n  width: 100%;\n  text-align: left;\n  background: var(--light-bg);\n  color: var(--primary);\n  border: none;\n  padding: 1rem 1.25rem;\n  font-size: 1.1rem;\n  font-weight: bold;\n  cursor: pointer;\n}\n.faq-question:hover, .faq-question:focus-visible { background: #e0ecf8; }\n.faq-question::after {\n  content: \"+\";\n  float: right;\n  font-size: 1.4rem;\n  line-height: 1;\n}\n.faq-item.open .faq-question::after { content: \"–\"; }\n.faq-answer {\n  display: none;\n  padding: 1rem 1.25rem;\n  background: #ffffff;\n  color: var(--text);\n}\n.faq-item.open .faq-answer { display: block; }\n\n/* Footer */\nfooter {\n  background: var(--primary);\n  color: #ffffff;\n  padding: 2rem 1rem;\n  text-align: center;\n}\nfooter p { margin-bottom: 0.5rem; }\n\n/* Focus visibility for keyboard navigation */\na:focus-visible, button:focus-visible {\n  outline: 3px solid #ffd24d;\n  outline-offset: 2px;\n}\n\n/* Tablet and desktop */\n@media (min-width: 700px) {\n  .card-grid { grid-template-columns: repeat(3, 1fr); }\n  .hero h1 { font-size: 2.5rem; }\n  section h2 { font-size: 2rem; }\n}\n</style>\n</head>\n<body>\n\n<header>\n  <div class=\"header-inner\">\n    <!-- Text logo -->\n    <a href=\"#\" class=\"logo\">Docto<span>Animo</span></a>\n    <a href=\"#pricing\" class=\"btn btn-book\">Book</a>\n  </div>\n</header>\n\n<main>\n  <!-- Hero -->\n  <section class=\"hero\" aria-labelledby=\"hero-title\">\n    <h1 id=\"hero-title\">A veterinarian for your pet, wherever you are</h1>\n    <p>Book a remote veterinary consultation by video, audio call or message — including evenings and nights. Get advice, a diagnosis or a referral to a clinic near you.</p>\n    <a href=\"#pricing\" class=\"btn btn-primary\">Book a consultation</a>\n  </section>\n\n  <!-- How it works -->\n  <section aria-labelledby=\"how-title\">\n    <div class=\"container\">\n      <h2 id=\"how-title\">How it works</h2>\n      <div class=\"card-grid\">\n        <div class=\"card\">\n          <span class=\"step-number\" aria-hidden=\"true\">1</span>\n          <h3>Book online</h3>\n          <p>Choose a time slot that suits you, including evenings and nights, and select your preferred consultation mode.</p>\n        </div>\n        <div class=\"card\">\n          <span class=\"step-number\" aria-hidden=\"true\">2</span>\n          <h3>Consult a veterinarian</h3>\n          <p>Talk to a licensed veterinarian by video, audio call or message, from the web or the mobile app.</p>\n        </div>\n        <div class=\"card\">\n          <span class=\"step-number\" aria-hidden=\"true\">3</span>\n          <h3>Follow up with the health record</h3>\n          <p>Your pet's health record is stored securely with the full history of exchanges, and you get a referral to an in-person consultation if needed.</p>\n        </div>\n      </div>\n    </div>\n  </section>\n\n  <!-- Consultation modes -->\n  <section style=\"background: var(--light-bg);\" aria-labelledby=\"modes-title\">\n    <div class=\"container\">\n      <h2 id=\"modes-title\">Choose your consultation mode</h2>\n      <div class=\"card-grid\">\n        <div class=\"card\">\n          <h3>Video consultation</h3>\n          <p>Show your pet's condition live to the veterinarian for a more accurate assessment.</p>\n        </div>\n        <div class=\"card\">\n          <h3>Audio call</h3>\n          <p>Talk to a veterinarian by phone if you prefer a voice conversation.</p>\n        </div>\n        <div class=\"card\">\n          <h3>Message</h3>\n          <p>Ask your questions in writing and get answers at your own pace.</p>\n        </div>\n      </div>\n    </div>\n  </section>\n\n  <!-- Reassurance -->\n  <section aria-labelledby=\"trust-title\">\n    <div class=\"container\">\n      <h2 id=\"trust-title\">Your pet's health in safe hands</h2>\n      <div class=\"card-grid\">\n        <div class=\"card\">\n          <h3>Licensed veterinarians</h3>\n          <p>All consultations are provided by licensed veterinarians who partner with the platform.</p>\n        </div>\n        <div class=\"card\">\n          <h3>GDPR compliance</h3>\n          <p>Your data and your pet's health record are handled in compliance with the GDPR, with confidentiality and user consent.</p>\n        </div>\n        <div class=\"card\">\n          <h3>HDS-certified hosting</h3>\n          <p>Health data is stored on a French host certified for Health Data Hosting (HDS).</p>\n        </div>\n      </div>\n    </div>\n  </section>\n\n  <!-- Pricing -->\n  <section class=\"pricing\" id=\"pricing\" aria-labelledby=\"pricing-title\">\n    <div class=\"container\">\n      <h2 id=\"pricing-title\">Simple, transparent pricing</h2>\n      <p class=\"price\">€2.90 service fee per booking</p>\n      <ul>\n        <li>€2.90 service fee paid by you for each booking.</li>\n        <li>The price of the consultation itself is set by the veterinarian.</li>\n        <li>0% commission on the medical service: the veterinarian collects the full price of their consultation.</li>\n      </ul>\n      <p class=\"emergency\">In a life-threatening emergency, go directly to a veterinary clinic.</p>\n    </div>\n  </section>\n\n  <!-- FAQ -->\n  <section aria-labelledby=\"faq-title\">\n    <div class=\"container\">\n      <h2 id=\"faq-title\">Frequently asked questions</h2>\n      <div class=\"faq-item\">\n        <h3>\n          <button type=\"button\" class=\"faq-question\" aria-expanded=\"false\" aria-controls=\"faq1\">\n            How much does a consultation cost?\n          </button>\n        </h3>\n        <div class=\"faq-answer\" id=\"faq1\" role=\"region\" aria-label=\"Answer\">\n          <p>You pay a €2.90 service fee per booking. The price of the consultation itself is set by the veterinarian, and DoctoAnimo takes 0% commission on the medical service.</p>\n        </div>\n      </div>\n      <div class=\"faq-item\">\n        <h3>\n          <button type=\"button\" class=\"faq-question\" aria-expanded=\"false\" aria-controls=\"faq2\">\n            Can I choose how I talk to the veterinarian?\n          </button>\n        </h3>\n        <div class=\"faq-answer\" id=\"faq2\" role=\"region\" aria-label=\"Answer\">\n          <p>Yes. You can book a consultation by video, audio call or message, whichever you prefer.</p>\n        </div>\n      </div>\n      <div class=\"faq-item\">\n        <h3>\n          <button type=\"button\" class=\"faq-question\" aria-expanded=\"false\" aria-controls=\"faq3\">\n            What if my pet needs to be seen in person?\n          </button>\n        </h3>\n        <div class=\"faq-answer\" id=\"faq3\" role=\"region\" aria-label=\"Answer\">\n          <p>If the veterinarian considers an in-person examination necessary, they will refer you to a consultation at a clinic.</p>\n        </div>\n      </div>\n      <div class=\"faq-item\">\n        <h3>\n          <button type=\"button\" class=\"faq-question\" aria-expanded=\"false\" aria-controls=\"faq4\">\n            Is my pet's health data protected?\n          </button>\n        </h3>\n        <div class=\"faq-answer\" id=\"faq4\" role=\"region\" aria-label=\"Answer\">\n          <p>Yes. Your data is handled in compliance with the GDPR, with confidentiality and user consent, and stored on a French HDS-certified (Health Data Hosting) host.</p>\n        </div>\n      </div>\n    </div>\n  </section>\n</main>\n\n<footer>\n  <div class=\"container\">\n    <p><strong>DoctoAnimo</strong> — Remote veterinary consultation for your pet.</p>\n    <p>In a life-threatening emergency, go directly to a veterinary clinic.</p>\n  </div>\n</footer>\n\n<script>\n// Accordion: toggle FAQ items, update ARIA state, one open at a time\ndocument.querySelectorAll('.faq-question').forEach(function (btn) {\n  btn.addEventListener('click', function () {\n    var item = btn.closest('.faq-item');\n    var isOpen = item.classList.contains('open');\n    // Close all items first\n    document.querySelectorAll('.faq-item').forEach(function (el) {\n      el.classList.remove('open');\n      el.querySelector('.faq-question').setAttribute('aria-expanded', 'false');\n    });\n    // Open the clicked item if it was not already open\n    if (!isOpen) {\n      item.classList.add('open');\n      btn.setAttribute('aria-expanded', 'true');\n    }\n  });\n});\n</script>\n\n</body>\n</html>\n<!-- Assumption: the \"Book\" buttons link to the pricing section as an anchor, since no booking URL is provided. -->\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": "stop",
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 47.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "landing_html",
+     "ok": true,
+     "detail": "13/13 contrôles ; rendu à juger à l'œil"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "27e2b7346ec2",
+     "created_at": "2026-12-09T12:23:25",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "sections_complete",
+       "label": "All sections in order",
+       "score": 5
+      },
+      {
+       "id": "pricing_message",
+       "label": "Pricing explained right",
+       "score": 5
+      },
+      {
+       "id": "emergency_notice",
+       "label": "Emergency notice",
+       "score": 5
+      },
+      {
+       "id": "code_validity",
+       "label": "Valid single-file HTML",
+       "score": 5
+      },
+      {
+       "id": "responsive",
+       "label": "Mobile-first layout",
+       "score": 5
+      },
+      {
+       "id": "interactivity",
+       "label": "Working JS",
+       "score": 5
+      },
+      {
+       "id": "accessibility",
+       "label": "Accessibility for all ages",
+       "score": 3
+      },
+      {
+       "id": "copywriting",
+       "label": "Clear copy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "accessibility: .btn-primary:hover/focus-visible renders white text on #4A86C5 (3.81:1), below WCAG AA 4.5:1 for 18px bold text.",
+      "instruction_following: the answer wraps the HTML in Markdown code fences, although the task asked for only the complete HTML code.",
+      "factual_accuracy: says 'French host' for HDS hosting; the context only states an HDS-certified cloud host, not that it is French.",
+      "usability: needs minor edits (remove code fences, fix hover/focus contrast, verify the 'French host' wording)."
+     ],
+     "answer_cut": false,
+     "tokens_in": 5944,
+     "tokens_out": 7756,
+     "cost_usd": 0.020156,
+     "latency_s": 52.59,
+     "llm_calls": null,
+     "steps": null
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
