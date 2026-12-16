@@ -171,7 +171,7 @@ dialog.cmdk::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(2px)}
 @keyframes pop-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .cmdk-head{display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--border)}
 .cmdk-head svg{flex:none;width:16px;height:16px;color:var(--text-3)}
-.cmdk-head input{flex:1;height:52px;padding:0;border:0;background:transparent!important;box-shadow:none!important;color:var(--text-strong);font-size:15px}
+.cmdk-head input{flex:1;height:52px;padding:0;border:0;background:transparent!important;box-shadow:none!important;outline:none!important;color:var(--text-strong);font-size:15px}
 .cmdk-list{list-style:none;margin:0;padding:6px;max-height:min(460px,calc(100vh - 260px));overflow-y:auto}
 .cmdk-group{padding:10px 10px 4px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
 .cmdk-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);color:var(--text-1);cursor:pointer;font-size:14px}
