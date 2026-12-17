@@ -45,7 +45,7 @@ const scoreBar = v => bar(((v - 1) / 4) * 100); // 1 -> 0 %, 5 -> 100 %
 function whereTxt(e) {
   if (e.local) return esc(e.machines.join(", "));
   if (!e.provider) return T("Cloud API");
-  const title = e.provider === "OpenRouter" ? ` title="${T("OpenRouter: the upstream host may differ between answers")}"` : "";
+  const title = e.provider_id === "openrouter" ? ` title="${T("OpenRouter: the upstream host may differ between answers")}"` : "";
   return `<span${title}>${esc(e.provider)}</span>`;
 }
 function modelCell(e) {

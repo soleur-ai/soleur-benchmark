@@ -85,6 +85,29 @@ def test_usage_provider_per_model(tmp_path, monkeypatch):
     assert d["eur_to_usd"] == 1.15  # OpenRouter has no rate: Scaleway's is kept
 
 
+def test_usage_cost_by_provider(tmp_path, monkeypatch):
+    """total.by_provider: the run cost of each provider, highest first, so an agent reads it without redoing the
+    rule of the Usage tab: a paid model of an unknown provider counts under provider None (shown "Cloud"), models
+    at $0 are left out, the AI judge cost stays apart (total.judge_cost). Rows carry the provider id too."""
+    runs = [("vendor/model-x", 0.01), ("vendor/model-y", 0.02), ("mistral-small", 0.005), ("mystery-paid", 0.04),
+            ("vendor/unpriced", 0), ("gemma4:e4b", 0)]
+    U = _usage_with(tmp_path, monkeypatch, runs)
+    monkeypatch.setattr(U.cloud, "providers", lambda s: [
+        {"id": "scaleway", "label": "Scaleway", "eur_to_usd": 1.15, "models": [{"id": "mistral-small"}]},
+        {"id": "openrouter", "label": "OpenRouter", "models": [{"id": "vendor/model-x"}]}])
+    monkeypatch.setattr(U.cloud, "provider_labels", lambda s: {
+        "vendor/model-x": "OpenRouter", "vendor/model-y": "OpenRouter", "vendor/unpriced": "OpenRouter",
+        "mistral-small": "Scaleway"})
+    d = U.usage()
+    assert d["total"]["by_provider"] == [
+        {"provider": None, "provider_id": None, "cost": 0.04},
+        {"provider": "OpenRouter", "provider_id": "openrouter", "cost": 0.03},
+        {"provider": "Scaleway", "provider_id": "scaleway", "cost": 0.005}]
+    assert round(sum(p["cost"] for p in d["total"]["by_provider"]), 6) == d["total"]["cost"]
+    ms = {m["model"]: m for m in d["models"]}
+    assert ms["vendor/model-x"]["provider_id"] == "openrouter" and ms["mystery-paid"]["provider_id"] is None
+
+
 def test_usage_reads_catalog_through_providers(tmp_path, monkeypatch):
     """Guard 1 row 4: /api/usage reads config/cloud-catalog.yaml only through cloud.providers(): a fake providers()
     changes the rate and the cloud ids it reports (settings point to an empty folder: a direct read finds nothing)."""

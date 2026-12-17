@@ -6,7 +6,8 @@ Sources, counted once each:
   and, since 04/12/2026, the tokens of their failed runs. A campaign shared several times counts once (latest file).
 Local models (Ollama) cost nothing: their tokens count, their cost is 0. A paid model is one with a cost > 0;
 a cloud model without a published price (config/cloud-catalog.yaml) is shown as such, at $0. Each model carries the
-label of its provider (app/cloud.py:provider_labels), None when unknown.
+id and label of its provider (cloud_providers below), None when unknown; total.by_provider sums the run cost per
+provider (paid models only, unknown provider under None, the AI judge cost apart in total.judge_cost).
 """
 from __future__ import annotations
 
@@ -28,27 +29,23 @@ def _num(v) -> float:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and v >= 0 else 0.0
 
 
-def cloud_catalog() -> tuple[float, set[str]]:
-    """Catalog read through cloud.providers() (never the YAML directly): rate turning Scaleway's € prices into the $
-    costs of the app (OpenRouter has no rate: the last one set wins), and the ids of the models the providers sell
-    (some have no published price: they run in the cloud but their cost shows 0)."""
-    rate, ids = 1.15, set()
+def cloud_providers() -> tuple[float, dict[str, tuple[str | None, str]]]:
+    """(€ -> $ rate, model id -> (provider id, provider label)), read through cloud.providers() and
+    cloud.provider_labels() (never the YAML directly); the Usage tab and the leaderboard share it.
+    The rate turns Scaleway's € prices into the $ costs of the app (OpenRouter has no rate: the last one set wins).
+    The labels cover the catalog, config/models.yaml and the models added by search; the provider id is None for a
+    config/models.yaml label that names no catalog provider. A broken config gives the default rate and no provider."""
+    rate, out = 1.15, {}
     try:
-        for p in cloud.providers(settings):
+        provs = cloud.providers(settings)
+        for p in provs:
             if p.get("eur_to_usd"):
                 rate = float(p["eur_to_usd"])
-            ids |= {str(m["id"]) for m in p.get("models") or [] if isinstance(m, dict) and m.get("id")}
+        ids = {str(p.get("label") or p["id"]): str(p["id"]) for p in provs}
+        out = {m: (ids.get(label), label) for m, label in cloud.provider_labels(settings).items()}
     except Exception:  # noqa: BLE001 — a broken catalog must not break the page
         pass
-    return rate, ids
-
-
-def provider_map() -> dict[str, str]:
-    """Model id -> provider label (catalog, config/models.yaml, models added by search); empty on a broken config."""
-    try:
-        return cloud.provider_labels(settings)
-    except Exception:  # noqa: BLE001 — a broken catalog must not break the page
-        return {}
+    return rate, out
 
 
 def _latest_files() -> list[dict]:
@@ -146,13 +143,20 @@ def usage():
         _add(m, e)
     for p in people.values():
         p["pcs"], p["campaigns"] = len(p["pcs"]), len(p["campaigns"])
-    rate, catalog_ids = cloud_catalog()
-    labels = provider_map()
+    rate, providers = cloud_providers()
+    by_provider: dict[str | None, dict] = {}
     for m in models.values():
         m["people"] = len(m["people"])
         m["paid"] = m["cost"] > 0  # cost measured: a paid API
-        m["provider"] = labels.get(m["model"])  # None when unknown (e.g. a teammate's model not configured here)
-        m["cloud"] = m["paid"] or m["model"] in catalog_ids or m["provider"] is not None  # price may be unpublished
+        # None when unknown (e.g. a teammate's model not configured here); a catalog model is always known
+        m["provider_id"], m["provider"] = providers.get(m["model"], (None, None))
+        m["cloud"] = m["paid"] or m["provider"] is not None  # price may be unpublished
+        if m["paid"]:  # run cost per provider; a paid model of an unknown provider goes under None ("Cloud")
+            b = by_provider.setdefault(m["provider"], {"provider": m["provider"], "provider_id": m["provider_id"],
+                                                       "cost": 0.0})
+            b["cost"] += m["cost"]
+    total["by_provider"] = [{**b, "cost": round(b["cost"], 6)}
+                            for b in sorted(by_provider.values(), key=lambda b: -b["cost"])]
     return {"total": {**_done(total), "people": len(people), "campaigns": len({e["campaign"] for e in es})},
             "people": sorted((_done(p) for p in people.values()), key=lambda p: -p["total_tokens"]),
             "models": sorted((_done(m) for m in models.values()), key=lambda m: -m["total_tokens"]),

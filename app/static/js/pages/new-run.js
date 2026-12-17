@@ -1,13 +1,14 @@
 // New campaign tab: options to pick (models, harnesses, prompts), settings, presets, summary card and launch.
 import { state } from "../state.js";
-import { $, $$, api, esc, gb, mname, sel } from "../core.js";
+import { $, $$, api, esc, gb, mname, sel, usd } from "../core.js";
 import { openDetail } from "./campaigns.js";
 import { show } from "../ui/router.js";
 import { toast } from "../ui/toast.js";
 
 // durations of past runs on this PC (/api/durations), for the time estimate
 let cloudT,
-  cloudN = 0; // cloud model search: typing delay timer, and request counter (latest answer wins)
+  cloudN = 0, // cloud model search: typing delay timer, and request counter (latest answer wins)
+  cloudKeys = []; // key variables (key_env) of the providers with no key, from the last /api/cloud/search answer
 
 const DOMAIN = {
   engineering: T("Engineering"),
@@ -45,8 +46,6 @@ function tableRow({ group, value, cells, checked, disabled }) {
     `</label>`
   );
 }
-// $ per million tokens: 2 decimals at least, up to 4 for very cheap models ($0.0375).
-const usd = x => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 // Price of a cloud model (price_in/price_out of /api/catalog): null when not published.
 const priceTxt = (pin, pout) => (pin != null && pout != null ? T`${usd(pin)} / ${usd(pout)} per M tokens` : null);
 function modelRow(m) {
@@ -153,13 +152,13 @@ export function renderModels() {
   const hidden = (state.cat.hidden_cloud || [])
     .map(
       h =>
-        `<p class="tbl-note">${T`${h.count} ${esc(h.provider)} model(s) added, hidden until <code>${esc(h.key_env)}</code> is in <code>.env</code> and the app is restarted.`}</p>`
+        `<p class="tbl-note">${T`${esc(h.count)} ${esc(h.provider)} model(s) added, hidden until <code>${esc(h.key_env)}</code> is in <code>.env</code> and the app is restarted.`}</p>`
     )
     .join("");
   $("#models-cloud").innerHTML =
     (cloud.length
       ? `<p class="tbl-note">${T("Never checked by default: every run uses paid tokens.")}</p>` + cloud.map(modelRow).join("")
-      : `<p class="tbl-note">${T("No cloud model yet: add <code>SCW_SECRET_KEY</code> or <code>OPENROUTER_API_KEY</code> to <code>.env</code>, then restart the app. You can already browse the catalog below.")}</p>`) +
+      : `<p class="tbl-note" id="cloud-none">${noCloudTxt()}</p>`) +
     hidden;
   if (keep)
     $$("input[name=m]").forEach(x => {
@@ -207,6 +206,15 @@ export function modelsWarn() {
       : "";
 }
 
+// No cloud model on this PC: which key to add. The key names come from the server (key_env of each provider, known
+// after the first search: the search box below lists the providers and their key either way).
+function noCloudTxt() {
+  if (!cloudKeys.length)
+    return T("No cloud model yet: add a provider's API key to <code>.env</code>, then restart the app. The search below lists each provider and its key.");
+  const keys = cloudKeys.map(k => `<code>${esc(k)}</code>`).join(T(" or "));
+  return T`No cloud model yet: add ${keys} to <code>.env</code>, then restart the app. You can already browse the catalog below.`;
+}
+
 // ---------- Cloud model search (app catalog + each provider's live list) ----------
 // One status line per provider: name · source of the list · key state (word + colour).
 function providerStatus(p) {
@@ -231,6 +239,8 @@ async function cloudSearch() {
     return;
   }
   if (n !== cloudN) return; // a newer keystroke already started another search
+  cloudKeys = (r.providers || []).filter(p => !p.key && p.key_env).map(p => p.key_env);
+  if ($("#cloud-none")) $("#cloud-none").innerHTML = noCloudTxt();
   const nb =
     T`${r.total} result${r.total > 1 ? "s" : ""}` +
     (r.total > r.items.length ? T` (${r.items.length} shown: type more to narrow)` : "");

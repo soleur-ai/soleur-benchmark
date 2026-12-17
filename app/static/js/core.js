@@ -24,6 +24,10 @@ export const api = async (u, o) => {
   return r.json();
 };
 export const f = (v, d = 2) => (v == null ? "–" : Number(v).toFixed(d));
+// Dollar amount (a cost, or a price per million tokens): "$0" for nothing, 2 decimals, up to 4 below $1 so cheap
+// models stay readable ($0.0375). One formatter, so a price reads the same on every tab.
+export const usd = v =>
+  v > 0 ? "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: v < 1 ? 4 : 2 }) : "$0";
 export const ST = {
   success: T("réussi"),
   error: T("erreur"),

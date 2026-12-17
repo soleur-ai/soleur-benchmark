@@ -6,12 +6,18 @@ import importlib
 import pytest
 
 
+def cloud():
+    """app/cloud.py, whose catalog readers the leaderboard reads through api/usage.py:cloud_providers."""
+    return importlib.import_module("app.cloud")
+
+
 @pytest.fixture
 def L(monkeypatch):
     """The module, with no provider map and no Ollama model by default: the tests never read the config folder."""
     monkeypatch.setenv("DISCOVER_OLLAMA_MODELS", "0")
     mod = importlib.import_module("app.api.leaderboard")
-    monkeypatch.setattr(mod.cloud, "provider_labels", lambda s: {})
+    monkeypatch.setattr(cloud(), "provider_labels", lambda s: {})
+    monkeypatch.setattr(cloud(), "providers", lambda s: [])
     monkeypatch.setattr(mod, "load_models", lambda s=None: [])
     return mod
 
@@ -80,7 +86,7 @@ def test_entries_carry_the_adjusted_score_and_the_coverage(L):
 def test_local_or_cloud_and_provider(L, monkeypatch):
     """AC12: an Ollama tag (name:tag) is local; a cloud id with ":" (OpenRouter variant, or listed by a provider) is
     not; memory data or an Ollama model of this PC wins. Every fixture run has vram_mb / ram_model_mb None."""
-    monkeypatch.setattr(L.cloud, "provider_labels", lambda s: {
+    monkeypatch.setattr(cloud(), "provider_labels", lambda s: {
         "vendor/model-x:tee": "OpenRouter", "mistral-small-3.2-24b-instruct-2506": "Scaleway"})
     ids = ["vendor/model-x:tee", "mistral-small-3.2-24b-instruct-2506", "qwen3.5:9b", "hf.co/x/y:Q4",
            "huihui_ai/x:8b", "x/y:thinking"]
@@ -99,3 +105,21 @@ def test_local_or_cloud_and_provider(L, monkeypatch):
                                             "a", PROMPTS)}
     assert es["x/y:thinking"]["local"] is True  # an Ollama model of this PC
     assert es["x/y:free"]["local"] is False  # configured here, but not an Ollama model
+
+
+def test_provider_id_and_unknown_openrouter_variant(L, monkeypatch):
+    """Each row carries the provider id beside its label (the UI tests the id, never the label). A vendor/model:<word>
+    id unknown to this PC is an OpenRouter variant whatever the word (OpenRouter adds new ones): not local. A
+    namespaced Ollama tag (size, quantization, latest) stays local."""
+    monkeypatch.setattr(cloud(), "providers", lambda s: [{"id": "openrouter", "label": "OpenRouter", "models": []},
+                                                         {"id": "scaleway", "label": "Scaleway", "models": []}])
+    monkeypatch.setattr(cloud(), "provider_labels", lambda s: {
+        "vendor/model-x": "OpenRouter", "mistral-small": "Scaleway", "custom": "Elsewhere"})
+    ids = ["vendor/model-x", "mistral-small", "custom", "vendor/model-y:fast", "team/model:7b", "team/model:latest",
+           "team/model:q4_K_M"]
+    es = {e["model"]: e for e in L._entries([run(m, "p1", {"a": grade(4)}) for m in ids], "a", PROMPTS)}
+    assert (es["vendor/model-x"]["provider"], es["vendor/model-x"]["provider_id"]) == ("OpenRouter", "openrouter")
+    assert es["mistral-small"]["provider_id"] == "scaleway"
+    assert (es["custom"]["provider"], es["custom"]["provider_id"]) == ("Elsewhere", None)  # models.yaml label only
+    assert es["vendor/model-y:fast"]["local"] is False and es["vendor/model-y:fast"]["provider_id"] is None
+    assert es["team/model:7b"]["local"] and es["team/model:latest"]["local"] and es["team/model:q4_K_M"]["local"]

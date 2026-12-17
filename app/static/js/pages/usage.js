@@ -1,5 +1,5 @@
 // Usage tab: tokens burned and money spent on paid cloud APIs by the team, ranking per person and per model (/api/usage).
-import { $, $$, api, esc, mname } from "../core.js";
+import { $, $$, api, esc, mname, usd } from "../core.js";
 
 let data = null,
   sortPeople = { k: "total_tokens", dir: -1 },
@@ -9,7 +9,6 @@ let data = null,
 const tok = n =>
   n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + "M" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "k" : String(n);
 const exact = n => Number(n).toLocaleString("en-US");
-const usd = v => (v > 0 ? "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: v < 1 ? 4 : 2 }) : "$0");
 const eur = v => "€" + (v / (data.eur_to_usd || 1.15)).toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 
@@ -34,13 +33,10 @@ function kpi(k, v, s, title = "", best = false) {
 }
 
 // Cost of the runs per provider plus the AI judge, side by side, so they add up to the headline:
-// "Scaleway $8.10 · OpenRouter $3.90 · AI judge $0.40" (paid runs of an unknown provider under "Cloud").
+// "Scaleway $8.10 · OpenRouter $3.90 · AI judge $0.40" (total.by_provider of the server, highest first; paid runs of
+// an unknown provider come with provider null, shown "Cloud").
 function costSplit(t) {
-  const by = new Map();
-  for (const m of data.models) if (m.cost > 0) by.set(m.provider || "", (by.get(m.provider || "") || 0) + m.cost);
-  const parts = [...by]
-    .sort((a, b) => b[1] - a[1])
-    .map(([p, v]) => `${esc(p || T("Cloud"))} ${esc(usd(v))}`);
+  const parts = (t.by_provider || []).map(b => `${esc(b.provider || T("Cloud"))} ${esc(usd(b.cost))}`);
   if (t.judge_cost > 0) parts.push(T`AI judge ${esc(usd(t.judge_cost))}`);
   return parts.join(" · ");
 }
@@ -282,7 +278,7 @@ function renderCharts() {
     {
       id: "us-d-cost",
       title: T("Cloud cost by person"),
-      sub: T("Estimated from the providers' prices."),
+      sub: T("Measured where the provider reports the cost, otherwise estimated from its prices."),
       slices: personSlices("total_cost", v => usd(v)),
       center: usd(t.total_cost),
       centerSub: eur(t.total_cost),
