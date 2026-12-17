@@ -9,6 +9,7 @@ from fastapi import APIRouter
 
 from .. import machine as machine_info
 from .. import model_summary, strengths
+from ..cloud import known_prices
 from ..config import effective_version, load_evaluation, load_prompts
 from ..judge import good_judgments, grade_score
 from ..share import pc_name
@@ -37,6 +38,7 @@ def _compare_runs(with_text: bool = False) -> list[dict]:
                                           "FROM campaigns")}
     cur = machine_cache or None
     grades = good_judgments(db, settings)
+    prices = known_prices(settings)
     for r in db.query("SELECT * FROM runs WHERE status='success'"):
         c = camps.get(r["campaign_id"])
         if not c:
@@ -45,7 +47,7 @@ def _compare_runs(with_text: bool = False) -> list[dict]:
         out.append(_compare_row({**r, "judgments": grades.get(r["id"], [])}, me, None, c["name"],
                                 effective_version(pset, c, r["prompt_id"]),
                                 mach, with_text, c["created_at"], f"{me}#{c['id']}",
-                                Path(c["share_file"]).name if c["share_file"] else f"pc:{me}:{c['id']}"))
+                                Path(c["share_file"]).name if c["share_file"] else f"pc:{me}:{c['id']}", prices))
     for c in camps.values():
         if c["share_file"]:
             shared.add(Path(c["share_file"]).name)
@@ -56,7 +58,7 @@ def _compare_runs(with_text: bool = False) -> list[dict]:
         for r in (x for x in fl.get("runs") or [] if isinstance(x, dict)):
             out.append(_compare_row(r, fl.get("pc", "?"), fl.get("author"), camp.get("name"),
                                     effective_version(pset, camp, str(r.get("prompt_id"))),
-                                    fl.get("machine"), with_text, camp.get("created_at"), fl["file"], fl["file"]))
+                                    fl.get("machine"), with_text, camp.get("created_at"), fl["file"], fl["file"], prices))
     return out
 
 
@@ -139,9 +141,13 @@ def _failure_runs() -> list[dict]:
     return out
 
 
-def _compare_row(r, pc, who, camp_name, version, mach, with_text, date=None, camp_key=None, arch_key=None):
+def _compare_row(r, pc, who, camp_name, version, mach, with_text, date=None, camp_key=None, arch_key=None, prices=None):
     r = clean_run(r) if "checks_json" not in r else r
     row = {k: r.get(k) for k in COMPARE_COLS}
+    # Cloud answer made while its price was unknown (cost stored as 0 or empty): cost from its tokens and today's price.
+    price = (prices or {}).get(row["model"])
+    if price and not row["cost_usd"] and (row["tokens_in"] or row["tokens_out"]):
+        row["cost_usd"] = round(((row["tokens_in"] or 0) * price[0] + (row["tokens_out"] or 0) * price[1]) / 1_000_000, 6)
     row.update(pc=pc, who=who or pc, campaign=camp_name, campaign_key=camp_key, arch_key=arch_key, version=version,
                machine=machine_info.label(mach),
                date=str(date)[:10] if date else None,

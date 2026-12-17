@@ -101,6 +101,15 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   the code and the report, not from screenshots. Whether a flyer really fits on one page is estimated from the code.
   SQLite is not PostgreSQL: an error may come from a PostgreSQL-only feature (the report says so to the judge).
 
+## 5. Time and cost per answer (Leaderboard, Analysis > By department)
+- **Time** = median of `latency_s` (one slow answer does not move it); **cost** = mean of `cost_usd` per answer, in $
+  (catalog prices in € × `eur_to_usd`). By department: the same, on that department's answers only
+  (`domain_usage` in `app/api/leaderboard.py`).
+- **Price published later:** an answer stores its cost when it is made. A cloud model whose price was unknown then
+  stored 0. When `config/cloud-catalog.yaml` now has its price, `_compare_row` (`app/api/compare.py`) recomputes
+  that cost from the answer's tokens at read time. The shared files on `resultats` are never rewritten.
+- **Limits:** today's price is applied to old answers; local models (Ollama) have no cost.
+
 ## Ideas to develop
 - Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.
 - Fit `SHRINK_PROMPTS` from the data (variance between models vs variance within a model).

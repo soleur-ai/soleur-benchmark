@@ -107,6 +107,14 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             doms.setdefault(domain_of.get(pid, "?"), []).append(s)
         costs = [r["cost_usd"] for r in rs if r.get("cost_usd") is not None]
         lats = [r["latency_s"] for r in rs if r.get("latency_s") is not None]
+        # Time and cost per department: same rules as latency_s and cost_usd below, on that department's answers.
+        usage: dict[str, dict] = {}
+        for d in {domain_of.get(r["prompt_id"], "?") for r in rs}:
+            drs = [r for r in rs if domain_of.get(r["prompt_id"], "?") == d]
+            dl = [r["latency_s"] for r in drs if r.get("latency_s") is not None]
+            dc = [r["cost_usd"] for r in drs if r.get("cost_usd") is not None]
+            usage[d] = {"latency_s": _r2(median(dl)) if dl else None,
+                        "cost_usd": round(mean(dc), 5) if dc and any(dc) else None}
         meta = model_meta(model)
         out.append({
             "model": model, "harness": harness, "answers": len(rs), "graded": len(graded),
@@ -119,6 +127,7 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             "criteria": crit, "specific": _r2(mean(spec)) if spec else None,
             "domains": {d: _r2(mean(xs)) for d, xs in doms.items()},
             "by_prompt": {pid: _r2(s) for pid, s in pscores.items()},
+            "domain_usage": usage,
             "latency_s": _r2(median(lats)) if lats else None,
             "cost_usd": round(mean(costs), 5) if costs and any(costs) else None,
             # Local = run by Ollama on a team PC (it reports the model's memory); else a paid API in the cloud,

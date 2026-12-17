@@ -140,6 +140,8 @@ td.hc.s2{background:color-mix(in srgb,var(--warning) 22%,transparent);color:var(
 td.hc.s1{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
 td.hc.x{color:var(--text-3)}
 td.hc.top{box-shadow:inset 0 0 0 1px currentColor;font-weight:600}
+/* Analysis > departments: time and cost under the gap */
+td.hc .hc-sub{display:block;margin-top:2px;font-size:11px;font-weight:400;color:var(--text-2);white-space:nowrap}
 .an-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:var(--space-4)}
 .an-grid .panel{margin-bottom:0}
 #sub-judges .an-grid{margin-bottom:var(--space-4)}

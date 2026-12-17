@@ -25,6 +25,18 @@ def providers(s: Settings) -> list[dict]:
     return _load_yaml(path).get("providers", []) if path.exists() else []
 
 
+def known_prices(s: Settings) -> dict[str, tuple[float, float]]:
+    """Model id -> ($ per Mtok in, $ per Mtok out) for every catalog model whose price is published.
+    Used to fill in the cost of past answers made while the price was still unknown (stored cost 0 or empty)."""
+    out = {}
+    for p in providers(s):
+        rate = float(p.get("eur_to_usd", 1))
+        for m in p.get("models") or []:
+            if m.get("in_eur") is not None and m.get("out_eur") is not None:
+                out[m["id"]] = (_usd(m["in_eur"], rate), _usd(m["out_eur"], rate))
+    return out
+
+
 def _key(p: dict) -> str:
     return os.environ.get(p.get("key_env", ""), "").strip()
 
