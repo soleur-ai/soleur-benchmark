@@ -54,7 +54,8 @@ def model_labels() -> dict[str, str]:
 
 def hidden_cloud() -> list[dict]:
     """Models added by search whose provider key is not in .env: load_models() hides them, so New campaign says how
-    many there are and which key shows them (an Add without a key is never a silent dead end)."""
+    many there are and which key shows them (an Add without a key is never a silent dead end). The key test is
+    load_models()'s own (the `requires_env` variable set and not blank), so the count matches what it hides."""
     out = []
     items = added(settings)
     for p in providers(settings):
@@ -62,7 +63,8 @@ def hidden_cloud() -> list[dict]:
             continue
         n = sum(1 for i in items if i["provider"] == p["id"])
         if n:
-            out.append({"provider": str(p.get("label") or p["id"]), "key_env": p["key_env"], "count": n})
+            out.append({"provider": str(p.get("label") or p["id"]), "provider_id": p["id"], "key_env": p["key_env"],
+                        "count": n})
     return out
 
 
@@ -79,6 +81,7 @@ def catalog():
                     "discovered": bool(m.get("discovered")),
                     "installed": is_installed(m), "api": m.get("api", "openai"), **size_info(m),
                     "cloud": bool(m.get("requires_env")), "provider": m.get("provider"),
+                    "provider_id": m.get("provider_id"),
                     "user_added": bool(m.get("user_added")), "price_unknown": bool(m.get("price_unknown")),
                     "price_in": _price(m, "price_in_per_mtok"), "price_out": _price(m, "price_out_per_mtok"),
                     "num_ctx": int(m.get("num_ctx", 8192)) if m.get("api") == "ollama" else None}

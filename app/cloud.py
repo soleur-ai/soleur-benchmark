@@ -30,6 +30,8 @@ _CHAT_ENDPOINT = "/api/v1/chat/completions"
 _MAX_PRICE = 10_000  # $ per million tokens; above that a price is malformed
 _MAX_TOKENS_BOUND = 10_000_000
 _LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+_ERR_TTL = 30  # seconds a failed live-list fetch is remembered (a success: live_models' ttl)
+_MAX_LIST_BYTES = 20_000_000  # a larger live-list body is refused, not parsed
 _live_cache: dict[str, tuple[float, dict[str, dict] | None, str | None]] = {}
 _warned: set[tuple] = set()
 
@@ -125,19 +127,33 @@ def _key(p: dict) -> str:
 
 
 def _extra_body(p: dict, entry: dict) -> dict | None:
-    """Provider extra_body with the entry's deep-merged over it at the `provider` key (OpenRouter's routing object)."""
+    """Provider extra_body with the entry's deep-merged over it at the `provider` key (OpenRouter's routing object).
+    Fails closed: a malformed value is dropped with a warning, never the provider's own extra_body, and a provider
+    that asks for `data_collection: deny` keeps it whatever the entry says."""
     base, mine = p.get("extra_body") or {}, entry.get("extra_body") or {}
-    if not isinstance(base, dict) or not isinstance(mine, dict):
-        return None
-    if not base and not mine:
-        return None
+    where = f"cloud provider {p['id']}"
+    if not isinstance(base, dict):
+        _warn_once(("extra_body", p["id"]), f"{where}: extra_body is not a mapping, ignored")
+        base = {}
+    if not isinstance(mine, dict):
+        _warn_once(("extra_body", p["id"], entry.get("id")),
+                   f"{where}, model {entry.get('id')}: extra_body is not a mapping, ignored")
+        mine = {}
     out = copy.deepcopy(base)
     for k, v in copy.deepcopy(mine).items():
-        if k == "provider" and isinstance(v, dict) and isinstance(out.get("provider"), dict):
-            out["provider"] = {**out["provider"], **v}
-        else:
+        if k != "provider":
             out[k] = v
-    return out
+        elif not isinstance(v, dict):
+            _warn_once(("extra_body.provider", p["id"], entry.get("id")),
+                       f"{where}, model {entry.get('id')}: extra_body.provider is not a mapping, ignored")
+        else:
+            out["provider"] = {**out["provider"], **v} if isinstance(out.get("provider"), dict) else v
+    deny = isinstance(base.get("provider"), dict) and base["provider"].get("data_collection") == "deny"
+    if deny and out["provider"].get("data_collection") != "deny":
+        _warn_once(("extra_body.deny", p["id"], entry.get("id")),
+                   f"{where}, model {entry.get('id')}: extra_body cannot override data_collection: deny")
+        out["provider"]["data_collection"] = "deny"
+    return out or None
 
 
 def to_model(p: dict, entry: dict) -> dict:
@@ -150,7 +166,7 @@ def to_model(p: dict, entry: dict) -> dict:
     extra = _extra_body(p, entry)
     strip = [str(k) for k in p.get("strip_body") or [] if isinstance(k, str)]
     return {"id": entry["id"], "label": f"{entry.get('label') or entry['id']} ({p['label']})", "provider": p["label"],
-            "requires_env": p["key_env"], "api": "openai", "base_url": p["base_url"],
+            "provider_id": p["id"], "requires_env": p["key_env"], "api": "openai", "base_url": p["base_url"],
             "api_key": _key(p), "max_tokens": max_tokens,
             **({"reasoning_effort": entry["reasoning_effort"]} if entry.get("reasoning_effort") else {}),
             **({"images": entry["images"]} if isinstance(entry.get("images"), bool) else {}),
@@ -292,20 +308,22 @@ def _parse_live(p: dict, records) -> dict[str, dict]:
 
 
 def live_models(p: dict, ttl: float = 600) -> tuple[dict[str, dict] | None, str | None]:
-    """Provider's live list (GET {base_url}/models): {id: metadata}. Fetched when the key is set, or without a key
-    when the provider says its list is public (`public_models: true`; no Authorization sent then).
+    """Provider's live list (GET {base_url}/models): {id: metadata}. A provider whose list is public
+    (`public_models: true`) is always asked without Authorization, even when its key is set; any other provider is
+    asked with its key, and not at all without it. A list is kept `ttl` seconds, a failure only _ERR_TTL seconds.
     (None, reason) when there is no key or on error."""
-    key = _key(p)
     if not _can_list(p):
         return None, "pas de clé"
     hit = _live_cache.get(p["id"])
-    if hit and time.monotonic() - hit[0] < ttl:
+    if hit and time.monotonic() - hit[0] < (ttl if hit[1] is not None else _ERR_TTL):
         return hit[1], hit[2]
     models, err = None, None
     try:
-        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        headers = {} if p.get("public_models") else {"Authorization": f"Bearer {_key(p)}"}
         r = httpx.get(p["base_url"].rstrip("/") + "/models", headers=headers, timeout=10)
-        if r.status_code == 200:
+        if r.status_code == 200 and len(r.content) > _MAX_LIST_BYTES:
+            err = f"{p['label']} list too large (over {_MAX_LIST_BYTES // 1_000_000} MB)"
+        elif r.status_code == 200:
             data = r.json()
             models = _parse_live(p, data.get("data", []) if isinstance(data, dict) else [])
         else:
@@ -352,18 +370,26 @@ def make_router(s: Settings, configured_ids, busy=lambda: False) -> APIRouter:
 
     @router.post("/api/cloud/add")
     def add(body: CloudIn):
-        p = next((x for x in providers(s) if x["id"] == body.provider), None)
+        provs = {x["id"]: x for x in providers(s)}
+        p = provs.get(body.provider)
         if p is None or not _ID.match(body.id):
             raise HTTPException(400, "fournisseur ou identifiant de modèle invalide")
+        items = added(s)
+        # One provider per model id: runs, costs and labels are keyed by id only (same rule as the catalog).
+        other = next((x for x in provs.values() if x["id"] != p["id"]
+                      and (any(m["id"] == body.id for m in x.get("models") or [])
+                           or any(i["provider"] == x["id"] and i["id"] == body.id for i in items))), None)
+        if other:
+            raise HTTPException(409, f"{body.id} is already offered by {other['label']}: "
+                                     "a model id can come from one provider only")
         in_catalog = body.id in {m["id"] for m in p.get("models") or []}
         live, _ = live_models(p)
         if not in_catalog and live is None and _can_list(p):
             raise HTTPException(503, f"{p['label']} list unreachable, try again")
         if not in_catalog and body.id not in (live or {}):
             raise HTTPException(400, f"modèle inconnu chez {p['label']} : {body.id}")
-        items = [i for i in added(s)]
         if not any(i["provider"] == p["id"] and i["id"] == body.id for i in items) and body.id not in configured_ids():
-            snap = {} if in_catalog else _snapshot((live or {}).get(body.id, {}))
+            snap = {} if in_catalog else live[body.id]  # already checked by _parse_live, re-checked by added()
             _save(s, items + [{"provider": p["id"], "id": body.id, **snap}])
         return {"ok": True}
 
@@ -371,7 +397,11 @@ def make_router(s: Settings, configured_ids, busy=lambda: False) -> APIRouter:
     def remove(body: CloudIn):
         if busy():  # the running campaign re-reads the model list at each trial
             raise HTTPException(409, "une campagne est en cours : retirez ce modèle après la fin")
-        _save(s, [i for i in added(s) if not (i["provider"] == body.provider and i["id"] == body.id)])
+        items = added(s)
+        kept = [i for i in items if not (i["provider"] == body.provider and i["id"] == body.id)]
+        if len(kept) == len(items):
+            raise HTTPException(404, f"{body.id} is not among the models added from {body.provider}")
+        _save(s, kept)
         return {"ok": True}
 
     return router

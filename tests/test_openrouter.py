@@ -163,7 +163,7 @@ def test_public_list_without_key_has_no_authorization(tmp_path, monkeypatch):
     real = cloud.httpx.get
     monkeypatch.setattr(cloud.httpx, "get", lambda u, headers=None, timeout=None: (calls2.append(headers), real(u, headers=headers, timeout=timeout))[1])
     cloud.live_models(_provider())
-    assert calls2 == [{"Authorization": "Bearer sk-or-v1-abc"}]
+    assert calls2 == [{}]  # public list: never the key, even when it is set
 
 
 @pytest.mark.parametrize("bad", ["nvidia/router-x", "openrouter/fusion", "vendor/m:free", "vendor/m:batch",
@@ -761,7 +761,8 @@ def test_catalog_reports_hidden_cloud(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "settings", replace(get_settings(), config_dir=cfg, data_dir=data,
                                                prompts_dir=ROOT / "prompts", discover_models=False))
     r = C.catalog()
-    assert r["hidden_cloud"] == [{"provider": "OpenRouter", "key_env": "OPENROUTER_API_KEY", "count": 1}]
+    assert r["hidden_cloud"] == [{"provider": "OpenRouter", "provider_id": "openrouter",
+                                  "key_env": "OPENROUTER_API_KEY", "count": 1}]
     assert "vendor/live-x" not in {m["id"] for m in r["models"]}
     assert r["model_labels"]["vendor/live-x"] == "Live X"
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
