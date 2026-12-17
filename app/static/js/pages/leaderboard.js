@@ -28,10 +28,11 @@ const heatCell = (v, best) =>
 // Gap vs the other models on the same tasks (points) -> heat class; "n/e" = not evaluated (too few graded answers).
 const heatGap = g => (g >= 0.5 ? "s5" : g >= 0.2 ? "s4" : g > -0.2 ? "s3" : g > -0.5 ? "s2" : "s1");
 const gapOk = g => g && g.ok;
-const gapCell = (g, best) =>
+// sub: optional HTML under the value (time and cost of the department, see usageSub).
+const gapCell = (g, best, sub = "") =>
   gapOk(g)
-    ? `<td class="num hc ${heatGap(g.gap)}${best ? " top" : ""}" title="${T`${g.n} answers`}">${(g.gap > 0 ? "+" : "") + nf(g.gap, 2)}</td>`
-    : `<td class="num hc x" title="${T("Not evaluated: too few graded answers")}">${T("n/e")}</td>`;
+    ? `<td class="num hc ${heatGap(g.gap)}${best ? " top" : ""}" title="${T`${g.n} answers`}">${(g.gap > 0 ? "+" : "") + nf(g.gap, 2)}${sub}</td>`
+    : `<td class="num hc x" title="${T("Not evaluated: too few graded answers")}">${T("n/e")}${sub}</td>`;
 // Bars: width set after rendering (never style="…" in the HTML), from data-w = percent.
 const bar = pctv => `<span class="lb-bar"><i data-w="${Math.max(0, Math.min(100, pctv))}"></i></span>`;
 function sizeBars(root) {
@@ -53,6 +54,13 @@ const costTxt = e =>
       ? `<span title="${T("Price not published by the provider")}">?</span>`
       : "$" + nf(e.cost_usd, 4);
 const durTxt = s => (s == null ? "–" : s >= 60 ? nf(s / 60, 1) + " min" : nf(s, 0) + " s");
+// Median time and mean cost per answer of one model in one department (Analysis > By department).
+const usageSub = (e, d) => {
+  const u = (e.domain_usage || {})[d];
+  if (!u) return "";
+  const cost = e.local ? T("local") : u.cost_usd == null ? "?" : "$" + nf(u.cost_usd, 4);
+  return `<span class="hc-sub" title="${T("Median time and mean cost per answer")}">${durTxt(u.latency_s)} · ${cost}</span>`;
+};
 
 // ---------- Load ----------
 export async function loadBoard() {
@@ -165,9 +173,9 @@ function renderAnalysis() {
   renderJudges();
   renderBest();
   const gapsOf = key => e => e[key];
-  renderHeat("#an-doms", lb.domains.map(d => ({ id: d, label: DEP(d) })), gapsOf("domain_gaps"));
+  renderHeat("#an-doms", lb.domains.map(d => ({ id: d, label: DEP(d) })), gapsOf("domain_gaps"), usageSub);
   $("#an-doms-sub").textContent = T(
-    "One cell = how many points the model scores above (+) or below (-) the other models on the same prompts of that department. n/e = not evaluated (fewer than 3 graded answers). The best of each column is outlined."
+    "One cell = how many points the model scores above (+) or below (-) the other models on the same prompts of that department, then its median time and mean cost per answer there. n/e = not evaluated (fewer than 3 graded answers). The best of each column is outlined."
   );
   renderHeat("#an-crits", lb.criteria.map(c => ({ id: c.id, label: critShort(c), title: c.label })), gapsOf("skill_gaps"));
   $("#an-crits-sub").textContent = T(
@@ -244,7 +252,7 @@ function renderJudges() {
         .join("");
 }
 
-function renderHeat(el, cols, valuesOf) {
+function renderHeat(el, cols, valuesOf, subOf = null) {
   const rs = ranked(lb.entries);
   if (!rs.length) {
     $(el).innerHTML = `<tbody><tr><td><div class="empty"><p>${T("No answer graded by an AI judge yet.")}</p></div></td></tr></tbody>`;
@@ -256,7 +264,7 @@ function renderHeat(el, cols, valuesOf) {
     rs
       .map(e => {
         const v = valuesOf(e);
-        return `<tr><td>${modelCell(e)}</td>${cols.map(c => gapCell(v[c.id], gapOk(v[c.id]) && v[c.id].gap === best[c.id])).join("")}</tr>`;
+        return `<tr><td>${modelCell(e)}</td>${cols.map(c => gapCell(v[c.id], gapOk(v[c.id]) && v[c.id].gap === best[c.id], subOf ? subOf(e, c.id) : "")).join("")}</tr>`;
       })
       .join("") +
     "</tbody>";
