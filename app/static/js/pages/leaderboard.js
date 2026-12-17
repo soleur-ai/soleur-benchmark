@@ -27,7 +27,7 @@ const heatCell = (v, best) =>
   `<td class="num hc ${heat(v)}${best ? " top" : ""}">${v == null ? "—" : nf(v, 2)}</td>`;
 // Gap vs the other models on the same tasks (points) -> heat class; "n/e" = not evaluated (too few graded answers).
 const heatGap = g => (g >= 0.5 ? "s5" : g >= 0.2 ? "s4" : g > -0.2 ? "s3" : g > -0.5 ? "s2" : "s1");
-const gapOk = g => g && g.n >= lb.min_runs;
+const gapOk = g => g && g.ok;
 const gapCell = (g, best) =>
   gapOk(g)
     ? `<td class="num hc ${heatGap(g.gap)}${best ? " top" : ""}" title="${T`${g.n} answers`}">${(g.gap > 0 ? "+" : "") + nf(g.gap, 2)}</td>`

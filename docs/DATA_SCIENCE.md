@@ -39,7 +39,7 @@ A tag needs at least `MIN_RUNS = 3` answers, `|rel| ≥ MIN_GAP = 0.4` point and
 At most `MAX_TAGS = 3` tags per card, the largest `|rel|` first.
 
 ### 1.5 "Not evaluated" (blue tag)
-A department with fewer than `MIN_RUNS` graded answers is listed as *not evaluated*, whatever the score. A model
+A department with fewer than `MIN_RUNS` graded answers (or fewer than its number of prompts, if it has less than `MIN_RUNS`, e.g. finance and product with 2 prompts) is listed as *not evaluated*, whatever the score. A model
 graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
 
 ## 2. Overall score of the leaderboard
@@ -53,7 +53,7 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
 - **Where it is used:** the Overview and Compare > Leaderboard / Analysis rank on this score. Compare computes it for
   the judge chosen there (`app/api/leaderboard.py` calls `strengths.compute`), the Overview with the latest judge of
   each answer. The raw mean of the prompt scores (and its 95 % margin) stays in the model details. The Analysis
-  heatmaps show the gaps vs the other models; a cell with fewer than `MIN_RUNS` graded answers is `n/e` (not evaluated).
+  heatmaps show the gaps vs the other models; a cell below that threshold is `n/e` (not evaluated).
 - **Models are pooled across PCs and across harness runs of the same model × harness:** the quality of an answer does
   not depend on the machine (speed does, and is not part of this score).
 - **Limits:** `SHRINK_PROMPTS = 6` is a judgement call, not fitted. The judge itself has a bias (one judge per

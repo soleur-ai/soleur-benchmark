@@ -235,7 +235,7 @@ function ovGap(r) {
   const [axis, id] = [focus[0] === "d" ? "domains" : "skills", focus.slice(2)],
     g = strengths && strengths.configs[`${r.model}|${r.harness}`];
   const x = g && g[axis][id];
-  return x && x.n >= strengths.min_runs ? x : null;
+  return x && x.ok ? x : null;
 }
 
 const ovTags = r => profileTags(strengths && strengths.configs[`${r.model}|${r.harness}`], strengths && strengths.domains.length);

@@ -395,10 +395,11 @@ def strengths_data(group: str | None = None) -> dict:
     pool = [{**r, "config": f"{r['model']}|{r['harness']}"} for r in runs if r["group"] == sel]
     prompts = load_prompts(settings)["prompts"]
     domains = list(dict.fromkeys(p["domain"] for p in prompts))
+    sizes = {d: sum(1 for p in prompts if p["domain"] == d) for d in domains}
     spec = load_evaluation(settings)["prompts"]
     skills = next(([{"id": c["id"], "label": c.get("label", c["id"])} for c in p["criteria"] if c.get("scope") == "common"]
                    for p in spec.values()), [])
-    return {"group": sel, "domains": domains, "skills": skills, "min_runs": strengths.MIN_RUNS, "configs": strengths.compute(pool, domains, skills)}
+    return {"group": sel, "domains": domains, "skills": skills, "min_runs": strengths.MIN_RUNS, "configs": strengths.compute(pool, domains, skills, sizes)}
 
 
 @router.get("/api/strengths")
