@@ -231,25 +231,32 @@ def test_raw_error_body_is_cleaned_and_capped_like_the_proxy(monkeypatch):
     assert str(err.value) == "HTTP 500 : " + ("Bad" + "x" * 1000)[:runner.MAX_ERROR_CHARS]
 
 
-def test_account_errors_have_one_source(monkeypatch):
-    """runner.upstream_error gives a fixed text exactly for the proxy's ACCOUNT_ERRORS."""
+def test_account_errors_have_one_source():
+    """runner.upstream_error gives a fixed text exactly for ACCOUNT_ERRORS, the list the proxy imports."""
     from app import proxy, runner
-    for status in proxy.ACCOUNT_ERRORS:
-        assert runner.upstream_error(OR_MODEL, status)
-    assert runner.upstream_error(OR_MODEL, 500) is None
-    monkeypatch.setattr(proxy, "ACCOUNT_ERRORS", (401,))
-    assert runner.upstream_error(OR_MODEL, 401) and runner.upstream_error(OR_MODEL, 402) is None
+    assert proxy.ACCOUNT_ERRORS is runner.ACCOUNT_ERRORS
+    assert all(runner.upstream_error(OR_MODEL, status) for status in runner.ACCOUNT_ERRORS)
+    assert all(runner.upstream_error(OR_MODEL, status) is None for status in (None, 400, 403, 429, 500))
+
+
+@pytest.mark.parametrize("is_byok", [False, None, "true"])
+def test_upstream_cost_without_byok_is_not_added(is_byok):
+    """Without BYOK, OpenRouter's own example shows upstream_inference_cost EQUAL to cost: adding it would double
+    every bill. It is added only when usage.is_byok is true."""
+    from app import runner
+    usage = {"cost": 0.000484, "cost_details": {"upstream_inference_cost": 0.000484},
+             **({} if is_byok is None else {"is_byok": is_byok})}
+    assert runner.measured_cost(usage) == pytest.approx(0.000484)
 
 
 @pytest.mark.parametrize("upstream,expected", [
     (0.01, 0.0105),    # BYOK: OpenRouter's fee + the upstream provider's charge
-    (0, 0.0005),       # not BYOK: 0
-    (None, 0.0005),    # not BYOK: null
+    (0, 0.0005), (None, 0.0005),
     ("0.01", 0.0005), (-1, 0.0005), (True, 0.0005), (float("inf"), 0.0005),  # not a real number: ignored
 ])
 def test_byok_upstream_cost_is_added(upstream, expected):
     from app import runner
-    usage = {"cost": 0.0005, "cost_details": {"upstream_inference_cost": upstream}}
+    usage = {"cost": 0.0005, "is_byok": True, "cost_details": {"upstream_inference_cost": upstream}}
     assert runner.measured_cost(usage) == pytest.approx(expected)
     assert runner.measured_cost({"cost_details": {"upstream_inference_cost": 0.01}}) is None  # no `cost`: estimated
     assert runner.measured_cost({"cost": 0.0005, "cost_details": "x"}) == pytest.approx(0.0005)

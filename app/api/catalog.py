@@ -7,7 +7,7 @@ import re
 import yaml
 from fastapi import APIRouter
 
-from ..cloud import added, providers
+from ..cloud import added, provider_map, providers
 from ..config import is_installed, load_harnesses, load_models, load_prompts
 from ..harness_install import find_bin
 from ..state import settings
@@ -76,12 +76,16 @@ def _price(m: dict, k: str) -> float | None:
 @router.get("/api/catalog")
 def catalog():
     p = load_prompts(settings)
+    try:
+        pids = {m: pid for m, (pid, _) in provider_map(settings).items()}
+    except Exception:  # noqa: BLE001 — a broken catalog must not break the page
+        pids = {}
     return {
         "models": [{"id": m["id"], "label": model_display(m["id"]) if m.get("discovered") else m.get("label", m["id"]),
                     "discovered": bool(m.get("discovered")),
                     "installed": is_installed(m), "api": m.get("api", "openai"), **size_info(m),
                     "cloud": bool(m.get("requires_env")), "provider": m.get("provider"),
-                    "provider_id": m.get("provider_id"),
+                    "provider_id": m.get("provider_id") or pids.get(m["id"]),
                     "user_added": bool(m.get("user_added")), "price_unknown": bool(m.get("price_unknown")),
                     "price_in": _price(m, "price_in_per_mtok"), "price_out": _price(m, "price_out_per_mtok"),
                     "num_ctx": int(m.get("num_ctx", 8192)) if m.get("api") == "ollama" else None}

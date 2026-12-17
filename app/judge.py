@@ -34,8 +34,7 @@ from .config import Settings, _load_yaml, is_current, load_evaluation, load_harn
 from . import code_inspect
 from .db import DB
 from .harness_install import find_bin
-from .runner import UsageCollector, cost_usd, run_cli, stream_error, upstream_error
-from .share import scrub_secrets
+from .runner import UsageCollector, cost_usd, redact_cut, run_cli, stream_error, upstream_error
 
 # Longest answer sent to the judge (characters, ~50,000 tokens): a bigger answer is cut, and the cut is recorded.
 MAX_ANSWER_CHARS = 200_000
@@ -95,7 +94,7 @@ DEFERRED_JUDGE_HOSTS = ("openrouter.ai",)
 
 def deferred_host(j: dict) -> str | None:
     """Why a judge on a host whose support is deferred (OpenRouter) is refused, None for any other judge."""
-    host = (urlparse(str(j.get("base_url") or "")).hostname or "").lower()
+    host = (urlparse(str(j.get("base_url") or "")).hostname or "").lower().rstrip(".")  # "openrouter.ai." too
     if any(host == h or host.endswith("." + h) for h in DEFERRED_JUDGE_HOSTS):
         return ("AI judges on OpenRouter are not supported yet (deferred decision \"Judges on OpenRouter\": judges "
                 "stay on Scaleway until a data-residency ruling): change its base_url in config/judge.yaml")
@@ -266,7 +265,7 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
     given = [x["score"] for x in scores if x["score"] is not None]
     if not given:
         raise ValueError("the judge's reply has no usable score")
-    issues = [str(i)[:500] for i in (obj.get("issues") if isinstance(obj.get("issues"), list) else [])][:50]
+    issues = [redact_cut(i, 500) for i in (obj.get("issues") if isinstance(obj.get("issues"), list) else [])][:50]
     if by_number:  # "3: reason" -> "<id of criterion 3>: reason", so the reason shows next to its criterion
         issues = [re.sub(r"^\s*(\d+)\s*:", lambda m: f"{criteria[int(m.group(1)) - 1]['id']}:"
                          if 1 <= int(m.group(1)) <= len(criteria) else m.group(0), i) for i in issues]
@@ -310,7 +309,7 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
                             continue
                         tries = f" (tried {attempt} times)" if attempt > 1 else ""
                         # Keys redacted on the whole body before the cut: a key cut in two would escape redaction.
-                        raise JudgeError(f"judge error HTTP {r.status_code}{tries}: {scrub_secrets(detail)[:300]}")
+                        raise JudgeError(f"judge error HTTP {r.status_code}{tries}: {redact_cut(detail, 300)}")
                     async for line in r.aiter_lines():
                         if not line.startswith("data:") or line[5:].strip() == "[DONE]":
                             continue
@@ -445,7 +444,7 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
 
     def store(verdict, scores, issues, error, t_in=None, t_out=None, steps=None):
         # judgments.error is shown and shared with the team: keys redacted on the whole text, then cut.
-        error = scrub_secrets(error)[:1000] if error else error
+        error = redact_cut(error, 1000) if error else error
         db.execute(
             "INSERT OR REPLACE INTO judgments (run_id, judge, mode, criteria_version, created_at, verdict, scores_json,"
             " issues_json, error, answer_cut, tokens_in, tokens_out, cost_usd, latency_s, llm_calls, steps_json)"
@@ -481,7 +480,7 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
         try:
             parsed = parse_reply(text, spec["criteria"])
         except ValueError as e:  # the calls were made and paid: their tokens are kept with the error
-            raise JudgeError(f"{e}. Start of the reply: {scrub_secrets(text)[:200]}", 502, t_in, t_out,
+            raise JudgeError(f"{e}. Start of the reply: {redact_cut(text, 200)}", 502, t_in, t_out,
                              steps) from None
         store(parsed["verdict"], parsed["scores"], parsed["issues"], None, t_in, t_out, steps)
     except JudgeError as e:

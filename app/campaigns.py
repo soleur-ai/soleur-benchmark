@@ -175,7 +175,7 @@ class CampaignManager:
         models = {m["id"]: m for m in load_models(self.s)}
         harn = {h["id"]: h for h in load_harnesses(self.s)}
         prompts = {p["id"]: p for p in pset["prompts"]}
-        runs = self.db.query("SELECT id,model,harness,prompt_id,repetition,num_ctx FROM runs WHERE campaign_id=? AND status='pending' ORDER BY id", (cid,))
+        runs = self.db.query("SELECT id,model,harness,prompt_id,repetition,num_ctx,tokens_in,tokens_out,cost_usd FROM runs WHERE campaign_id=? AND status='pending' ORDER BY id", (cid,))
         sem = asyncio.Semaphore(self.s.max_parallel)
         num_thread = json.loads(self.db.one("SELECT config_json FROM campaigns WHERE id=?", (cid,))["config_json"]).get("num_thread")
         # Chained prompts: one future per run, set to its answer (or None) when the run ends. A chained run waits for
@@ -276,8 +276,10 @@ class CampaignManager:
 
     async def _attempts(self, r, rid, model, harness, prompt, context, live, progress) -> None:
         error, result, attempts = "", None, 0
-        # tokens and $ billed by failed attempts (no answer, still paid)
-        spent = {"in": 0, "out": 0, "cost": 0.0, "finish_reason": None}
+        # tokens and $ billed by failed attempts (no answer, still paid). A failed run re-run ("re-run the failed
+        # runs") starts from what its earlier attempts recorded: that spend was billed too, and is never overwritten.
+        spent = {"in": r.get("tokens_in") or 0, "out": r.get("tokens_out") or 0, "cost": r.get("cost_usd") or 0.0,
+                 "finish_reason": None}
         for attempt in range(1, self.s.retries + 2):
             attempts = attempt
             live.update(attempt=attempt, tokens=0, gen_since=None)
@@ -329,14 +331,13 @@ class CampaignManager:
         passed = verdict(checks)
         # The run's cost includes what the failed attempts billed before this answer (paid all the same). Its tokens
         # stay those of the answer itself: they describe the answer (length, speed) in the statistics.
-        t_in, t_out = result.tokens_in, result.tokens_out
         cost = run_cost(model, result.tokens_in, result.tokens_out, result.extra.get("cost_usd")) + spent["cost"]
         self.db.execute(
             """UPDATE runs SET status='success', attempts=?, ended_at=?, latency_s=?, ttft_s=?, tokens_in=?,
                tokens_out=?, tokens_estimated=?, cost_usd=?, response=?, error=?, checks_json=?, passed=?,
                tokens_per_s=?, finish_reason=?, vram_mb=?, gpu_pct=?, files_json=?, llm_calls=?, cpu_pct=?,
                gpu_util_pct=?, vram_peak_mb=?, ram_model_mb=? WHERE id=?""",
-            (attempts, now(), result.latency_s, result.ttft_s, t_in, t_out, int(result.tokens_estimated), cost,
+            (attempts, now(), result.latency_s, result.ttft_s, result.tokens_in, result.tokens_out, int(result.tokens_estimated), cost,
              scrub_secrets(result.response), error or None, json.dumps(checks, ensure_ascii=False), passed,
              result.extra.get("tokens_per_s"), result.extra.get("finish_reason"),
              result.extra.get("vram_mb") or result.extra.get("model_vram_mb"),

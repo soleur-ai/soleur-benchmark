@@ -103,10 +103,13 @@ def test_broken_catalog_still_strips_and_scrubs_the_fixed_keys(monkeypatch, capl
     def broken(s):
         raise ValueError("cloud-catalog.yaml: bad YAML")
     monkeypatch.setattr(cloud, "providers", broken)
+    monkeypatch.setattr(runner, "_CATALOG_WARNED", [])
     with caplog.at_level(logging.WARNING, logger="app.runner"):
         names = runner.secret_env_names()
+        for _ in range(3):  # called on every redaction: warned once, not on every error
+            runner.secret_env_names()
     assert {"OPENROUTER_API_KEY", "SCW_SECRET_KEY", "UPSTREAM_API_KEY"} <= names
-    assert any("cloud-catalog" in r.getMessage() for r in caplog.records)  # logged, not silent
+    assert sum("cloud-catalog" in r.getMessage() for r in caplog.records) == 1  # logged once, not silent
     env = runner.child_env()
     assert not {"OPENROUTER_API_KEY", "SCW_SECRET_KEY"} & set(env)
     assert OR_KEY not in json.dumps(env) and SCW_KEY not in json.dumps(env)
@@ -124,7 +127,7 @@ def camp(tmp_path, monkeypatch):
     model = {"id": "vendor/x", "api": "openai", "price_in_per_mtok": 1.0, "price_out_per_mtok": 2.0}
     prompt = {"id": "support-ticket", "prompt": "p", "checks": []}
 
-    def attempt(*outcomes, harness=None, live=None):
+    def attempt(*outcomes, harness=None, live=None, before=None):
         calls = iter(outcomes)
 
         async def fake(*a, **kw):
@@ -137,7 +140,7 @@ def camp(tmp_path, monkeypatch):
         rid = db.execute("INSERT INTO runs (campaign_id, model, harness, prompt_id, domain, repetition, status) "
                          "VALUES (1, 'vendor/x', 'direct', 'support-ticket', 'support', 1, 'pending')")
         live = {} if live is None else live
-        asyncio.run(manager._attempts({"id": rid, "repetition": 1}, rid, model,
+        asyncio.run(manager._attempts({"id": rid, "repetition": 1, **(before or {})}, rid, model,
                                       harness or {"id": "direct", "type": "direct"}, prompt, "ctx", live,
                                       lambda **u: None))
         return db.one("SELECT * FROM runs WHERE id=?", (rid,))
@@ -163,6 +166,19 @@ def test_retry_keeps_the_cost_billed_by_the_failed_attempt(camp):
 def test_retry_without_a_billed_failure_stores_the_answer_alone(camp):
     row = camp(_failed("connection refused"), RunResult("answer", 1.0, 0.1, 120, 40, False, {"cost_usd": 0.02}))
     assert row["cost_usd"] == pytest.approx(0.02) and (row["tokens_in"], row["tokens_out"]) == (120, 40)
+
+
+def test_rerun_of_a_failed_run_keeps_its_earlier_spend(camp):
+    """"Re-run the failed runs" resets the status, not what the earlier attempts billed: a re-run that fails again
+    adds to it, one that succeeds adds it to the answer's cost (its tokens stay the answer's)."""
+    before = {"tokens_in": 300, "tokens_out": 900, "cost_usd": 0.04}
+    row = camp(_failed("upstream error", **{"in": 100, "out": 800, "cost": 0.03}), before=before)
+    assert row["status"] == "error"
+    assert (row["tokens_in"], row["tokens_out"], row["cost_usd"]) == (400, 1700, pytest.approx(0.07))
+    row = camp(_failed("upstream error", **{"in": 100, "out": 800, "cost": 0.03}),
+               RunResult("answer", 1.0, 0.1, 120, 40, False, {"cost_usd": 0.02}), before=before)
+    assert row["status"] == "success" and row["cost_usd"] == pytest.approx(0.09)
+    assert (row["tokens_in"], row["tokens_out"]) == (120, 40)
 
 
 def test_live_error_is_scrubbed(camp):

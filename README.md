@@ -55,7 +55,8 @@ on prompts: a routing preference, not a guarantee. The AI judge stays on Scalewa
 Every teammate uses their own OpenRouter key and credits (each person is OpenRouter's customer). The search box lists
 OpenRouter's models and prices even without a key; `:free` and `:online` variants are not offered (rate-limited, or
 they change the test conditions). Costs are those OpenRouter reports for each call (plus the upstream charge when
-you use your own provider keys); a call that reports none is priced at its tokens × the listed price. Set a credit
+you use your own provider keys); a call that reports none is priced at its tokens × the listed price (a harness call cancelled before its usage
+report counts $0: see docs/DATA_SCIENCE.md). Set a credit
 limit on the key and turn off auto top-up in your OpenRouter settings: an agent run through a harness can read the
 key (see Security). The Codex harness (Responses API)
 is untested against OpenRouter. Scaleway gives 1 million free tokens in total; OpenRouter has no such allowance.

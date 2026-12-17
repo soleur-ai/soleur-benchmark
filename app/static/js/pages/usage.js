@@ -77,7 +77,9 @@ function renderKpis() {
   $("#us-meta").textContent =
     T`${exact(t.runs)} runs · ${t.campaigns} campaign(s) · ${t.people} person(s) · ${t.grades} AI judge grade(s).` +
     " " +
-    T("Click a column title to sort.");
+    T("Click a column title to sort.") +
+    " " +
+    T("A run answered after a billed failed attempt counts that attempt's cost, not its tokens.");
 }
 
 // Sortable table: cols = [key, header, numeric?]; a click on a header sorts by it (again = other direction).

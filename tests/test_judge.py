@@ -672,8 +672,30 @@ def test_stored_judge_error_is_scrubbed(env, monkeypatch):
     assert g["error"].startswith("xxx") and not _leaks(g["error"]) and len(g["error"]) <= 1000
 
 
+def test_unparsable_judge_reply_is_scrubbed_before_its_cut(env, monkeypatch):
+    """A reply that is not JSON is quoted in the error (first 200 characters): the key that straddles the cut is
+    redacted on the whole reply first, so no piece of it is stored."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", SECRET)
+
+    async def reply(*a, **kw):
+        return "a" * 190 + SECRET + " not json", 10, 5
+    monkeypatch.setattr(J, "call_api", reply)
+    rid = env["run"]()
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 502
+    g = env["db"].one("SELECT error FROM judgments WHERE run_id=?", (rid,))
+    assert "Start of the reply: aaa" in g["error"] and not _leaks(g["error"])
+
+
+def test_judge_issues_are_scrubbed_before_their_cut(monkeypatch):
+    """Each issue of a judge's reply is cut to 500 characters, after its keys are redacted on the whole issue."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", SECRET)
+    crit = [{"id": "a"}]
+    p = J.parse_reply(json.dumps({"scores": {"a": 4}, "issues": ["b" * 490 + SECRET]}), crit)
+    assert p["issues"][0].startswith("bbb") and not _leaks(p["issues"][0]) and len(p["issues"][0]) <= 500
+
+
 @pytest.mark.parametrize("base_url", ["https://openrouter.ai/api/v1", "https://OpenRouter.ai/api/v1/",
-                                      "https://eu.openrouter.ai/api/v1"])
+                                      "https://eu.openrouter.ai/api/v1", "https://openrouter.ai./api/v1"])
 def test_judge_on_openrouter_is_refused_until_the_deferred_decision(monkeypatch, base_url):
     """Ruling "Judges on OpenRouter: deferred": such a judge is never called (it would run without the
     data_collection deny); it shows as unavailable with the reason."""

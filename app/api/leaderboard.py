@@ -57,8 +57,9 @@ def _base_runs() -> list[dict]:
 
 
 # OpenRouter ids are vendor/model with an optional ":variant" that is one word (free, thinking, nitro, exacto…).
-# OpenRouter adds variants over time, so the grammar is checked, not a list: an Ollama tag carries a size or a
-# quantization (8b, q4_K_M) or is "latest".
+# OpenRouter adds variants over time, so the grammar is checked, not a list. Most Ollama tags carry a size or a
+# quantization (8b, q4_K_M) or are "latest"; a namespaced Ollama model with a one-word tag (user/model:instruct)
+# reads as cloud here unless a run recorded its memory or it is an Ollama model of this PC (docs/DATA_SCIENCE.md).
 _CLOUD_VARIANT = re.compile(r"[a-z]+")
 
 

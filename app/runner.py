@@ -72,12 +72,15 @@ def _real_cost(c) -> float | None:
 
 def measured_cost(usage) -> float | None:
     """`usage.cost` reported by the provider (OpenRouter), when it is a real, finite number in [0, 1000]; else None.
-    A cost of 0 is a valid measured cost. With BYOK (the user's own upstream key), `usage.cost` is only OpenRouter's
-    fee: `usage.cost_details.upstream_inference_cost` (the upstream provider's charge, 0 or null without BYOK) is
-    added when it is a real number."""
+    A cost of 0 is a valid measured cost. Only when the call used the user's own upstream key (`usage.is_byok` is
+    true) is `usage.cost` just OpenRouter's fee: then `usage.cost_details.upstream_inference_cost` (the upstream
+    provider's charge) is added. Without BYOK that field is not added, whatever it holds: OpenRouter's own examples
+    show it equal to `cost` on a non-BYOK call, and adding it would double the cost."""
     c = _real_cost(usage.get("cost")) if isinstance(usage, dict) else None
     if c is None:
         return None
+    if usage.get("is_byok") is not True:
+        return c
     details = usage.get("cost_details")
     upstream = _real_cost(details.get("upstream_inference_cost")) if isinstance(details, dict) else None
     return c + (upstream or 0.0)
@@ -94,30 +97,36 @@ def call_cost(model: dict, usage: dict) -> float:
     return cost_usd(model, t_in, t_out)
 
 
+ACCOUNT_ERRORS = (401, 402)  # account errors: a failed model call with a fixed text (direct runs and the proxy)
+
+
 def upstream_error(model: dict, status: int | None) -> str | None:
     """Fixed, body-free text for an account error (HTTP 401 / 402), None for any other status. The provider's own
     text is never kept: OpenRouter's 402 tells how many tokens the account can still afford, and run errors are
-    shared publicly. The statuses are the proxy's ACCOUNT_ERRORS (one list for the direct and harness paths)."""
-    from .proxy import ACCOUNT_ERRORS  # lazy: the proxy imports this module at load time
-    if status not in ACCOUNT_ERRORS:
-        return None
+    shared publicly."""
     provider = model.get("provider") or "the provider"
     key_env = model.get("requires_env") or model.get("key_env") or "the API key"
     if status == 401:
         return f"{provider} refused the API key (HTTP 401): check {key_env} in .env, then restart the app"
     if status == 402:
         return f"no {provider} credits left (HTTP 402): top up your account, then re-run the failed runs"
-    return f"{provider} refused the call (HTTP {status}): check your {provider} account"
+    return None
 
 
 _CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 MAX_ERROR_CHARS = 300
 
 
+def redact_cut(text, limit: int) -> str:
+    """Untrusted text kept for display or storage: control characters removed, API keys redacted on the WHOLE text
+    (a key cut by the limit would escape the redaction), then at most `limit` characters. The one way to shorten a
+    text that may hold a key."""
+    return scrub_secrets(_CONTROL.sub("", str(text)))[:limit]
+
+
 def clean_message(msg) -> str:
-    """Upstream error message, untrusted: control characters removed, API keys redacted on the WHOLE text (a key cut
-    by the limit would escape the redaction), then at most 300 characters."""
-    return scrub_secrets(_CONTROL.sub("", str(msg)))[:MAX_ERROR_CHARS]
+    """Upstream error message: redact_cut to 300 characters."""
+    return redact_cut(msg, MAX_ERROR_CHARS)
 
 
 def json_error_message(raw: bytes | str) -> str | None:
@@ -304,7 +313,7 @@ async def run_ollama(model: dict, context: str, prompt: str, s: Settings, seed: 
         t0 = time.perf_counter()
         async with client.stream("POST", root + "/api/chat", json=body) as resp:
             if resp.status_code >= 400:
-                detail = scrub_secrets((await resp.aread()).decode("utf-8", "replace"))[:500]
+                detail = redact_cut((await resp.aread()).decode("utf-8", "replace"), 500)
                 raise RuntimeError(f"HTTP {resp.status_code} : {detail}")
             async for line in resp.aiter_lines():
                 if not line.strip():
@@ -617,6 +626,7 @@ def harness_mapping(model: dict, base_url: str, workdir: Path, prompt: str) -> d
 
 # Key variables also removed when the config folder has no catalog (tests, partial installs).
 _KEY_ENVS = ("SCW_SECRET_KEY", "OPENROUTER_API_KEY", "UPSTREAM_API_KEY")
+_CATALOG_WARNED: list[bool] = []
 _MIN_SECRET_CHARS = 8
 
 
@@ -630,8 +640,10 @@ def secret_env_names(s: Settings | None = None) -> set[str]:
         from .cloud import providers
         names |= {str(p["key_env"]) for p in providers(s) if p.get("key_env")}
     except Exception as e:  # noqa: BLE001 — a broken catalog must not stop a run: the fixed names still apply
-        log.warning("cloud-catalog.yaml could not be read (%s): only %s are removed from harness environments "
-                    "and redacted", e, ", ".join(_KEY_ENVS))
+        if not _CATALOG_WARNED:  # called on every redaction: said once per process, not on every error
+            _CATALOG_WARNED.append(True)
+            log.warning("cloud-catalog.yaml could not be read (%s): only %s are removed from harness environments "
+                        "and redacted", e, ", ".join(_KEY_ENVS))
     for fname, key in (("models.yaml", "models"), ("judge.yaml", "judges")):
         try:
             items = _load_yaml(s.config_dir / fname).get(key) or []

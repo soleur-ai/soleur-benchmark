@@ -31,7 +31,7 @@ def _num(v) -> float:
 
 def cloud_providers() -> tuple[float, dict[str, tuple[str | None, str]]]:
     """(€ -> $ rate, model id -> (provider id, provider label)), read through cloud.providers() and
-    cloud.provider_labels() (never the YAML directly); the Usage tab and the leaderboard share it.
+    cloud.provider_map() (never the YAML directly, read once); the Usage tab and the leaderboard share it.
     The rate turns Scaleway's € prices into the $ costs of the app (OpenRouter has no rate: the last one set wins).
     The labels cover the catalog, config/models.yaml and the models added by search; the provider id is None for a
     config/models.yaml label that names no catalog provider. A broken config gives the default rate and no provider."""
@@ -41,8 +41,7 @@ def cloud_providers() -> tuple[float, dict[str, tuple[str | None, str]]]:
         for p in provs:
             if p.get("eur_to_usd"):
                 rate = float(p["eur_to_usd"])
-        ids = {str(p.get("label") or p["id"]): str(p["id"]) for p in provs}
-        out = {m: (ids.get(label), label) for m, label in cloud.provider_labels(settings).items()}
+        out = cloud.provider_map(settings, provs)
     except Exception:  # noqa: BLE001 — a broken catalog must not break the page
         pass
     return rate, out
@@ -144,7 +143,7 @@ def usage():
     for p in people.values():
         p["pcs"], p["campaigns"] = len(p["pcs"]), len(p["campaigns"])
     rate, providers = cloud_providers()
-    by_provider: dict[str | None, dict] = {}
+    by_provider: dict[tuple, dict] = {}  # keyed by (id, label): two providers with one label stay apart
     for m in models.values():
         m["people"] = len(m["people"])
         m["paid"] = m["cost"] > 0  # cost measured: a paid API
@@ -152,7 +151,7 @@ def usage():
         m["provider_id"], m["provider"] = providers.get(m["model"], (None, None))
         m["cloud"] = m["paid"] or m["provider"] is not None  # price may be unpublished
         if m["paid"]:  # run cost per provider; a paid model of an unknown provider goes under None ("Cloud")
-            b = by_provider.setdefault(m["provider"], {"provider": m["provider"], "provider_id": m["provider_id"],
+            b = by_provider.setdefault((m["provider_id"], m["provider"]), {"provider": m["provider"], "provider_id": m["provider_id"],
                                                        "cost": 0.0})
             b["cost"] += m["cost"]
     total["by_provider"] = [{**b, "cost": round(b["cost"], 6)}

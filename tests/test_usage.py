@@ -46,6 +46,14 @@ def test_usage_counts_this_pc_and_the_team_once(tmp_path, monkeypatch):
     assert d["eur_to_usd"] == 1.15
 
 
+_IDS = {"OpenRouter": "openrouter", "Scaleway": "scaleway"}
+
+
+def by_label(labels: dict):
+    """A fake cloud.provider_map from model id -> provider label (ids of the two real providers, None otherwise)."""
+    return lambda s, provs=None: {m: (_IDS.get(label), label) for m, label in labels.items()}
+
+
 def _usage_with(tmp_path, monkeypatch, runs):
     """/api/usage over a database holding `runs` (model, cost), no shared file."""
     from app.api import usage as U
@@ -72,8 +80,8 @@ def test_usage_provider_per_model(tmp_path, monkeypatch):
     monkeypatch.setattr(U.cloud, "providers", lambda s: [
         {"id": "scaleway", "label": "Scaleway", "eur_to_usd": 1.15, "models": [{"id": "mistral-small"}]},
         {"id": "openrouter", "label": "OpenRouter", "models": [{"id": "vendor/model-x"}]}])
-    monkeypatch.setattr(U.cloud, "provider_labels", lambda s: {
-        "vendor/model-x": "OpenRouter", "vendor/unpriced": "OpenRouter", "mistral-small": "Scaleway"})
+    monkeypatch.setattr(U.cloud, "provider_map", by_label({
+        "vendor/model-x": "OpenRouter", "vendor/unpriced": "OpenRouter", "mistral-small": "Scaleway"}))
     d = U.usage()
     ms = {m["model"]: m for m in d["models"]}
     assert ms["vendor/model-x"]["provider"] == "OpenRouter" and ms["vendor/model-x"]["paid"]
@@ -95,9 +103,9 @@ def test_usage_cost_by_provider(tmp_path, monkeypatch):
     monkeypatch.setattr(U.cloud, "providers", lambda s: [
         {"id": "scaleway", "label": "Scaleway", "eur_to_usd": 1.15, "models": [{"id": "mistral-small"}]},
         {"id": "openrouter", "label": "OpenRouter", "models": [{"id": "vendor/model-x"}]}])
-    monkeypatch.setattr(U.cloud, "provider_labels", lambda s: {
+    monkeypatch.setattr(U.cloud, "provider_map", by_label({
         "vendor/model-x": "OpenRouter", "vendor/model-y": "OpenRouter", "vendor/unpriced": "OpenRouter",
-        "mistral-small": "Scaleway"})
+        "mistral-small": "Scaleway"}))
     d = U.usage()
     assert d["total"]["by_provider"] == [
         {"provider": None, "provider_id": None, "cost": 0.04},

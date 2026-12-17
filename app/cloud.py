@@ -31,7 +31,11 @@ _MAX_PRICE = 10_000  # $ per million tokens; above that a price is malformed
 _MAX_TOKENS_BOUND = 10_000_000
 _LOOPBACK = {"127.0.0.1", "localhost", "::1"}
 _ERR_TTL = 30  # seconds a failed live-list fetch is remembered (a success: live_models' ttl)
-_MAX_LIST_BYTES = 20_000_000  # a larger live-list body is refused, not parsed
+_MAX_LIST_BYTES = 20_000_000  # a larger live-list body is refused: never read past it
+_LIST_DEADLINE = 30  # seconds for the whole live-list download (httpx's timeout is per read)
+# Body fields an extra_body never sets: they choose the model that answers and carry the usage report the cost is
+# read from (the runner and the proxy also set them last). `models` is OpenRouter's fallback list.
+_RESERVED_BODY = frozenset({"model", "models", "messages", "input", "stream", "stream_options"})
 _live_cache: dict[str, tuple[float, dict[str, dict] | None, str | None]] = {}
 _warned: set[tuple] = set()
 
@@ -132,16 +136,19 @@ def _extra_body(p: dict, entry: dict) -> dict | None:
     that asks for `data_collection: deny` keeps it whatever the entry says."""
     base, mine = p.get("extra_body") or {}, entry.get("extra_body") or {}
     where = f"cloud provider {p['id']}"
-    if not isinstance(base, dict):
-        _warn_once(("extra_body", p["id"]), f"{where}: extra_body is not a mapping, ignored")
-        base = {}
+    if not isinstance(base, dict):  # fails closed: the provider's own fields are unknown, so deny is kept
+        _warn_once(("extra_body", p["id"]), f"{where}: extra_body is not a mapping, replaced by data_collection: deny")
+        base = {"provider": {"data_collection": "deny"}}
     if not isinstance(mine, dict):
         _warn_once(("extra_body", p["id"], entry.get("id")),
                    f"{where}, model {entry.get('id')}: extra_body is not a mapping, ignored")
         mine = {}
-    out = copy.deepcopy(base)
+    out = {k: v for k, v in copy.deepcopy(base).items() if k not in _RESERVED_BODY}
     for k, v in copy.deepcopy(mine).items():
-        if k != "provider":
+        if k in _RESERVED_BODY:
+            _warn_once(("extra_body.reserved", p["id"], entry.get("id"), k),
+                       f"{where}, model {entry.get('id')}: extra_body cannot set {k}, ignored")
+        elif k != "provider":
             out[k] = v
         elif not isinstance(v, dict):
             _warn_once(("extra_body.provider", p["id"], entry.get("id")),
@@ -237,26 +244,40 @@ def user_models(s: Settings) -> list[dict]:
     return out
 
 
-def provider_labels(s: Settings) -> dict[str, str]:
-    """Model id -> provider label: catalog models first (they win), then config/models.yaml entries carrying a
-    `provider`, then the models added by search (data/cloud-models.json)."""
-    out: dict[str, str] = {}
-    provs = providers(s)
+def provider_map(s: Settings, provs: list[dict] | None = None) -> dict[str, tuple[str | None, str]]:
+    """Model id -> (provider id, provider label): catalog models first (they win), then config/models.yaml entries
+    carrying a `provider`, then the models added by search (data/cloud-models.json). The id comes from the provider
+    itself, never from its label; a config/models.yaml entry names only a label, so its id is its own `provider_id`,
+    else the one catalog provider with that label (None when no provider, or more than one, has it).
+    `provs`: cloud.providers(s) when the caller already has it (the catalog is then read once)."""
+    provs = providers(s) if provs is None else provs
+    out: dict[str, tuple[str | None, str]] = {}
     for p in provs:
         for m in p.get("models") or []:
-            out.setdefault(str(m["id"]), str(p.get("label") or p["id"]))
+            out.setdefault(str(m["id"]), (str(p["id"]), str(p.get("label") or p["id"])))
+    by_label: dict[str, set[str]] = {}
+    for p in provs:
+        by_label.setdefault(str(p.get("label") or p["id"]), set()).add(str(p["id"]))
     try:
         models = _load_yaml(s.config_dir / "models.yaml").get("models", []) or []
     except (OSError, ValueError, AttributeError):
         models = []
     for m in models:
         if isinstance(m, dict) and m.get("id") and m.get("provider"):
-            out.setdefault(str(m["id"]), str(m["provider"]))
-    labels = {p["id"]: str(p.get("label") or p["id"]) for p in provs}
+            label = str(m["provider"])
+            ids = by_label.get(label, set())
+            pid = str(m["provider_id"]) if m.get("provider_id") else (next(iter(ids)) if len(ids) == 1 else None)
+            out.setdefault(str(m["id"]), (pid, label))
+    labels = {str(p["id"]): str(p.get("label") or p["id"]) for p in provs}
     for i in added(s):
         if i["provider"] in labels:
-            out.setdefault(i["id"], labels[i["provider"]])
+            out.setdefault(i["id"], (i["provider"], labels[i["provider"]]))
     return out
+
+
+def provider_labels(s: Settings) -> dict[str, str]:
+    """Model id -> provider label (provider_map without the ids)."""
+    return {m: label for m, (_, label) in provider_map(s).items()}
 
 
 def _can_list(p: dict) -> bool:
@@ -307,6 +328,30 @@ def _parse_live(p: dict, records) -> dict[str, dict]:
     return out
 
 
+def _fetch_list(url: str, headers: dict) -> tuple[int, bytes | None]:
+    """(status, body) of GET url, streamed: the body is None when it is over _MAX_LIST_BYTES (announced or counted:
+    the download stops there), and the whole download is cut after _LIST_DEADLINE seconds (httpx.TimeoutException)."""
+    t0 = time.monotonic()
+    with httpx.stream("GET", url, headers=headers, timeout=10) as r:
+        if r.status_code != 200:
+            return r.status_code, b""
+        try:
+            announced = int(r.headers.get("content-length") or 0)
+        except ValueError:
+            announced = 0
+        if announced > _MAX_LIST_BYTES:
+            return 200, None
+        chunks, size = [], 0
+        for chunk in r.iter_bytes():
+            size += len(chunk)
+            if size > _MAX_LIST_BYTES:
+                return 200, None
+            if time.monotonic() - t0 > _LIST_DEADLINE:
+                raise httpx.TimeoutException(f"list not received within {_LIST_DEADLINE} s")
+            chunks.append(chunk)
+        return 200, b"".join(chunks)
+
+
 def live_models(p: dict, ttl: float = 600) -> tuple[dict[str, dict] | None, str | None]:
     """Provider's live list (GET {base_url}/models): {id: metadata}. A provider whose list is public
     (`public_models: true`) is always asked without Authorization, even when its key is set; any other provider is
@@ -320,15 +365,15 @@ def live_models(p: dict, ttl: float = 600) -> tuple[dict[str, dict] | None, str 
     models, err = None, None
     try:
         headers = {} if p.get("public_models") else {"Authorization": f"Bearer {_key(p)}"}
-        r = httpx.get(p["base_url"].rstrip("/") + "/models", headers=headers, timeout=10)
-        if r.status_code == 200 and len(r.content) > _MAX_LIST_BYTES:
+        status, body = _fetch_list(p["base_url"].rstrip("/") + "/models", headers)
+        if status == 200 and body is None:
             err = f"{p['label']} list too large (over {_MAX_LIST_BYTES // 1_000_000} MB)"
-        elif r.status_code == 200:
-            data = r.json()
+        elif status == 200:
+            data = json.loads(body)
             models = _parse_live(p, data.get("data", []) if isinstance(data, dict) else [])
         else:
-            err = {401: "clé refusée (401)", 403: "accès refusé (403) : droits de la clé ?"}.get(r.status_code,
-                                                                                               f"erreur {r.status_code}")
+            err = {401: "clé refusée (401)", 403: "accès refusé (403) : droits de la clé ?"}.get(status,
+                                                                                               f"erreur {status}")
     except (httpx.HTTPError, ValueError, AttributeError) as e:
         err = f"{p['label']} injoignable ({type(e).__name__})"
     _live_cache[p["id"]] = (time.monotonic(), models, err)

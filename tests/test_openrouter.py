@@ -238,6 +238,67 @@ def test_extra_body_deep_merge_without_shared_mutation():
     assert "extra_body" not in scw and "strip_body" not in scw
 
 
+def test_extra_body_never_sets_the_model_or_the_usage_report(caplog):
+    """A catalog extra_body (provider-level or entry-level) cannot choose the model that answers, add fallback
+    models, or turn off the usage report the cost is read from: those keys are dropped, with a warning."""
+    p = {**_provider(), "extra_body": {"provider": {"data_collection": "deny"}, "model": "other/cheap"}}
+    m = cloud.to_model(p, {"id": "vendor/a", "extra_body": {"models": ["x/y"], "stream_options": {"include_usage":
+                                                                                                     False}}})
+    assert m["extra_body"] == {"provider": {"data_collection": "deny"}}
+
+
+def test_proxy_forces_the_model_and_usage_after_extra_body(monkeypatch):
+    """Through the proxy too, the tested model and the usage report are set after the extra_body, whatever it holds
+    (the extra_body here is built by hand, past cloud._extra_body)."""
+    ok = lambda req: httpx.Response(200, text=_sse({"choices": [{"delta": {"content": "x"}, "finish_reason": "stop"}]}))
+    up = _or_model(extra_body={"provider": {"data_collection": "deny"}, "model": "other/cheap",
+                               "stream_options": {"include_usage": False}})
+    router, _, got = _proxy(monkeypatch, ok, up, alias=OR_ALIAS)
+    asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions",
+                                        {"model": OR_ALIAS, "stream": True, "messages": []}))))
+    sent = json.loads(got[0].content)
+    assert sent["model"] == OR_ID and sent["stream_options"] == {"include_usage": True}
+
+
+def test_provider_map_ids_come_from_the_provider(tmp_path, monkeypatch):
+    """provider_map gives each model its provider's id, not one rebuilt from a label: two providers that share a label
+    keep their own ids, and a config/models.yaml entry (label only) gets the one provider with that label."""
+    cfg = tmp_path / "cfg"
+    cfg.mkdir()
+    (cfg / "models.yaml").write_text("models:\n  - {id: yaml-a, provider: Solo}\n  - {id: yaml-b, provider: Twin}\n")
+    s = replace(_settings(tmp_path), config_dir=cfg)
+    provs = [{"id": "solo", "label": "Solo", "models": [{"id": "a"}]},
+             {"id": "twin1", "label": "Twin", "models": [{"id": "t1"}]},
+             {"id": "twin2", "label": "Twin", "models": [{"id": "t2"}]}]
+    pm = cloud.provider_map(s, provs)
+    assert pm["a"] == ("solo", "Solo") and pm["t1"] == ("twin1", "Twin") and pm["t2"] == ("twin2", "Twin")
+    assert pm["yaml-a"] == ("solo", "Solo") and pm["yaml-b"] == (None, "Twin")  # ambiguous label: no id
+
+
+def test_catalog_gives_the_default_scaleway_models_their_provider_id(monkeypatch):
+    """/api/catalog: the models of the real config/models.yaml (no provider_id key there) carry the id of their
+    provider, as /api/usage and /api/leaderboard report it."""
+    from app.api import catalog as K
+    from app.config import ROOT
+    monkeypatch.setenv("SCW_SECRET_KEY", "test-key")  # cloud models without their key are hidden
+    monkeypatch.setenv("DISCOVER_OLLAMA_MODELS", "0")
+    monkeypatch.setattr(K, "settings", replace(get_settings(), config_dir=ROOT / "config", discover_models=False))
+    monkeypatch.setattr(K, "is_installed", lambda m: False)  # Ollama is never asked in a test
+    monkeypatch.setattr(K, "size_info", lambda m: {})
+    rows = [m for m in K.catalog()["models"] if m["provider"] == "Scaleway"]
+    assert rows and all(m["provider_id"] == "scaleway" for m in rows)
+
+
+def test_pages_compare_the_provider_id_and_read_the_server_split():
+    """The JavaScript half: the leaderboard tests the provider id (never its display label) and the Usage tab shows
+    the server's total.by_provider (never recomputes it)."""
+    from app.config import ROOT
+    js = ROOT / "app" / "static" / "js" / "pages"
+    lb, us = (js / "leaderboard.js").read_text(), (js / "usage.js").read_text()
+    assert 'e.provider_id === "openrouter"' in lb and '"OpenRouter"' not in lb.replace('T("OpenRouter', "")
+    assert "t.by_provider" in us
+
+
 def test_openrouter_entries_deny():
     """CLO condition: every curated OpenRouter entry sends data_collection deny."""
     p = _provider()

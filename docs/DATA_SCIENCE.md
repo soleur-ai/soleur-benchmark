@@ -103,7 +103,7 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
 
 ## 5. Time and cost per answer (Leaderboard, Analysis > By department)
 - **Time** = median of `latency_s` (one slow answer does not move it); **cost** = mean of `cost_usd` per answer, in $
-  (see the cost source below). By department: the same, on that department's answers only
+  (see the cost source below): what the answer cost, billed failed attempts before it included. By department: the same, on that department's answers only
   (`domain_usage` in `app/api/leaderboard.py`).
 - **Price published later:** an answer stores its cost when it is made. A cloud model whose price was unknown then
   stored 0. When `config/cloud-catalog.yaml` now has its price, `_compare_row` (`app/api/compare.py`) recomputes
@@ -112,13 +112,16 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   a real, finite cost between 0 and 1,000 it is used as is (a cost of 0 is valid). Otherwise (Scaleway, Ollama, a
   Responses-API call, a malformed value) the call's cost is its tokens × the model's catalog price: € × `eur_to_usd`
   for Scaleway (`in_eur`/`out_eur`), $ for OpenRouter (`in_usd`/`out_usd`, or the snapshot taken when the model was
-  added from the live list). With your own upstream keys (OpenRouter BYOK), `usage.cost` is only OpenRouter's
-  fee, so `usage.cost_details.upstream_inference_cost` is added to it. A streamed call the harness cancels before
+  added from the live list). When a call used your own upstream key (`usage.is_byok` true, OpenRouter BYOK),
+  `usage.cost` is only OpenRouter's fee, so `usage.cost_details.upstream_inference_cost` is added to it. Without
+  BYOK that field is never added: OpenRouter's own example shows it equal to `cost` on such a call. A streamed call the harness cancels before
   the final usage frame reports no tokens and no cost, so it counts as $0 although the provider may bill it.
   A harness run sums its calls (`app/proxy.py`); a direct run has one call
   (`app/runner.py`); a failed run stores the cost of every attempt (`run_cost` in `app/campaigns.py`); a run that succeeds after
   a billed failed attempt adds that attempt's cost, while its tokens stay those of the answer (they feed the length
-  and speed statistics).
+  and speed statistics), so on such a run the Usage tab's token totals undercount what was billed, while its cost
+  is complete. "Re-run the failed runs" keeps what the earlier attempts recorded and adds the new attempts to it
+  (`_attempts` in `app/campaigns.py`).
 - **Mixed upstreams:** OpenRouter can serve one model id from several upstream providers (quantization and price may
   differ), so two answers of the same id may not come from the same deployment. The catalog only curates models that
   accept `seed`, `max_tokens` and `temperature`; an entry can pin an upstream with `extra_body.provider.order`.
@@ -128,9 +131,11 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   cloud catalogs. A namespaced id such as `user/model:tag` with no VRAM data and unknown to this PC reads as local
   only when its `:` suffix is not shaped like an OpenRouter variant tag: one lowercase word other than `latest`
   (`free`, `beta`, `thinking`, `nitro`… and any future tag; `_CLOUD_VARIANT` in `app/api/leaderboard.py`). An Ollama
-  tag such as `q4_K_M` or `7b` (digits, `_`) stays local. Each row also names its provider (Scaleway, OpenRouter), so the same model on
+  tag such as `q4_K_M` or `7b` (digits, `_`) stays local; a namespaced Ollama model with a one-word tag
+  (`user/model:instruct`) reads as cloud in that case (no VRAM data, not an Ollama model of this PC). Each row also names its provider (Scaleway, OpenRouter), so the same model on
   two providers reads as two rows.
-- **Limits:** today's price is applied to old answers; local models (Ollama) have no cost.
+- **Limits:** today's price is applied to old answers; local models (Ollama) have no cost; a successful retry's
+  failed-attempt tokens are not counted in the token totals, their cost is.
 
 ## Ideas to develop
 - Fit the fixed effects by alternating least squares or a mixed model (`statsmodels`) instead of leave-one-out.

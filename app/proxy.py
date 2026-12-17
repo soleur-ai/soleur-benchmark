@@ -12,10 +12,8 @@ import httpx
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from .runner import (UsageCollector, call_cost, clean_message, is_terminal, json_error_message, stream_error,
-                     upstream_error)
-
-ACCOUNT_ERRORS = (401, 402)  # recorded as a failed model call (other HTTP errors: as today, see run_cli)
+from .runner import (ACCOUNT_ERRORS, UsageCollector, call_cost, clean_message, is_terminal, json_error_message,
+                     stream_error, upstream_error)
 
 
 IMAGE_PARTS = ("image_url", "input_image", "image")
@@ -120,9 +118,6 @@ def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
                 return JSONResponse(NOT_AN_OBJECT, status_code=400)
         streaming = bool(is_chat and body.get("stream"))
         if is_chat:
-            body["model"] = up["id"]  # le harnais est forcé sur le modèle testé
-            if streaming and not is_responses:
-                body["stream_options"] = {**body.get("stream_options", {}), "include_usage": True}
             # The harness asks for its own default output length (OpenCode: 32,000 tokens), above what some
             # online models accept (Scaleway glm-5.3: 24,576, HTTP 400 on every call). Capped at the model's limit.
             cap = up.get("max_output") or up.get("max_tokens")
@@ -138,6 +133,11 @@ def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
                 body.pop(k, None)
             if up.get("extra_body"):
                 body.update(copy.deepcopy(up["extra_body"]))
+            # Set last: an extra_body never replaces the tested model or the usage report the cost is read from.
+            body["model"] = up["id"]  # le harnais est forcé sur le modèle testé
+            if streaming and not is_responses:
+                so = body.get("stream_options")
+                body["stream_options"] = {**(so if isinstance(so, dict) else {}), "include_usage": True}
         client = httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10), follow_redirects=False)
 
         def watch(data: dict):

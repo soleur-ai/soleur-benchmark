@@ -171,6 +171,8 @@ window.I18N_FR = {
     "{0} runs · {1} campaign(s) · {2} person(s) · {3} AI judge grade(s).": "{0} essais · {1} campagne(s) · {2} personne(s) · {3} note(s) du juge IA.",
     "{0}, price unknown": "{0}, prix inconnu",
     "Click a column title to sort.": "Cliquer sur un titre de colonne pour trier.",
+    "A run answered after a billed failed attempt counts that attempt's cost, not its tokens.":
+      "Un essai réussi après un essai échoué facturé compte le coût de cet essai, pas ses tokens.",
     "Tokens burned": "Tokens brûlés",
     "{0} by the models · {1} by the AI judge": "{0} par les modèles · {1} par le juge IA",
     "Spent on cloud APIs": "Dépensé sur les API cloud",

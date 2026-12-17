@@ -105,11 +105,12 @@ def test_valid_entry_extra_body_is_deep_merged_without_warning(caplog):
     assert not caplog.records
 
 
-def test_malformed_provider_extra_body_is_ignored_with_a_warning(caplog):
+def test_malformed_provider_extra_body_fails_toward_deny_with_a_warning(caplog):
+    """Fails closed: the provider's own fields are unknown, so data_collection deny replaces them (never dropped)."""
     p = {**_provider(), "extra_body": ["provider"]}
     with caplog.at_level(logging.WARNING, logger="app.cloud"):
         m = cloud.to_model(p, {"id": "vendor/a", "extra_body": {"seed": 1}})
-    assert m["extra_body"] == {"seed": 1}
+    assert m["extra_body"] == {"provider": {"data_collection": "deny"}, "seed": 1}
     assert any("extra_body" in r.getMessage() for r in caplog.records)
 
 
@@ -149,10 +150,34 @@ def test_public_list_never_sends_the_key(monkeypatch):
 
 
 def test_oversized_list_is_refused(monkeypatch):
+    """Refused from its announced length (Content-Length) before any byte is read."""
     monkeypatch.setattr(cloud, "_MAX_LIST_BYTES", 200)
     _fake_get(monkeypatch, [_ok([REC] * 10)])
     live, err = cloud.live_models(_provider())
     assert live is None and "too large" in err
+
+
+def test_oversized_list_without_length_stops_at_the_cap(monkeypatch):
+    """No Content-Length (chunked): the download stops once the cap is passed, the rest is never read."""
+    monkeypatch.setattr(cloud, "_MAX_LIST_BYTES", 200)
+    read = []
+
+    def chunks():
+        for _ in range(1000):
+            read.append(1)
+            yield b"x" * 100
+    _fake_get(monkeypatch, [httpx.Response(200, content=chunks())])
+    live, err = cloud.live_models(_provider())
+    assert live is None and "too large" in err
+    assert len(read) == 3  # 300 bytes > 200: stopped, not 100 kB downloaded
+
+
+def test_slow_list_is_cut_at_the_deadline(monkeypatch):
+    """httpx's timeout is per read: a list that trickles in is cut by the whole-download deadline."""
+    monkeypatch.setattr(cloud, "_LIST_DEADLINE", -1)
+    _fake_get(monkeypatch, [httpx.Response(200, content=iter([b'{"data": []}']))])
+    live, err = cloud.live_models(_provider())
+    assert live is None and "TimeoutException" in err
 
 
 # --- one provider per model id ---------------------------------------------------------------------------------------
