@@ -322,17 +322,21 @@ class CampaignManager:
         # Avec un harnais, `harness_checks` (s'il existe) remplace `checks` : contrôles pensés pour des fichiers.
         spec = prompt.get("harness_checks") if harness["type"] != "direct" and "harness_checks" in prompt else prompt.get("checks")
         checks = run_checks(result.response, spec or [], files)
-        files_json = (json.dumps({"files": files, "skipped": result.extra.get("files_skipped") or []}, ensure_ascii=False)
+        # Scrubbed like the answer: a harness agent has a shell and may write a key it found into a deliverable.
+        files_json = (scrub_secrets(json.dumps({"files": files, "skipped": result.extra.get("files_skipped") or []},
+                                               ensure_ascii=False))
                       if harness["type"] != "direct" else None)
         passed = verdict(checks)
+        # The run's cost and tokens include what the failed attempts billed before this answer (paid all the same).
+        t_in = result.tokens_in + spent["in"] if spent["in"] and result.tokens_in is not None else result.tokens_in
+        t_out = result.tokens_out + spent["out"] if spent["out"] and result.tokens_out is not None else result.tokens_out
+        cost = run_cost(model, result.tokens_in, result.tokens_out, result.extra.get("cost_usd")) + spent["cost"]
         self.db.execute(
             """UPDATE runs SET status='success', attempts=?, ended_at=?, latency_s=?, ttft_s=?, tokens_in=?,
                tokens_out=?, tokens_estimated=?, cost_usd=?, response=?, error=?, checks_json=?, passed=?,
                tokens_per_s=?, finish_reason=?, vram_mb=?, gpu_pct=?, files_json=?, llm_calls=?, cpu_pct=?,
                gpu_util_pct=?, vram_peak_mb=?, ram_model_mb=? WHERE id=?""",
-            (attempts, now(), result.latency_s, result.ttft_s, result.tokens_in, result.tokens_out,
-             int(result.tokens_estimated),
-             run_cost(model, result.tokens_in, result.tokens_out, result.extra.get("cost_usd")),
+            (attempts, now(), result.latency_s, result.ttft_s, t_in, t_out, int(result.tokens_estimated), cost,
              scrub_secrets(result.response), error or None, json.dumps(checks, ensure_ascii=False), passed,
              result.extra.get("tokens_per_s"), result.extra.get("finish_reason"),
              result.extra.get("vram_mb") or result.extra.get("model_vram_mb"),

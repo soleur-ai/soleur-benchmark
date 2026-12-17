@@ -203,3 +203,53 @@ def test_direct_http_errors(monkeypatch, status, body, expected):
     assert str(err.value) == expected
     for marker in ("BALANCE-MARKER-123", "FLAG-MARKER", "RAW-MARKER"):
         assert marker not in str(err.value)
+
+
+def test_extra_body_never_overrides_the_fixed_fields(monkeypatch):
+    """A catalog extra_body cannot replace the model, the messages, streaming or the usage report."""
+    from app import runner
+    seen = []
+
+    def handler(req):
+        seen.append(json.loads(req.content))
+        return httpx.Response(200, text='data: {"choices": [{"delta": {"content": "ok"}}]}\n\ndata: [DONE]\n\n')
+    _fake(monkeypatch, handler)
+    evil = {"model": "other/model", "messages": [{"role": "user", "content": "x"}], "stream": False,
+            "stream_options": {"include_usage": False}, "provider": {"data_collection": "deny"}}
+    asyncio.run(runner.run_direct({**OR_MODEL, "extra_body": evil}, "c", "p", S))
+    assert seen[0]["model"] == OR_MODEL["id"] and seen[0]["stream"] is True
+    assert seen[0]["messages"] == [{"role": "system", "content": "c"}, {"role": "user", "content": "p"}]
+    assert seen[0]["stream_options"] == {"include_usage": True}
+    assert seen[0]["provider"] == {"data_collection": "deny"}
+
+
+def test_raw_error_body_is_cleaned_and_capped_like_the_proxy(monkeypatch):
+    from app import runner
+    _fake(monkeypatch, lambda req: httpx.Response(500, text="\x1bBad" + "x" * 1000))
+    with pytest.raises(RuntimeError) as err:
+        asyncio.run(runner.run_direct(OR_MODEL, "c", "p", S))
+    assert str(err.value) == "HTTP 500 : " + ("Bad" + "x" * 1000)[:runner.MAX_ERROR_CHARS]
+
+
+def test_account_errors_have_one_source(monkeypatch):
+    """runner.upstream_error gives a fixed text exactly for the proxy's ACCOUNT_ERRORS."""
+    from app import proxy, runner
+    for status in proxy.ACCOUNT_ERRORS:
+        assert runner.upstream_error(OR_MODEL, status)
+    assert runner.upstream_error(OR_MODEL, 500) is None
+    monkeypatch.setattr(proxy, "ACCOUNT_ERRORS", (401,))
+    assert runner.upstream_error(OR_MODEL, 401) and runner.upstream_error(OR_MODEL, 402) is None
+
+
+@pytest.mark.parametrize("upstream,expected", [
+    (0.01, 0.0105),    # BYOK: OpenRouter's fee + the upstream provider's charge
+    (0, 0.0005),       # not BYOK: 0
+    (None, 0.0005),    # not BYOK: null
+    ("0.01", 0.0005), (-1, 0.0005), (True, 0.0005), (float("inf"), 0.0005),  # not a real number: ignored
+])
+def test_byok_upstream_cost_is_added(upstream, expected):
+    from app import runner
+    usage = {"cost": 0.0005, "cost_details": {"upstream_inference_cost": upstream}}
+    assert runner.measured_cost(usage) == pytest.approx(expected)
+    assert runner.measured_cost({"cost_details": {"upstream_inference_cost": 0.01}}) is None  # no `cost`: estimated
+    assert runner.measured_cost({"cost": 0.0005, "cost_details": "x"}) == pytest.approx(0.0005)
