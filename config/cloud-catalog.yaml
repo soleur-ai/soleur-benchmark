@@ -1,7 +1,8 @@
-# Catalogue des modèles EN LIGNE, pour la barre de recherche de « Nouvelle campagne » > Cloud.
-# Avec la clé dans .env, l'app demande aussi la liste en direct au fournisseur (GET /v1/models) : un modèle
-# absent d'ici y apparaît quand même, mais sans prix. Les modèles ajoutés par la recherche sont gardés dans
-# data/cloud-models.json (propre à chaque PC, jamais partagé).
+# Catalog of ONLINE models, for the search box of « New campaign » > Cloud.
+# With the key in .env (or, for a provider with `public_models: true`, without it), the app also asks the provider
+# for its live list (GET /models): a model absent from here shows up there too. Models added by search are kept in
+# data/cloud-models.json (specific to each PC, never shared), with a snapshot of their public label, price and
+# limits (no secret).
 #
 # Scaleway Generative APIs (Serverless, Paris) : docs « Supported models » + page de prix, relevés en nov. 2026.
 # Prix en € HT par million de tokens (null = non publié par Scaleway) ; ctx = fenêtre de contexte en tokens.
@@ -36,3 +37,32 @@ providers:
       - {id: glm-5.3, label: "GLM 5.3 (Zhipu)", ctx: 256000, in_eur: 1.80, out_eur: 5.50, reasoning_effort: low}
       - {id: glm-5.2, label: "GLM 5.2 (Zhipu)", ctx: 256000, in_eur: null, out_eur: null}
       - {id: holo2-30b-a3b, label: "Holo2 30B A3B (H Company)", ctx: 22000, in_eur: null, out_eur: null}
+  # OpenRouter (https://openrouter.ai): one key for many vendors. Prices in $ per million tokens (in_usd/out_usd),
+  # read from GET /api/v1/models on 2026-12-17. The live list (public, no key needed) adds every other text model
+  # with its price. Each request goes to an upstream provider chosen by OpenRouter, often outside the EU.
+  # Curated models: open-weight families absent from Scaleway, with a chat endpoint, text output, a published price,
+  # and seed, max_tokens and temperature in supported_parameters (direct runs always send seed).
+  - id: openrouter
+    label: OpenRouter
+    key_env: OPENROUTER_API_KEY
+    base_url: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+    max_tokens: 16384
+    public_models: true          # GET /models needs no key: browse + prices without a key, no Authorization sent
+    # meta-routers, rate-limited free variants, batch-only ids, web-search variants (change the test conditions)
+    exclude: ['^openrouter/', ':free$', ':batch$', ':online$']
+    # Merged into the body of every model call (direct and through the proxy). `provider` here is OpenRouter's
+    # routing-preferences object, NOT the app's provider label. deny = only upstreams whose stated policy is not to
+    # store or train on prompts (a routing preference, not a guarantee). An entry may add its own extra_body, e.g.
+    # {provider: {order: [<upstream>]}} to pin an upstream: it is merged over this one at the `provider` key.
+    extra_body: {provider: {data_collection: deny}}
+    # Removed from harness bodies before the merge: fallback models, routes, web search, presets change who answers.
+    strip_body: [models, route, plugins, web_search_options, preset, transforms]
+    models:
+      - {id: moonshotai/kimi-k2.6, label: "Kimi K2.6 (Moonshot AI)", ctx: 262144, in_usd: 0.65, out_usd: 3.41}
+      - {id: minimax/minimax-m3, label: "MiniMax M3 (MiniMax)", ctx: 1048576, in_usd: 0.30, out_usd: 1.20}
+      - {id: nvidia/nemotron-3-super-120b-a12b, label: "Nemotron 3 Super 120B A12B (NVIDIA)", ctx: 262144, in_usd: 0.075, out_usd: 0.40, images: false}
+      - {id: meta-llama/llama-4-maverick, label: "Llama 4 Maverick (Meta)", ctx: 524288, in_usd: 0.35, out_usd: 1.00}
+      - {id: ibm-granite/granite-4.2-8b, label: "Granite 4.2 8B (IBM)", ctx: 131072, in_usd: 0.06, out_usd: 0.15, images: false}
+      - {id: xiaomi/mimo-v2.6-flash, label: "MiMo V2.6 Flash (Xiaomi)", ctx: 1048576, in_usd: 0.14, out_usd: 0.28}
+      - {id: tencent/hy4-flash, label: "Hy4 Flash (Tencent)", ctx: 1048576, in_usd: 0.07, out_usd: 0.281}
+      - {id: nousresearch/hermes-4-405b, label: "Hermes 4 405B (Nous Research)", ctx: 131072, in_usd: 1.00, out_usd: 3.00, images: false}
