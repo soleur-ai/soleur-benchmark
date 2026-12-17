@@ -7,7 +7,7 @@ import re
 import yaml
 from fastapi import APIRouter
 
-from ..cloud import providers
+from ..cloud import added, providers
 from ..config import is_installed, load_harnesses, load_models, load_prompts
 from ..harness_install import find_bin
 from ..state import settings
@@ -39,6 +39,9 @@ def model_labels() -> dict[str, str]:
         for m in p.get("models") or []:
             if isinstance(m, dict) and m.get("id") and m.get("label"):
                 labels[str(m["id"])] = str(m["label"])
+    for m in added(settings):  # snapshot of a model found in a live list (data/cloud-models.json)
+        if m.get("label"):
+            labels.setdefault(m["id"], m["label"])
     try:
         data = yaml.safe_load((settings.config_dir / "models.yaml").read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
@@ -47,6 +50,25 @@ def model_labels() -> dict[str, str]:
         if isinstance(m, dict) and m.get("id") and m.get("label"):
             labels[str(m["id"])] = str(m["label"])
     return labels
+
+
+def hidden_cloud() -> list[dict]:
+    """Models added by search whose provider key is not in .env: load_models() hides them, so New campaign says how
+    many there are and which key shows them (an Add without a key is never a silent dead end)."""
+    out = []
+    items = added(settings)
+    for p in providers(settings):
+        if not p.get("key_env") or os.environ.get(p["key_env"], "").strip():
+            continue
+        n = sum(1 for i in items if i["provider"] == p["id"])
+        if n:
+            out.append({"provider": str(p.get("label") or p["id"]), "key_env": p["key_env"], "count": n})
+    return out
+
+
+def _price(m: dict, k: str) -> float | None:
+    """$ per million tokens of a cloud model, None for a local model or an unpublished price."""
+    return m.get(k) if m.get("requires_env") and not m.get("price_unknown") else None
 
 
 @router.get("/api/catalog")
@@ -58,9 +80,11 @@ def catalog():
                     "installed": is_installed(m), "api": m.get("api", "openai"), **size_info(m),
                     "cloud": bool(m.get("requires_env")), "provider": m.get("provider"),
                     "user_added": bool(m.get("user_added")), "price_unknown": bool(m.get("price_unknown")),
+                    "price_in": _price(m, "price_in_per_mtok"), "price_out": _price(m, "price_out_per_mtok"),
                     "num_ctx": int(m.get("num_ctx", 8192)) if m.get("api") == "ollama" else None}
                    for m in load_models(settings)],
         "model_labels": model_labels(),
+        "hidden_cloud": hidden_cloud(),
         "harnesses": [{"id": h["id"], "label": h.get("label", h["id"]), "type": h["type"], "min_ctx": h.get("min_ctx"),
                        "available": h["type"] == "direct" or find_bin(h["command"][0]) is not None}
                       for h in load_harnesses(settings)],

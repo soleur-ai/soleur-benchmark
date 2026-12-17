@@ -45,17 +45,27 @@ function tableRow({ group, value, cells, checked, disabled }) {
     `</label>`
   );
 }
+// $ per million tokens: 2 decimals at least, up to 4 for very cheap models ($0.0375).
+const usd = x => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+// Price of a cloud model (price_in/price_out of /api/catalog): null when not published.
+const priceTxt = (pin, pout) => (pin != null && pout != null ? T`${usd(pin)} / ${usd(pout)} per M tokens` : null);
 function modelRow(m) {
   // "Gemma 4 E4B (Google, Apache 2.0)" -> name "Gemma 4 E4B", maker "Google · Apache 2.0"
   const [, name = m.label || m.id, maker = ""] = String(m.label || m.id).match(/^(.*?)\s*\((.*)\)\s*$/) || [];
   const missing = m.installed === false;
+  // Cloud row: "OpenRouter · $0.15 / $0.60 per M tokens · added by search" (whole text in the title when cut).
+  const cloudTxt = [
+    m.provider || T("Cloud"),
+    m.price_unknown ? T("price not published") : priceTxt(m.price_in, m.price_out) || T("paid"),
+    m.user_added ? T("added by search") : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const who = missing
     ? `<span class="dim warn" title="ollama pull ${esc(m.id)}">${T("Not downloaded")}</span>`
     : m.cloud
-      ? `<span class="dim">` +
-        `${esc([m.provider || T("Cloud"), m.price_unknown ? T("price not published") : T("paid"), m.user_added ? T("added by search") : ""].filter(Boolean).join(" · "))}` +
-        `</span>`
-      : `<span class="dim">${esc(maker.replace(/,\s*/, " · ") || mname(m.id))}</span>`;
+      ? `<span class="dim" title="${esc(cloudTxt)}">${esc(cloudTxt)}</span>`
+      :`<span class="dim">${esc(maker.replace(/,\s*/, " · ") || mname(m.id))}</span>`;
   return tableRow({
     group: "m",
     value: m.id,
@@ -139,10 +149,18 @@ export function renderModels() {
       ? `<div class="tr grp"><span></span><span>${T("Other models installed in Ollama")}</span></div>` +
         others.map(modelRow).join("")
       : "");
-  $("#models-cloud").innerHTML = cloud.length
-    ? `<p class="tbl-note">${T("Never checked by default: every run uses paid tokens (the first million are free with Scaleway).")}</p>` +
-      cloud.map(modelRow).join("")
-    : `<p class="tbl-note">${T("No cloud model yet: add <code>SCW_SECRET_KEY</code> to <code>.env</code>, then restart the app. You can already browse the catalog below.")}</p>`;
+  // Models added by search whose key is not in .env: hidden by the server, counted here so Add is never a dead end.
+  const hidden = (state.cat.hidden_cloud || [])
+    .map(
+      h =>
+        `<p class="tbl-note">${T`${h.count} ${esc(h.provider)} model(s) added, hidden until <code>${esc(h.key_env)}</code> is in <code>.env</code> and the app is restarted.`}</p>`
+    )
+    .join("");
+  $("#models-cloud").innerHTML =
+    (cloud.length
+      ? `<p class="tbl-note">${T("Never checked by default: every run uses paid tokens.")}</p>` + cloud.map(modelRow).join("")
+      : `<p class="tbl-note">${T("No cloud model yet: add <code>SCW_SECRET_KEY</code> or <code>OPENROUTER_API_KEY</code> to <code>.env</code>, then restart the app. You can already browse the catalog below.")}</p>`) +
+    hidden;
   if (keep)
     $$("input[name=m]").forEach(x => {
       if (!x.disabled) x.checked = keep.has(x.value);
@@ -189,8 +207,19 @@ export function modelsWarn() {
       : "";
 }
 
-// ---------- Cloud model search (Scaleway catalog + live list when a key is set) ----------
-const eur = x => x.toLocaleString("en-GB", { style: "currency", currency: "EUR" });
+// ---------- Cloud model search (app catalog + each provider's live list) ----------
+// One status line per provider: name · source of the list · key state (word + colour).
+function providerStatus(p) {
+  const name = `<b>${esc(p.provider)}</b>`;
+  if (!p.key)
+    return (
+      `<div>${name} · ${p.live ? T("live list") : T("app catalog")} · <span class="warn">${T("no key:")}</span> ` +
+      `${T`add <code>${esc(p.key_env || "?")}</code> to <code>.env</code>, then restart the app, to run these models`}</div>`
+    );
+  return p.live
+    ? `<div>${name} · ${T("live list")} · <span class="ok">${T("key set")}</span></div>`
+    : `<div>${name} · ${T("app catalog")} · <span class="warn">${T`live list unavailable (${esc(p.error || "?")})`}</span></div>`;
+}
 async function cloudSearch() {
   const q = $("#cloud-q").value.trim(),
     n = ++cloudN;
@@ -202,23 +231,19 @@ async function cloudSearch() {
     return;
   }
   if (n !== cloudN) return; // a newer keystroke already started another search
-  const p = r.providers[0] || {},
-    nb =
-      T`${r.total} result${r.total > 1 ? "s" : ""}` +
-      (r.total > r.items.length ? T` (${r.items.length} shown: type more to narrow)` : "");
-  $("#cloud-st").innerHTML = p.live
-    ? T`Live list from ${esc(p.provider)} and app catalog · ${nb}`
-    : p.key
-      ? T`<span class="warn">Live list unavailable (${esc(p.error || "?")})</span>: app catalog only · ${nb}`
-      : T`App catalog (prices from Nov. 2026) · ${nb}. To use them, add <code>${esc(p.key_env || T("the key"))}</code> to <code>.env</code>.`;
+  const nb =
+    T`${r.total} result${r.total > 1 ? "s" : ""}` +
+    (r.total > r.items.length ? T` (${r.items.length} shown: type more to narrow)` : "");
+  $("#cloud-st").innerHTML = (r.providers || []).map(providerStatus).join("") + `<div>${nb}</div>`;
   $("#cloud-res").innerHTML =
     r.items
       .map(
         i =>
-          `<div class="cres"><div class="cres-body"><b>${esc(i.label)}</b><code>${esc(i.id)}</code>` +
-          `<span>` +
+          `<div class="cres"><div class="cres-body">` +
+          `<span class="cres-name"><b>${esc(i.label)}</b><span class="tag">${esc(i.provider_label)}</span></span>` +
+          `<code>${esc(i.id)}</code><span>` +
           `${i.ctx ? T`${Math.round(i.ctx / 1000)}k context · ` : ""}` +
-          `${i.in_eur != null ? T`${eur(i.in_eur)} in / ${eur(i.out_eur)} out per million tokens` : T("price not published")}` +
+          `${i.price_in != null && i.price_out != null ? T`${usd(i.price_in)} in / ${usd(i.price_out)} out per million tokens` : T("price not published")}` +
           `${i.live === false ? ` · <span class="warn">${T("not in the live list")}</span>` : i.live && !i.in_catalog ? T(" · found live") : ""}` +
           `</span></div>` +
           (i.default

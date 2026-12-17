@@ -5,10 +5,10 @@ Lane: cross-domain (spec lacks a valid `lane:`, defaulted fail-closed).
 
 ## Phase 1 — Setup
 
-- [ ] 1.1 `git pull`, confirm branch `feat-one-shot-openrouter-provider`, run `./test.sh` once to record the green baseline.
-- [ ] 1.2 Export `AUTO_SHARE=0` for every manual run (results pushed to `resultats` are public).
+- [x] 1.1 `git pull`, confirm branch `feat-one-shot-openrouter-provider`, run `./test.sh` once to record the green baseline.
+- [x] 1.2 Export `AUTO_SHARE=0` for every manual run (results pushed to `resultats` are public).
 - [ ] 1.3 Read `docs/DESIGN.md` §0 before touching any UI file.
-- [ ] 1.4 Fetch `GET https://openrouter.ai/api/v1/models` (no key) and pick the curated OpenRouter entries with the
+- [x] 1.4 Fetch `GET https://openrouter.ai/api/v1/models` (no key) and pick the curated OpenRouter entries with the
       plan's script-checked rule (chat endpoint, text output, priced, not excluded, `_ID` regex, `seed`/`max_tokens`/
       `temperature` in `supported_parameters`, open-weight, not a Scaleway duplicate); keep the script output dated.
 
@@ -16,9 +16,9 @@ Lane: cross-domain (spec lacks a valid `lane:`, defaulted fail-closed).
 
 ### 2.1 Backend (generic capabilities)
 
-- [ ] 2.1.1 `app/cloud.py`: `_price`, `known_prices`, `to_model` (`images`, `max_output`, `extra_body`, `max_tokens` cap),
+- [x] 2.1.1 `app/cloud.py`: `_price`, `known_prices`, `to_model` (`images`, `max_output`, `extra_body`, `max_tokens` cap),
         `provider_labels`, duplicate-id drop + warning in `providers()`, required `CloudIn.provider`.
-- [ ] 2.1.2 `app/cloud.py`: `live_models` (public flag, metadata parse, `exclude`), search items with provider label and
+- [x] 2.1.2 `app/cloud.py`: `live_models` (public flag, metadata parse, `exclude`), search items with provider label and
         `$` prices, status per provider, add-time snapshot from the server cache, 503 when the list is unreachable.
 - [ ] 2.1.3 `app/runner.py`: `extra_body` merge, per-call cost (with price fallback) and mid-stream error in
         `run_direct`; `upstream_error` (401/402 fixed texts, no body); `harness_model_id` alias in `run_cli`;
@@ -40,10 +40,10 @@ Lane: cross-domain (spec lacks a valid `lane:`, defaulted fail-closed).
 
 ### 2.2 Configuration
 
-- [ ] 2.2.1 `config/cloud-catalog.yaml`: OpenRouter block (Scaleway stays first, `extra_body`, `strip_body`) + curated
+- [x] 2.2.1 `config/cloud-catalog.yaml`: OpenRouter block (Scaleway stays first, `extra_body`, `strip_body`) + curated
         models from task 1.4.
-- [ ] 2.2.2 `.env.example`: `OPENROUTER_API_KEY=` and `OPENROUTER_BASE_URL=` (English comments, never-commit warning).
-- [ ] 2.2.3 `app/main.py` comment.
+- [x] 2.2.2 `.env.example`: `OPENROUTER_API_KEY=` and `OPENROUTER_BASE_URL=` (English comments, never-commit warning).
+- [x] 2.2.3 `app/main.py` comment.
 
 ### 2.3 UI and translations
 
@@ -58,9 +58,9 @@ Lane: cross-domain (spec lacks a valid `lane:`, defaulted fail-closed).
 
 ### 2.4 Docs
 
-- [ ] 2.4.1 `README.md`: CLO paragraph on OpenRouter, own key/credits, excluded variants, Codex untested, Scaleway
+- [x] 2.4.1 `README.md`: CLO paragraph on OpenRouter, own key/credits, excluded variants, Codex untested, Scaleway
         free-million remark moved here, residual risk (an agent running as the same OS user can read `.env`).
-- [ ] 2.4.2 `docs/DATA_SCIENCE.md` §5: cost source per call, mixed upstreams, backfill unchanged, leaderboard `local` rule.
+- [x] 2.4.2 `docs/DATA_SCIENCE.md` §5: cost source per call, mixed upstreams, backfill unchanged, leaderboard `local` rule.
 
 ## Phase 3 — Testing
 

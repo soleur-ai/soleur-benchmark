@@ -1,11 +1,12 @@
-"""Usage tab: tokens burned and money spent on paid APIs (Scaleway), for the whole team and per person.
+"""Usage tab: tokens burned and money spent on paid cloud APIs (Scaleway, OpenRouter), for the team and per person.
 
 Sources, counted once each:
 - the campaigns of this PC (local database): every finished run (success and error) and every AI judge grade;
 - the campaigns shared by the other PCs (branch `resultats`): their successful runs, the grades written with them
   and, since 04/12/2026, the tokens of their failed runs. A campaign shared several times counts once (latest file).
 Local models (Ollama) cost nothing: their tokens count, their cost is 0. A paid model is one with a cost > 0;
-a Scaleway model without a published price (config/cloud-catalog.yaml) is shown as such, at $0.
+a cloud model without a published price (config/cloud-catalog.yaml) is shown as such, at $0. Each model carries the
+label of its provider (app/cloud.py:provider_labels), None when unknown.
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from pathlib import Path
 
 from fastapi import APIRouter
 
-from ..config import _load_yaml
+from .. import cloud
 from ..share import author, pc_name
 from ..state import db, settings, share
 from .common import clean_run
@@ -28,18 +29,26 @@ def _num(v) -> float:
 
 
 def cloud_catalog() -> tuple[float, set[str]]:
-    """config/cloud-catalog.yaml: rate turning Scaleway's € prices into the $ costs of the app, and the ids of the
-    models it sells (some have no published price: they run on Scaleway but their cost shows 0)."""
+    """Catalog read through cloud.providers() (never the YAML directly): rate turning Scaleway's € prices into the $
+    costs of the app (OpenRouter has no rate: the last one set wins), and the ids of the models the providers sell
+    (some have no published price: they run in the cloud but their cost shows 0)."""
     rate, ids = 1.15, set()
     try:
-        cat = _load_yaml(settings.config_dir / "cloud-catalog.yaml") or {}
-        for p in cat.get("providers") or []:
-            if isinstance(p, dict):
-                rate = float(p.get("eur_to_usd") or rate)
-                ids |= {str(m["id"]) for m in p.get("models") or [] if isinstance(m, dict) and m.get("id")}
+        for p in cloud.providers(settings):
+            if p.get("eur_to_usd"):
+                rate = float(p["eur_to_usd"])
+            ids |= {str(m["id"]) for m in p.get("models") or [] if isinstance(m, dict) and m.get("id")}
     except Exception:  # noqa: BLE001 — a broken catalog must not break the page
         pass
     return rate, ids
+
+
+def provider_map() -> dict[str, str]:
+    """Model id -> provider label (catalog, config/models.yaml, models added by search); empty on a broken config."""
+    try:
+        return cloud.provider_labels(settings)
+    except Exception:  # noqa: BLE001 — a broken catalog must not break the page
+        return {}
 
 
 def _latest_files() -> list[dict]:
@@ -137,11 +146,13 @@ def usage():
         _add(m, e)
     for p in people.values():
         p["pcs"], p["campaigns"] = len(p["pcs"]), len(p["campaigns"])
-    rate, cloud = cloud_catalog()
+    rate, catalog_ids = cloud_catalog()
+    labels = provider_map()
     for m in models.values():
         m["people"] = len(m["people"])
         m["paid"] = m["cost"] > 0  # cost measured: a paid API
-        m["cloud"] = m["paid"] or m["model"] in cloud  # runs on Scaleway (price may be unpublished)
+        m["provider"] = labels.get(m["model"])  # None when unknown (e.g. a teammate's model not configured here)
+        m["cloud"] = m["paid"] or m["model"] in catalog_ids or m["provider"] is not None  # price may be unpublished
     return {"total": {**_done(total), "people": len(people), "campaigns": len({e["campaign"] for e in es})},
             "people": sorted((_done(p) for p in people.values()), key=lambda p: -p["total_tokens"]),
             "models": sorted((_done(m) for m in models.values()), key=lambda m: -m["total_tokens"]),

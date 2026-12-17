@@ -1,4 +1,4 @@
-/* Usage tab: tokens burned and Scaleway costs (js/pages/usage.js) */
+/* Usage tab: tokens burned and cloud costs (js/pages/usage.js) */
 .page-usage .kpi .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .page-usage table.data td{vertical-align:top}
 .page-usage table.data td.n,.page-usage table.data th.n{text-align:right;font-variant-numeric:tabular-nums}

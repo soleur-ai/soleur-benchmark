@@ -1,4 +1,4 @@
-// Usage tab: tokens burned and money spent on Scaleway by the team, ranking per person and per model (/api/usage).
+// Usage tab: tokens burned and money spent on paid cloud APIs by the team, ranking per person and per model (/api/usage).
 import { $, $$, api, esc, mname } from "../core.js";
 
 let data = null,
@@ -33,6 +33,18 @@ function kpi(k, v, s, title = "", best = false) {
   );
 }
 
+// Cost of the runs per provider plus the AI judge, side by side, so they add up to the headline:
+// "Scaleway $8.10 · OpenRouter $3.90 · AI judge $0.40" (paid runs of an unknown provider under "Cloud").
+function costSplit(t) {
+  const by = new Map();
+  for (const m of data.models) if (m.cost > 0) by.set(m.provider || "", (by.get(m.provider || "") || 0) + m.cost);
+  const parts = [...by]
+    .sort((a, b) => b[1] - a[1])
+    .map(([p, v]) => `${esc(p || T("Cloud"))} ${esc(usd(v))}`);
+  if (t.judge_cost > 0) parts.push(T`AI judge ${esc(usd(t.judge_cost))}`);
+  return parts.join(" · ");
+}
+
 function renderKpis() {
   const t = data.total;
   if (!t.runs) {
@@ -50,9 +62,9 @@ function renderKpis() {
       true
     ) +
     kpi(
-      T("Spent on Scaleway"),
+      T("Spent on cloud APIs"),
       esc(usd(t.total_cost)),
-      T`≈ ${esc(eur(t.total_cost))} · AI judge ${esc(usd(t.judge_cost))} of it`
+      [`≈ ${esc(eur(t.total_cost))}`, costSplit(t)].filter(Boolean).join(" · ")
     ) +
     kpi(
       T("Biggest burner"),
@@ -124,7 +136,7 @@ function renderPeople() {
     ["tokens", T("Models' tokens"), true],
     ["judge_tokens", T("AI judge tokens"), true],
     ["total_tokens", T("Total tokens")],
-    ["total_cost", T("Scaleway cost")],
+    ["total_cost", T("Cloud cost")],
   ];
   $("#us-people").innerHTML =
     head(cols, sortPeople) +
@@ -168,8 +180,12 @@ function renderModels() {
       .map(
         m =>
           `<tr><td><b class="c-strong">${esc(mname(m.model))}</b> ` +
-          `<span class="tag ${m.cloud ? "h" : ""}">` +
-          `${m.paid ? T("Scaleway") : m.cloud ? T("Scaleway, price unknown") : T("local, free")}</span></td>` +
+          (m.paid
+            ? `<span class="tag">${esc(m.provider || T("Cloud"))}</span>`
+            : m.cloud
+              ? `<span class="tag w">${T`${esc(m.provider || T("Cloud"))}, price unknown`}</span>`
+              : `<span class="tag">${T("local, free")}</span>`) +
+          `</td>` +
           `<td class="n">${m.people}</td><td class="n">${exact(m.runs)}</td>` +
           `<td class="n" title="${T`${exact(m.tokens_in)} in · ${exact(m.tokens_out)} out`}">${tok(m.tokens)}</td>` +
           `<td class="n">${m.paid ? usd(m.cost) : `<span class="mut">${m.cloud ? "?" : "$0"}</span>`}</td>` +
@@ -265,8 +281,8 @@ function renderCharts() {
     },
     {
       id: "us-d-cost",
-      title: T("Scaleway cost by person"),
-      sub: T("Estimated from Scaleway's prices."),
+      title: T("Cloud cost by person"),
+      sub: T("Estimated from the providers' prices."),
       slices: personSlices("total_cost", v => usd(v)),
       center: usd(t.total_cost),
       centerSub: eur(t.total_cost),
@@ -326,7 +342,7 @@ function tip(e, title, line) {
   tipEl.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px";
   tipEl.style.top = e.clientY + 14 + "px";
 }
-// Horizontal bars: Scaleway cost of each paid model (runs + AI judge on its answers), biggest first, top 8.
+// Horizontal bars: cloud cost of each paid model (runs + AI judge on its answers), biggest first, top 8.
 function renderBars() {
   const rows = data.models
     .filter(m => m.total_cost > 0)

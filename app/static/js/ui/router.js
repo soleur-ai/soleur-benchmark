@@ -38,7 +38,7 @@ function harnessWarning() {
   note(
     T("Warning: harnesses can access your files"),
     T(
-      "A harness (OpenCode, Codex, Vibe…) runs on this computer with your user account. It starts in a temporary folder, but nothing stops the model from reading, changing or deleting your other files, whether it runs locally or in the cloud. A model alone (\"direct\", no harness) has no access to your files. Only run harnesses on a computer where that is acceptable."
+      "A harness (OpenCode, Codex, Vibe…) runs on this computer with your user account. It starts in a temporary folder, but nothing stops the model from reading, changing or deleting your other files, whether it runs locally or in the cloud. A model alone (\"direct\", no harness) has no access to your files. Online models also send the prompts, and any file a harness reads, to their provider: Scaleway in Paris, or OpenRouter, which forwards each request to a model provider it chooses, often outside the EU. Only run harnesses on a computer where that is acceptable."
     )
   );
 }

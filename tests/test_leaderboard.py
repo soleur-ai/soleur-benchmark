@@ -7,8 +7,13 @@ import pytest
 
 
 @pytest.fixture
-def L():
-    return importlib.import_module("app.api.leaderboard")
+def L(monkeypatch):
+    """The module, with no provider map and no Ollama model by default: the tests never read the config folder."""
+    monkeypatch.setenv("DISCOVER_OLLAMA_MODELS", "0")
+    mod = importlib.import_module("app.api.leaderboard")
+    monkeypatch.setattr(mod.cloud, "provider_labels", lambda s: {})
+    monkeypatch.setattr(mod, "load_models", lambda s=None: [])
+    return mod
 
 PROMPTS = [{"id": "p1", "domain": "marketing"}, {"id": "p2", "domain": "marketing"}, {"id": "p3", "domain": "support"},
            {"id": "p4", "domain": "support"}]
@@ -70,3 +75,27 @@ def test_entries_carry_the_adjusted_score_and_the_coverage(L):
         assert 1 <= e["score"] <= 5 and e["raw_score"] in (4, 2)
         assert isinstance(e["tags"], list) and isinstance(e["domain_gaps"], dict)
         assert {m["id"] for m in e["missing"]} >= {"support"}  # no answer graded in that department: "not evaluated"
+
+
+def test_local_or_cloud_and_provider(L, monkeypatch):
+    """AC12: an Ollama tag (name:tag) is local; a cloud id with ":" (OpenRouter variant, or listed by a provider) is
+    not; memory data or an Ollama model of this PC wins. Every fixture run has vram_mb / ram_model_mb None."""
+    monkeypatch.setattr(L.cloud, "provider_labels", lambda s: {
+        "vendor/model-x:tee": "OpenRouter", "mistral-small-3.2-24b-instruct-2506": "Scaleway"})
+    ids = ["vendor/model-x:tee", "mistral-small-3.2-24b-instruct-2506", "qwen3.5:9b", "hf.co/x/y:Q4",
+           "huihui_ai/x:8b", "x/y:thinking"]
+    es = {e["model"]: e for e in L._entries([run(m, "p1", {"a": grade(4)}) for m in ids], "a", PROMPTS)}
+    assert (es["vendor/model-x:tee"]["local"], es["vendor/model-x:tee"]["provider"]) == (False, "OpenRouter")
+    assert (es["mistral-small-3.2-24b-instruct-2506"]["local"],
+            es["mistral-small-3.2-24b-instruct-2506"]["provider"]) == (False, "Scaleway")
+    assert es["qwen3.5:9b"]["local"] and es["hf.co/x/y:Q4"]["local"] and es["huihui_ai/x:8b"]["local"]
+    assert es["qwen3.5:9b"]["provider"] is None
+    assert es["x/y:thinking"]["local"] is False  # OpenRouter variant tag, even unknown to this PC
+    with_vram = {**run("x/y:thinking", "p1", {"a": grade(4)}), "vram_mb": 5000}
+    assert L._entries([with_vram], "a", PROMPTS)[0]["local"] is True
+    monkeypatch.setattr(L, "load_models", lambda s=None: [{"id": "x/y:thinking", "api": "ollama"},
+                                                          {"id": "x/y:free", "api": "openai"}])
+    es = {e["model"]: e for e in L._entries([run(m, "p1", {"a": grade(4)}) for m in ("x/y:thinking", "x/y:free")],
+                                            "a", PROMPTS)}
+    assert es["x/y:thinking"]["local"] is True  # an Ollama model of this PC
+    assert es["x/y:free"]["local"] is False  # configured here, but not an Ollama model
