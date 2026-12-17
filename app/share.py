@@ -83,6 +83,29 @@ def scrub_home(payload: dict) -> dict:
     return json.loads(json.dumps(payload, ensure_ascii=False).replace(needle, "~"))
 
 
+REDACTED = "[redacted key]"
+_OPENROUTER_KEY = re.compile(r"sk-or-v1-[0-9a-f]{20,}")
+
+
+def scrub_secrets(text):
+    """Replace every configured API key value (8+ characters: provider key_envs, judge keys, UPSTREAM_API_KEY) and
+    anything shaped like an OpenRouter key by "[redacted key]". A harness agent has a shell: its output (stored in
+    runs.error / runs.response, then shared publicly) could print a key it found. Works on plain text and on JSON
+    text (the key as it appears inside a JSON string is replaced too). None and "" are returned as they are."""
+    if not text:
+        return text
+    from .runner import secret_values  # lazy: runner imports the config, share stays light for its other users
+    for v in sorted(secret_values(), key=len, reverse=True):
+        for needle in {v, json.dumps(v)[1:-1]}:
+            text = text.replace(needle, REDACTED)
+    return _OPENROUTER_KEY.sub(REDACTED, text)
+
+
+def scrub_payload_secrets(payload: dict) -> dict:
+    """scrub_secrets over every string of a shared file."""
+    return json.loads(scrub_secrets(json.dumps(payload, ensure_ascii=False)))
+
+
 def _slug(s: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "-", s).strip("-")[:40] or "pc"
 

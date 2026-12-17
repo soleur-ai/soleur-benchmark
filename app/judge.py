@@ -33,7 +33,7 @@ from .config import Settings, _load_yaml, is_current, load_evaluation, load_harn
 from . import code_inspect
 from .db import DB
 from .harness_install import find_bin
-from .runner import UsageCollector, cost_usd, run_cli
+from .runner import UsageCollector, cost_usd, run_cli, stream_error, upstream_error
 
 # Longest answer sent to the judge (characters, ~50,000 tokens): a bigger answer is cut, and the cut is recorded.
 MAX_ANSWER_CHARS = 200_000
@@ -278,6 +278,7 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
     url = judge["base_url"].rstrip("/") + "/chat/completions"
     headers = {"Authorization": f"Bearer {judge.get('api_key', '')}"}
     text, finish, usage = "", None, {}
+    failed: tuple[int | None, str] | None = None
     for attempt in range(1, TRIES + 1):
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
@@ -296,7 +297,12 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
                             chunk = json.loads(line[5:])
                         except ValueError:
                             continue
+                        if not isinstance(chunk, dict):
+                            continue
                         usage = chunk.get("usage") or usage
+                        if failed is None and (err := stream_error(chunk)):
+                            failed = err  # read on: the usage billed so far may come after the error chunk
+                            continue
                         for c in chunk.get("choices") or []:
                             text += (c.get("delta") or {}).get("content") or ""
                             finish = c.get("finish_reason") or finish
@@ -311,6 +317,10 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
             raise JudgeError(f"the judge did not answer within {int(timeout)} s (timeout in config/judge.yaml)")
         except httpx.HTTPError as e:
             raise JudgeError(f"judge unreachable: {e}")
+    if failed is not None:  # error chunk after a 200: the text received before it is not a grade
+        code, msg = failed
+        raise JudgeError(f"judge upstream error: {upstream_error(judge, code) or msg}", 502,
+                         usage.get("prompt_tokens"), usage.get("completion_tokens"))
     if not text.strip():
         hint = " (it ran out of max_tokens, probably while reasoning)" if finish == "length" else ""
         # The tokens were billed all the same (a judge that reasoned up to max_tokens): kept with the error.

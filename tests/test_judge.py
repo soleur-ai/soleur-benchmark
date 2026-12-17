@@ -619,3 +619,23 @@ def test_failed_harness_grade_keeps_the_tokens_it_paid(env, monkeypatch):
     row = env["db"].one("SELECT * FROM judgments WHERE run_id=?", (rid,))
     assert "code de sortie 130" in row["error"] and (row["tokens_in"], row["llm_calls"]) == (12000, 1)
     assert row["cost_usd"] > 0
+
+
+@pytest.mark.parametrize("err_chunk", [
+    {"error": {"code": 502, "message": "provider went away"}},  # top-level error object only
+    {"choices": [{"delta": {}, "finish_reason": "error"}]},     # finish_reason only
+])
+def test_judge_mid_stream_error_is_a_failed_grade_with_its_tokens(monkeypatch, err_chunk):
+    """AC8: an error chunk after a 200 is a JudgeError (the text before it is not a grade), with the tokens billed."""
+    import httpx
+    chunks = [{"choices": [{"delta": {"content": '{"scores": {"x": 4}}'}}]}, err_chunk,
+              {"choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 3, "cost": 0.002}}]
+    body = "".join(f"data: {json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
+    real = httpx.AsyncClient
+    monkeypatch.setattr(J.httpx, "AsyncClient", lambda **kw: real(
+        transport=httpx.MockTransport(lambda req: httpx.Response(200, text=body)), **kw))
+    judge = {"id": "glm-5.3", "base_url": "http://fake/v1", "api_key": "k", "key_env": "SCW_SECRET_KEY"}
+    with pytest.raises(J.JudgeError) as err:
+        asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
+    assert str(err.value).startswith("judge upstream error: ")
+    assert (err.value.status, err.value.t_in, err.value.t_out) == (502, 10, 3)

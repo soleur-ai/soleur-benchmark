@@ -263,3 +263,509 @@ def test_insecure_base_url_is_keyless(monkeypatch):
     assert cloud._key(p) == "" and cloud.to_model(p, {"id": "vendor/a"})["api_key"] == ""
     monkeypatch.setenv("OPENROUTER_BASE_URL", "http://127.0.0.1:9/api/v1")
     assert cloud._key(_provider()) == "k"
+
+
+# --- Proxy, in-process (AC6, AC7 proxy half, AC9, AC9d table, AC9e proxy, AC9g paths, AC10 proxy half, 8b) ---------------
+import asyncio  # noqa: E402
+
+from starlette.requests import Request as _Request  # noqa: E402
+
+_REAL_CLIENT = httpx.AsyncClient
+OR_ID, OR_ALIAS = "openai/gpt-oss-120b", "openai_gpt-oss-120b"
+MARK = "BALANCE-MARKER-123"
+
+
+def _or_model(**over):
+    m = cloud.to_model(_provider(), {"id": OR_ID, "in_usd": 1.0, "out_usd": 2.0})
+    m.update({"base_url": "http://up.test/v1", "api_key": "sk-or-v1-" + "a" * 40, **over})
+    return m
+
+
+def _sse(*frames) -> str:
+    return "".join(f"data: {json.dumps(f)}\n\n" for f in frames) + "data: [DONE]\n\n"
+
+
+def _proxy(monkeypatch, handler, upstream, alias=None):
+    """Proxy router over a MockTransport upstream. Returns (router, collector, requests received upstream)."""
+    from app import proxy
+    from app.runner import UsageCollector
+    got = []
+
+    def recorder(req):
+        got.append(req)
+        return handler(req)
+    monkeypatch.setattr(proxy.httpx, "AsyncClient",
+                        lambda **kw: _REAL_CLIENT(transport=httpx.MockTransport(recorder), **kw))
+    col = UsageCollector()
+    col.start("k", upstream, alias=alias)
+    return proxy.make_router(col, 10), col, got
+
+
+def _call(router, method, path, body=None):
+    """Calls the relay endpoint directly (no HTTP client): a streamed answer can be read frame by frame."""
+    raw = json.dumps(body).encode() if body is not None else b""
+
+    async def receive():
+        return {"type": "http.request", "body": raw, "more_body": False}
+    req = _Request({"type": "http", "method": method, "path": "/", "headers": [], "query_string": b""}, receive)
+    return router.routes[0].endpoint(run_key="k", path=path, request=req)
+
+
+async def _read(resp, on_frame=None) -> list[str]:
+    out = []
+    async for chunk in resp.body_iterator:
+        line = chunk if isinstance(chunk, str) else chunk.decode()
+        out.append(line)
+        if on_frame:
+            on_frame(line)
+    return out
+
+
+def _body(resp) -> dict:
+    return json.loads(resp.body)
+
+
+def test_proxy_strips_then_merges_extra_body_and_forces_the_real_id(monkeypatch):
+    """AC6/AC7: our provider object REPLACES the harness's; fallback models / plugins never reach OpenRouter; a
+    Scaleway-shaped upstream gets no provider key."""
+    ok = lambda req: httpx.Response(200, text=_sse({"choices": [{"delta": {"content": "x"}, "finish_reason": "stop"}]}))
+    harness_body = {"model": OR_ALIAS, "stream": True, "messages": [{"role": "user", "content": "hi"}],
+                    "provider": {"data_collection": "allow", "order": ["X"]}, "models": ["a/b"],
+                    "plugins": [{"id": "web"}], "route": "fallback", "preset": "p", "transforms": ["t"],
+                    "web_search_options": {}}
+    router, _, got = _proxy(monkeypatch, ok, _or_model(), alias=OR_ALIAS)
+    asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions", dict(harness_body)))))
+    sent = json.loads(got[0].content)
+    assert sent["model"] == OR_ID and sent["provider"] == {"data_collection": "deny"}
+    assert not {"models", "plugins", "route", "preset", "transforms", "web_search_options"} & set(sent)
+    scw = {"id": "gpt-oss-120b", "provider": "Scaleway", "requires_env": "SCW_SECRET_KEY", "base_url": "http://up.test/v1",
+           "api_key": "k", "max_tokens": 16384}
+    router, _, got = _proxy(monkeypatch, ok, scw)
+    asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions",
+                                        {"stream": True, "messages": [{"role": "user", "content": "hi"}]}))))
+    assert "provider" not in json.loads(got[0].content)
+
+
+def test_proxy_cost_per_call_with_price_fallback(monkeypatch):
+    """AC6 / scenario 8b: the first call reports usage.cost only in its final chunk, the second tokens only."""
+    frames = iter([
+        _sse({"choices": [{"delta": {"content": "a"}, "finish_reason": "stop"}]},
+             {"choices": [], "usage": {"prompt_tokens": 100, "completion_tokens": 50, "cost": 0.01}}),
+        _sse({"choices": [{"delta": {"content": "b"}, "finish_reason": "stop"}]},
+             {"choices": [], "usage": {"prompt_tokens": 200, "completion_tokens": 20}})])
+    router, col, _ = _proxy(monkeypatch, lambda req: httpx.Response(200, text=next(frames)), _or_model())
+    for _ in range(2):
+        asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions",
+                                            {"stream": True, "messages": [{"role": "user", "content": "x"}]}))))
+    st = col.get("k")
+    assert st["cost"] == pytest.approx(0.01 + (200 * 1.0 + 20 * 2.0) / 1e6)
+    assert (st["in"], st["out"], st["outcomes"]) == (300, 70, {1: ("ok", None), 2: ("ok", None)})
+
+
+def test_proxy_caps_a_harness_request_at_max_output(monkeypatch):
+    """AC10 (proxy half): a harness asking for 32,000 tokens is capped at the model's max_output."""
+    router, _, got = _proxy(monkeypatch, lambda req: httpx.Response(200, json={"choices": []}),
+                            _or_model(max_output=8192, max_tokens=8192))
+    asyncio.run(_call(router, "POST", "chat/completions", {"max_tokens": 32000, "messages": []}))
+    assert json.loads(got[0].content)["max_tokens"] == 8192
+
+
+def test_proxy_lists_the_alias(monkeypatch):
+    """AC9: GET models lists the alias the harness was given; GET models/<id> is relayed."""
+    router, col, got = _proxy(monkeypatch, lambda req: httpx.Response(200, json={"data": [{"id": OR_ID}]}),
+                              _or_model(), alias=OR_ALIAS)
+    ids = [m["id"] for m in _body(asyncio.run(_call(router, "GET", "models")))["data"]]
+    assert ids == [OR_ID, OR_ALIAS]
+    assert asyncio.run(_call(router, "GET", f"models/{OR_ALIAS}")).status_code == 200
+    assert [str(r.url) for r in got] == ["http://up.test/v1/models", f"http://up.test/v1/models/{OR_ALIAS}"]
+    assert col.get("k")["outcomes"] == {} and col.get("k")["calls"] == 0  # GET models: not a model call
+
+
+@pytest.mark.parametrize("method,path", [("POST", "completions"), ("GET", "key"), ("GET", "credits"),
+                                         ("GET", "chat/completions"), ("POST", "models"),
+                                         ("GET", "models/../key"), ("GET", "models/%2e%2e/key")])
+def test_proxy_relays_only_model_calls(monkeypatch, method, path):
+    """AC9g: any other path or method gets 404 and the upstream receives nothing."""
+    router, _, got = _proxy(monkeypatch, lambda req: httpx.Response(200, json={}), _or_model())
+    r = asyncio.run(_call(router, method, path, {"prompt": "x"} if method == "POST" else None))
+    assert r.status_code == 404 and _body(r)["error"]["message"] == "path not relayed by the benchmark proxy"
+    assert got == []
+
+
+def test_proxy_never_follows_a_redirect(monkeypatch):
+    router, _, got = _proxy(monkeypatch, lambda req: httpx.Response(
+        302, headers={"Location": "http://elsewhere.test/v1/key"}, text="moved"), _or_model())
+    r = asyncio.run(_call(router, "POST", "chat/completions", {"messages": []}))
+    assert r.status_code == 302 and len(got) == 1 and "location" not in r.headers
+    r = asyncio.run(_call(router, "POST", "chat/completions", {"stream": True, "messages": []}))
+    assert r.status_code == 302 and len(got) == 2
+
+
+FIXED_402 = "no OpenRouter credits left (HTTP 402): top up your account, then re-run the failed runs"
+FIXED_401 = "OpenRouter refused the API key (HTTP 401): check OPENROUTER_API_KEY in .env, then restart the app"
+
+
+@pytest.mark.parametrize("stream", [False, True])
+@pytest.mark.parametrize("status,fixed", [(401, FIXED_401), (402, FIXED_402)])
+def test_proxy_account_errors_get_a_fixed_body(monkeypatch, stream, status, fixed):
+    """AC9d (i) / AC9e: the upstream 401/402 body (balance) never reaches the harness; the call is recorded failed."""
+    up = {"error": {"code": status, "message": f"{MARK} you can afford 1234 tokens", "metadata": {"x": MARK}}}
+    router, col, _ = _proxy(monkeypatch, lambda req: httpx.Response(status, json=up), _or_model())
+    r = asyncio.run(_call(router, "POST", "chat/completions", {"stream": stream, "messages": []}))
+    assert r.status_code == status and _body(r) == {"error": {"code": status, "message": fixed}}
+    assert col.get("k")["outcomes"] == {1: ("failed", fixed)} and col.get("k")["last_error"] == fixed
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_proxy_other_errors_keep_code_and_message_only(monkeypatch, stream):
+    """AC9e: a 403 moderation body loses its metadata (flagged prompt excerpt, raw upstream error); a 500 is passed
+    on but not recorded as a failed call (a run whose deliverable was written is kept, as today)."""
+    meta = {"error": {"code": 403, "message": "Input\x07 flagged",
+                      "metadata": {"flagged_input": "FLAG-MARKER", "raw": "RAW-MARKER"}}, "user_id": "u"}
+    router, col, _ = _proxy(monkeypatch, lambda req: httpx.Response(403, json=meta), _or_model())
+    r = asyncio.run(_call(router, "POST", "chat/completions", {"stream": stream, "messages": []}))
+    assert _body(r) == {"error": {"code": 403, "message": "Input flagged"}}
+    assert col.get("k")["outcomes"] == {}
+    router, col, _ = _proxy(monkeypatch, lambda req: httpx.Response(502, text="<h1>Bad gateway</h1>"), _or_model())
+    r = asyncio.run(_call(router, "POST", "chat/completions", {"stream": stream, "messages": []}))
+    assert r.status_code == 502 and _body(r) == {"error": {"code": 502, "message": "<h1>Bad gateway</h1>"}}
+
+
+CHAT_OK = {"choices": [{"delta": {}, "finish_reason": "stop"}]}
+
+
+@pytest.mark.parametrize("path,frame,outcome", [
+    ("chat/completions", {"error": {"code": 502, "message": "gone"}}, "failed"),                      # error only
+    ("chat/completions", {"choices": [{"delta": {}, "finish_reason": "error"}]}, "failed"),          # finish only
+    ("responses", {"type": "response.in_progress", "response": {"status": "failed"}}, "failed"),     # status
+    ("responses", {"type": "error", "code": "server_error", "message": "gone"}, "failed"),           # type error
+    ("responses", {"type": "response.failed", "response": {"error": {"message": "gone"}}}, "failed"),
+    ("chat/completions", CHAT_OK, "ok"),
+    ("responses", {"type": "response.completed", "response": {"usage": {"input_tokens": 1}}}, "ok"),
+    ("responses", {"type": "response.incomplete", "response": {"usage": {"input_tokens": 1}}}, "ok"),
+])
+def test_outcome_shapes_recorded_before_the_frame_is_passed_on(monkeypatch, path, frame, outcome):
+    """AC9d table + (iv): the outcome of a call is in the collector when its terminal frame reaches the harness."""
+    router, col, _ = _proxy(monkeypatch, lambda req: httpx.Response(200, text=_sse({"choices": [{"delta": {
+        "content": "a"}}]}, frame)), _or_model())
+    seen_at_frame = []
+
+    def on_frame(line):
+        if line.startswith("data:") and "[DONE]" not in line and '"content": "a"' not in line:
+            seen_at_frame.append(dict(col.get("k")["outcomes"]))
+    asyncio.run(_read(asyncio.run(_call(router, "POST", path, {"stream": True, "input": []})), on_frame))
+    assert seen_at_frame and seen_at_frame[0][1][0] == outcome
+
+
+def test_get_models_records_nothing(monkeypatch):
+    router, col, _ = _proxy(monkeypatch, lambda req: httpx.Response(200, json={"data": []}), _or_model())
+    asyncio.run(_call(router, "GET", "models"))
+    assert col.get("k")["outcomes"] == {} and col.get("k")["calls_seq"] == 0
+
+
+def test_mid_stream_error_chunks_are_rebuilt(monkeypatch):
+    """AC9d (iv-b): a 402 error chunk carries the fixed text; any error chunk keeps code + message only."""
+    frames = iter([
+        _sse({"error": {"code": 402, "message": f"{MARK} left"}, "choices": [{"finish_reason": "error"}]}),
+        _sse({"error": {"code": 502, "message": "gone\x07", "metadata": {"raw": "RAW-MARKER"}}, "id": "x"})])
+    router, col, _ = _proxy(monkeypatch, lambda req: httpx.Response(200, text=next(frames)), _or_model())
+    out = asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions", {"stream": True}))))
+    assert MARK not in "".join(out) and json.loads(out[0][5:]) == {
+        "error": {"code": 402, "message": FIXED_402}, "choices": [{"index": 0, "delta": {}, "finish_reason": "error"}]}
+    out = asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions", {"stream": True}))))
+    assert json.loads(out[0][5:])["error"] == {"code": 502, "message": "gone"} and "RAW-MARKER" not in "".join(out)
+    assert col.get("k")["outcomes"] == {1: ("failed", FIXED_402), 2: ("failed", "gone")}
+
+
+# --- Harness alias (AC9b) ---------------------------------------------------------------------------------------------
+
+def _strings(obj):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, list):
+        for x in obj:
+            yield from _strings(x)
+    elif isinstance(obj, dict):
+        for x in obj.values():
+            yield from _strings(x)
+
+
+def test_every_harness_renders_the_alias(tmp_path):
+    """AC9b: through the mapping run_cli uses, every {model} of every harness (command, files, env, judge variant)
+    becomes the alias, never the raw vendor/model id; Ollama hf.co ids and Scaleway ids render unchanged."""
+    from app import runner
+    from app.config import _load_yaml
+    from app.judge import judge_variant
+    harnesses = [h for h in _load_yaml(ROOT / "config" / "harnesses.yaml")["harnesses"] if h.get("type") == "cli"]
+    assert harnesses
+    mapping = runner.harness_mapping(_or_model(), "http://127.0.0.1:1/proxy/r/v1", tmp_path, "the prompt")
+    assert mapping["model"] == OR_ALIAS
+    total = 0
+    for h in harnesses:
+        for variant in (h, judge_variant(h)):
+            parts = {k: variant.get(k) for k in ("command", "files", "env")}
+            n = sum(s.count("{model}") for s in _strings(parts))
+            rendered = list(_strings({k: runner._render(v, mapping) if not isinstance(v, dict)
+                                      else {f: runner._render(str(t), mapping) for f, t in v.items()}
+                                      for k, v in parts.items() if v}))
+            assert sum(s.count(OR_ALIAS) for s in rendered) == n, h["id"]
+            assert not any(OR_ID in s for s in rendered), h["id"]
+            total += n
+    assert total >= 1
+    for model in ({"id": "hf.co/user/Model-GGUF:Q4_K_M", "api": "ollama"}, {"id": "glm-5.3", "api": "openai"}):
+        assert runner.harness_mapping(model, "u", tmp_path, "p")["model"] == model["id"]
+
+
+@pytest.mark.parametrize("bad", ["-rf/x", "a" * 101, "_x"])
+def test_unsafe_alias_is_refused(bad):
+    from app import runner
+    with pytest.raises(runner.Unavailable):
+        runner.harness_model_id({"id": bad, "api": "openai"})
+
+
+# --- Secrets (AC9g, item 11 and 13) -----------------------------------------------------------------------------------
+OR_KEY = "sk-or-v1-" + "0123456789abcdef" * 4  # 64 hex digits, as OpenRouter keys
+SCW_KEY = "scw-TESTMARKER-0000"
+
+
+def test_child_env_has_no_key(monkeypatch):
+    from app import runner
+    monkeypatch.setenv("OPENROUTER_API_KEY", OR_KEY)
+    monkeypatch.setenv("SCW_SECRET_KEY", SCW_KEY)
+    monkeypatch.setenv("UPSTREAM_API_KEY", "upstream-secret-1")
+    monkeypatch.setenv("SOME_COPY", OR_KEY)
+    monkeypatch.setenv("BENCH_HARMLESS", "1")
+    env = runner.child_env(get_settings())
+    assert not {"OPENROUTER_API_KEY", "SCW_SECRET_KEY", "UPSTREAM_API_KEY", "SOME_COPY"} & set(env)
+    assert OR_KEY not in json.dumps(env) and SCW_KEY not in json.dumps(env) and env["BENCH_HARMLESS"] == "1"
+
+
+def test_scrub_secrets(monkeypatch):
+    from app.share import scrub_payload_secrets, scrub_secrets
+    monkeypatch.setenv("OPENROUTER_API_KEY", OR_KEY)
+    monkeypatch.setenv("SCW_SECRET_KEY", SCW_KEY)
+    other = "sk-or-v1-" + "f" * 30  # not this PC's key, still an OpenRouter key
+    assert scrub_secrets(f"key={OR_KEY} scw={SCW_KEY} other={other}") == \
+        "key=[redacted key] scw=[redacted key] other=[redacted key]"
+    assert scrub_secrets(None) is None and scrub_secrets("") == ""
+    assert scrub_payload_secrets({"runs": [{"response": f'"{SCW_KEY}"'}]}) == {"runs": [{"response": '"[redacted key]"'}]}
+    monkeypatch.setenv("SCW_SECRET_KEY", "short")  # under 8 characters: never replaced (would hit ordinary words)
+    assert scrub_secrets("a short text") == "a short text"
+
+
+# --- Harness runs through the real proxy (AC6, AC9d ii-vii, AC9g) -------------------------------------------------------
+import sys  # noqa: E402
+import threading  # noqa: E402
+import time  # noqa: E402
+
+import uvicorn  # noqa: E402
+from fastapi import Request as _Req  # noqa: E402
+from fastapi.responses import JSONResponse, StreamingResponse  # noqa: E402
+
+RECEIVED: list[dict] = []
+_COL: dict = {}
+_upstream = FastAPI()
+
+
+def _case(body: dict) -> str:
+    msgs = body.get("messages") or body.get("input") or [{}]
+    return str(msgs[-1].get("content", "")) if isinstance(msgs[-1], dict) else ""
+
+
+@_upstream.post("/up/v1/chat/completions")
+async def _up_chat(req: _Req):
+    body = await req.json()
+    RECEIVED.append(body)
+    case = _case(body)
+    usage = {"prompt_tokens": 100, "completion_tokens": 50}
+    if case.startswith("cost="):
+        usage["cost"] = float(case[5:])
+    for status in (401, 402):
+        if case == f"err{status}":
+            return JSONResponse({"error": {"code": status, "message": f"{MARK} can afford 1234 tokens"}}, status)
+    if case == "http500":
+        return JSONResponse({"error": {"code": 500, "message": f"{MARK} upstream down"}}, 500)
+    frames = [{"choices": [{"delta": {"content": "Hello"}}]}]
+    if case == "err-chunk":
+        frames.append({"error": {"code": 502, "message": "provider died"}, "choices": [{"finish_reason": "error"}]})
+    elif case == "err-chunk-402":
+        frames.append({"error": {"code": 402, "message": f"{MARK} left"}, "choices": [{"finish_reason": "error"}]})
+    else:
+        frames.append({"choices": [{"delta": {}, "finish_reason": "stop"}]})
+    frames.append({"choices": [], "usage": usage})
+    return StreamingResponse(iter([_sse(*frames)]), media_type="text/event-stream")
+
+
+@_upstream.post("/up/v1/responses")
+async def _up_responses(req: _Req):
+    RECEIVED.append(await req.json())
+    events = [{"type": "response.created", "response": {"status": "in_progress"}},
+              {"type": "response.failed", "response": {"status": "failed", "error": {
+                  "code": "server_error", "message": "responses broke"}, "usage": {"input_tokens": 9, "output_tokens": 1}}}]
+    return StreamingResponse(iter([_sse(*events)]), media_type="text/event-stream")
+
+
+@_upstream.get("/up/v1/models")
+async def _up_models():
+    return {"data": [{"id": OR_ID, "object": "model"}]}
+
+
+@_upstream.get("/up/v1/models/{mid:path}")
+async def _up_model(mid: str):
+    return JSONResponse({"error": {"code": 404, "message": "no such model"}}, 404)
+
+
+@pytest.fixture(scope="module")
+def harness_server():
+    from app.proxy import make_router
+    from app.runner import UsageCollector
+    col = UsageCollector()
+    _upstream.include_router(make_router(col, 10))
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    server = uvicorn.Server(uvicorn.Config(_upstream, host="127.0.0.1", port=port, log_level="error"))
+    threading.Thread(target=server.run, daemon=True).start()
+    while not server.started:
+        time.sleep(0.05)
+    yield port, col
+    server.should_exit = True
+
+
+def _chat(case, **extra):
+    return {"path": "chat/completions", "body": {"stream": True, "messages": [{"role": "user", "content": case}], **extra}}
+
+
+def _run_harness(harness_server, monkeypatch, steps, exit_code=None, printed=None):
+    """runner.run_cli with fake_agent.py against the fake upstream, model = an OpenRouter-shaped id."""
+    from app import runner
+    port, col = harness_server
+    RECEIVED.clear()
+    env = {"FAKE_AGENT_STEPS": json.dumps(steps), "FAKE_AGENT_MODEL": "{model}"}
+    if exit_code:
+        env["FAKE_AGENT_EXIT"] = str(exit_code)
+    if printed:
+        env["FAKE_AGENT_PRINT"] = printed
+    harness = {"id": "fake", "type": "cli", "env": env,
+               "command": [sys.executable, str(ROOT / "tests" / "fake_agent.py"), "{prompt}", "--model={model}"],
+               "files": {".home/cfg.json": '{"model": "bench/{model}", "url": "{base_url}"}'}}
+    model = _or_model(base_url=f"http://127.0.0.1:{port}/up/v1")
+    s = replace(get_settings(), proxy_public_url=f"http://127.0.0.1:{port}", harness_timeout=30, request_timeout=10,
+                keep_workdirs=False)
+    return asyncio.run(runner.run_cli(harness, model, "ctx", "do it", s, f"r{time.time_ns()}", col))
+
+
+def test_harness_costs_alias_and_upstream_bodies(harness_server, monkeypatch):
+    """AC6: cost = measured cost of the first call + tokens x price of the second; the upstream sees the real id and
+    data_collection deny, the harness only the alias; its own routing fields never reach the upstream."""
+    r = _run_harness(harness_server, monkeypatch, [
+        _chat("cost=0.01"),
+        _chat("nocost", provider={"data_collection": "allow", "order": ["X"]}, models=["a/b"], plugins=[{"id": "web"}])])
+    assert r.extra["cost_usd"] == pytest.approx(0.01 + (100 * 1.0 + 50 * 2.0) / 1e6)
+    assert all(b["model"] == OR_ID and b["provider"] == {"data_collection": "deny"} for b in RECEIVED)
+    assert not {"models", "plugins"} & set(RECEIVED[1])
+    seen = r.extra["files"]["seen-config.txt"]
+    assert seen.count(OR_ALIAS) == 2 and OR_ID not in seen  # argument --model=<alias> + .home/cfg.json
+    assert json.loads(r.extra["files"]["env-dump.txt"])["FAKE_AGENT_MODEL"] == OR_ALIAS
+
+
+def test_harness_env_has_no_key_and_printed_key_is_scrubbed(harness_server, monkeypatch):
+    """AC9g: the agent's environment holds no key; a key it prints is redacted before storing and sharing."""
+    from app.share import scrub_secrets
+    monkeypatch.setenv("OPENROUTER_API_KEY", OR_KEY)
+    monkeypatch.setenv("SCW_SECRET_KEY", SCW_KEY)
+    monkeypatch.setenv("COPY_OF_THE_KEY", OR_KEY)
+    r = _run_harness(harness_server, monkeypatch, [_chat("ok")])
+    dump = r.extra["files"]["env-dump.txt"]
+    assert "TESTMARKER" not in dump and OR_KEY not in dump
+    assert not {"OPENROUTER_API_KEY", "SCW_SECRET_KEY", "COPY_OF_THE_KEY"} & set(json.loads(dump))
+    r = _run_harness(harness_server, monkeypatch, [_chat("ok")], printed=OR_KEY)  # as if it had read .env
+    assert OR_KEY in r.response and OR_KEY not in scrub_secrets(r.response)
+
+
+def _fails(harness_server, monkeypatch, steps, **kw) -> str:
+    with pytest.raises(RuntimeError) as err:
+        _run_harness(harness_server, monkeypatch, steps, **kw)
+    return str(err.value)
+
+
+def test_harness_402_never_leaks_the_balance(harness_server, monkeypatch):
+    """AC9d (i): the run fails with the fixed text, the upstream balance text is nowhere; (vii) positive control:
+    the same run with an HTTP 500 carrying the marker shows it (the agent does print what it receives)."""
+    msg = _fails(harness_server, monkeypatch, [_chat("ok"), _chat("err402")], exit_code=1)
+    assert FIXED_402 in msg and MARK not in msg
+    msg = _fails(harness_server, monkeypatch, [_chat("ok"), _chat("err402")])
+    assert msg == f"the model's last call failed upstream: {FIXED_402}"
+    msg = _fails(harness_server, monkeypatch, [_chat("ok"), _chat("http500")], exit_code=1)
+    assert MARK in msg
+
+
+def test_harness_error_chunk_then_models_is_an_error(harness_server, monkeypatch):
+    """AC9d (ii): the last model call failed; a later GET models does not hide it."""
+    msg = _fails(harness_server, monkeypatch, [_chat("err-chunk"), {"method": "GET", "path": "models"}])
+    assert msg == "the model's last call failed upstream: provider died"
+
+
+def test_harness_trailing_404_on_models_is_a_success(harness_server, monkeypatch):
+    """AC9d (iii)."""
+    r = _run_harness(harness_server, monkeypatch, [_chat("ok"), {"method": "GET", "path": f"models/{OR_ALIAS}"}])
+    assert r.response and r.extra["llm_calls"] == 1
+
+
+def test_harness_early_failure_then_success(harness_server, monkeypatch):
+    """AC9d (iv): only the LAST model call decides."""
+    r = _run_harness(harness_server, monkeypatch, [_chat("err-chunk"), _chat("ok")])
+    assert r.extra["llm_calls"] == 2
+
+
+def test_harness_402_chunk_fixed_text(harness_server, monkeypatch):
+    """AC9d (iv-b): the harness receives (and prints) the fixed text, never the marker."""
+    msg = _fails(harness_server, monkeypatch, [_chat("err-chunk-402")], exit_code=1)
+    assert FIXED_402 in msg and MARK not in msg and msg.endswith(f"; last upstream error: {FIXED_402}")
+
+
+def test_harness_http500_with_deliverable_is_a_success(harness_server, monkeypatch):
+    """AC9d (v): another HTTP error is not a failed call: a run whose deliverable was written is kept, as today."""
+    r = _run_harness(harness_server, monkeypatch, [_chat("ok"), _chat("http500")])
+    assert "index.html" in r.extra["files"]
+
+
+def test_harness_responses_failed(harness_server, monkeypatch):
+    """AC9d (vi): a Responses stream ending in response.failed is an error; its tokens are kept with it."""
+    with pytest.raises(RuntimeError) as err:
+        _run_harness(harness_server, monkeypatch, [{"path": "responses", "body": {"stream": True, "input": []}}])
+    assert str(err.value) == "the model's last call failed upstream: responses broke"
+    assert err.value.usage["in"] == 9 and err.value.usage["cost"] == pytest.approx((9 * 1.0 + 1 * 2.0) / 1e6)
+
+
+# --- New campaign: models added by search but hidden (key not in .env) ------------------------------------------------
+def test_catalog_reports_hidden_cloud(tmp_path, monkeypatch):
+    """AC9f: an OpenRouter model added by search is hidden while OPENROUTER_API_KEY is unset, and /api/catalog says so
+    (provider, key, count), so Add is never a silent dead end. With the key, it is listed with its $ prices and the
+    count disappears. The model's snapshot label names it everywhere (model_labels)."""
+    import json
+    import shutil
+    from app.api import catalog as C  # imported here, and this file runs after test_e2e.py: app.state loads after its fixture
+    cfg, data = tmp_path / "config", tmp_path / "data"
+    shutil.copytree(ROOT / "config", cfg)
+    (cfg / "models.yaml").write_text("models: []\n", encoding="utf-8")  # no Ollama model: no call to Ollama
+    data.mkdir()
+    (data / "cloud-models.json").write_text(json.dumps([
+        {"provider": "openrouter", "id": "vendor/live-x", "label": "Live X", "in_usd": 1.0, "out_usd": 2.0}]),
+        encoding="utf-8")
+    monkeypatch.setenv("DISCOVER_OLLAMA_MODELS", "0")
+    monkeypatch.setenv("SCW_SECRET_KEY", "secret-test")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_BASE_URL", raising=False)
+    monkeypatch.setattr(C, "settings", replace(get_settings(), config_dir=cfg, data_dir=data,
+                                               prompts_dir=ROOT / "prompts", discover_models=False))
+    r = C.catalog()
+    assert r["hidden_cloud"] == [{"provider": "OpenRouter", "key_env": "OPENROUTER_API_KEY", "count": 1}]
+    assert "vendor/live-x" not in {m["id"] for m in r["models"]}
+    assert r["model_labels"]["vendor/live-x"] == "Live X"
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test")
+    r = C.catalog()
+    assert r["hidden_cloud"] == []
+    m = next(m for m in r["models"] if m["id"] == "vendor/live-x")
+    assert m["cloud"] and m["provider"] == "OpenRouter" and (m["price_in"], m["price_out"]) == (1.0, 2.0)

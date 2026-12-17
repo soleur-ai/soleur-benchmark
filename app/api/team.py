@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException
 from .. import machine as machine_info
 from ..config import campaign_current, load_prompts
 from ..judge import shared_judgments
-from ..share import HELP, ShareError, author, filename_for, pc_name, scrub_home
+from ..share import HELP, ShareError, author, filename_for, pc_name, scrub_home, scrub_payload_secrets
 from ..state import (
     REPO,
     current_machine,
@@ -51,10 +51,11 @@ def _share_payload(cid: int) -> dict:
                                    "tokens_in", "tokens_out", "cost_usd")}
                 | {"error": (f["error"] or "")[-1500:]}
                 for f in db.query("SELECT * FROM runs WHERE campaign_id=? AND status='error' ORDER BY id", (cid,))]
-    return scrub_home({"format": 1, "pc": pc_name(), "author": author(), "app_commit": commit, "machine": mach,
+    # Home folder -> "~", then any API key value a harness printed -> "[redacted key]" (the file is public).
+    return scrub_payload_secrets(scrub_home({"format": 1, "pc": pc_name(), "author": author(), "app_commit": commit, "machine": mach,
             "campaign": {k: c[k] for k in ("id", "name", "created_at", "finished_at", "status", "prompts_version")}
                         | {"config": json.loads(c["config_json"])},
-            "runs": runs, "failures": failures})
+            "runs": runs, "failures": failures}))
 
 
 async def share_campaign(cid: int, status: str, manual: bool = False) -> dict:

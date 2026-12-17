@@ -35,7 +35,8 @@ def test_reasoning_that_uses_up_max_tokens_is_explained_and_billed(monkeypatch):
         run(monkeypatch, chunks)
     assert str(err.value) == ("empty answer: the model spent all its 16384 output tokens reasoning and reached "
                               "max_tokens before answering")
-    assert err.value.usage == {"in": 1064, "out": 16384, "finish_reason": "length"}  # paid: the campaign records it
+    # paid: the campaign records it (no usage.cost and no price in MODEL: tokens x 0)
+    assert err.value.usage == {"in": 1064, "out": 16384, "finish_reason": "length", "cost": 0.0}
 
 
 def test_reasoning_then_answer(monkeypatch):
@@ -68,3 +69,137 @@ def test_reasoning_effort_sent_when_set(monkeypatch):
     asyncio.run(runner.run_direct({**MODEL, "reasoning_effort": "low"}, "c", "p", S))
     asyncio.run(runner.run_direct(MODEL, "c", "p", S))
     assert seen[0]["reasoning_effort"] == "low" and "reasoning_effort" not in seen[1]
+
+
+# Recorded on main (before OpenRouter support) for the real Scaleway catalog entries, prompt "prompt", context "ctx",
+# seed 3, temperature 0: a Scaleway direct body must never change (AC7).
+SCALEWAY_BODIES = {
+    "mistral-medium-3.5-128b": {
+        "model": "mistral-medium-3.5-128b",
+        "messages": [{"role": "system", "content": "ctx"}, {"role": "user", "content": "prompt"}],
+        "temperature": 0, "stream": True, "stream_options": {"include_usage": True}, "seed": 3, "max_tokens": 16384},
+    "glm-5.3": {
+        "model": "glm-5.3",
+        "messages": [{"role": "system", "content": "ctx"}, {"role": "user", "content": "prompt"}],
+        "temperature": 0, "stream": True, "stream_options": {"include_usage": True}, "seed": 3, "max_tokens": 16384,
+        "reasoning_effort": "low"},
+}
+
+
+@pytest.mark.parametrize("mid", sorted(SCALEWAY_BODIES))
+def test_scaleway_direct_body_unchanged(monkeypatch, mid):
+    from app import cloud, runner
+    from app.config import ROOT, get_settings
+    monkeypatch.setenv("CONFIG_DIR", str(ROOT / "config"))
+    monkeypatch.setenv("SCW_BASE_URL", "")
+    seen = []
+
+    def handler(req):
+        seen.append(json.loads(req.content))
+        return httpx.Response(200, text='data: {"choices": [{"delta": {"content": "ok"}}]}\n\ndata: [DONE]\n\n')
+    real = httpx.AsyncClient
+    monkeypatch.setattr(runner.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+    p = next(p for p in cloud.providers(get_settings()) if p["id"] == "scaleway")
+    model = cloud.to_model(p, next(e for e in p["models"] if e["id"] == mid))
+    asyncio.run(runner.run_direct(model, "ctx", "prompt", S, seed=3))
+    assert seen == [SCALEWAY_BODIES[mid]]
+
+
+# --- OpenRouter (AC5, AC7, AC8, AC9e) ---------------------------------------------------------------------------------
+OR_MODEL = {**MODEL, "id": "openai/gpt-oss-120b", "provider": "OpenRouter", "requires_env": "OPENROUTER_API_KEY",
+            "price_in_per_mtok": 1.0, "price_out_per_mtok": 2.0,
+            "extra_body": {"provider": {"data_collection": "deny"}}}
+
+
+def _fake(monkeypatch, handler):
+    from app import runner
+    real = httpx.AsyncClient
+    monkeypatch.setattr(runner.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
+
+
+def test_openrouter_direct_body_has_extra_body(monkeypatch):
+    """AC7: provider.data_collection deny is sent; an entry's own routing object is deep-merged by cloud.to_model."""
+    from app import cloud, runner
+    from app.config import ROOT, get_settings
+    monkeypatch.setenv("CONFIG_DIR", str(ROOT / "config"))
+    seen = []
+
+    def handler(req):
+        seen.append(json.loads(req.content))
+        return httpx.Response(200, text='data: {"choices": [{"delta": {"content": "ok"}}]}\n\ndata: [DONE]\n\n')
+    _fake(monkeypatch, handler)
+    p = next(p for p in cloud.providers(get_settings()) if p["id"] == "openrouter")
+    plain = cloud.to_model(p, {"id": "vendor/a"})
+    pinned = cloud.to_model(p, {"id": "vendor/b", "extra_body": {"provider": {"order": ["x"]}}})
+    asyncio.run(runner.run_direct({**plain, "base_url": "http://fake/v1"}, "c", "p", S, seed=1))
+    asyncio.run(runner.run_direct({**pinned, "base_url": "http://fake/v1"}, "c", "p", S, seed=1))
+    assert seen[0]["provider"] == {"data_collection": "deny"} and seen[0]["model"] == "vendor/a"
+    assert seen[1]["provider"] == {"data_collection": "deny", "order": ["x"]}
+    assert plain["extra_body"] == {"provider": {"data_collection": "deny"}}  # never mutated by the call
+
+
+TOKENS_PRICE = (10 * 1.0 + 3 * 2.0) / 1e6
+
+
+@pytest.mark.parametrize("cost,expected", [(0.0123, 0.0123), (0, 0.0), (None, TOKENS_PRICE), ("0.01", TOKENS_PRICE),
+                                           (-1, TOKENS_PRICE), (True, TOKENS_PRICE), (5000, TOKENS_PRICE)])
+def test_direct_cost_measured_or_estimated(monkeypatch, cost, expected):
+    """AC5: usage.cost when it is a real number in [0, 1000] (0 included), else tokens x price."""
+    from app import runner
+    usage = {"prompt_tokens": 10, "completion_tokens": 3, **({"cost": cost} if cost is not None else {})}
+    chunks = [{"choices": [{"delta": {"content": "Hi"}, "finish_reason": "stop"}]}, {"choices": [], "usage": usage}]
+    _fake(monkeypatch, lambda req: httpx.Response(200, text="".join(f"data: {json.dumps(c)}\n\n" for c in chunks)))
+    r = asyncio.run(runner.run_direct(OR_MODEL, "c", "p", S))
+    assert r.extra["cost_usd"] == pytest.approx(expected) and isinstance(r.extra["cost_usd"], float)
+
+
+ERR_USAGE = {"prompt_tokens": 10, "completion_tokens": 3, "cost": 0.002}
+
+
+@pytest.mark.parametrize("err_chunk", [
+    {"error": {"code": 502, "message": "provider\x07 went away"}},              # top-level error object only
+    {"choices": [{"delta": {}, "finish_reason": "error"}]},                       # finish_reason only
+])
+def test_mid_stream_error_fails_with_usage(monkeypatch, err_chunk):
+    """AC8: an error chunk after content is a failure; the text before it is discarded; the billed usage is kept."""
+    from app import runner
+    chunks = [{"choices": [{"delta": {"content": "half an ans"}}]}, err_chunk, {"choices": [], "usage": ERR_USAGE}]
+    _fake(monkeypatch, lambda req: httpx.Response(200, text="".join(f"data: {json.dumps(c)}\n\n" for c in chunks)))
+    with pytest.raises(RuntimeError) as err:
+        asyncio.run(runner.run_direct(OR_MODEL, "c", "p", S))
+    assert str(err.value).startswith("upstream error: ")
+    assert "\x07" not in str(err.value)
+    assert err.value.usage == {"in": 10, "out": 3, "finish_reason": None, "cost": 0.002}
+
+
+def test_mid_stream_402_chunk_gets_the_fixed_text(monkeypatch):
+    from app import runner
+    chunks = [{"error": {"code": 402, "message": "BALANCE-MARKER-123 tokens left"}}]
+    _fake(monkeypatch, lambda req: httpx.Response(200, text="".join(f"data: {json.dumps(c)}\n\n" for c in chunks)))
+    with pytest.raises(RuntimeError) as err:
+        asyncio.run(runner.run_direct(OR_MODEL, "c", "p", S))
+    assert str(err.value) == ("upstream error: no OpenRouter credits left (HTTP 402): top up your account, then "
+                              "re-run the failed runs")
+
+
+@pytest.mark.parametrize("status,body,expected", [
+    (401, {"error": {"code": 401, "message": "BALANCE-MARKER-123 bad key"}},
+     "OpenRouter refused the API key (HTTP 401): check OPENROUTER_API_KEY in .env, then restart the app"),
+    (402, {"error": {"code": 402, "message": "BALANCE-MARKER-123 can afford 1234 tokens"}},
+     "no OpenRouter credits left (HTTP 402): top up your account, then re-run the failed runs"),
+    (500, {"error": {"code": 500, "message": "Internal\x1b error"}, "extra": "x"}, "HTTP 500 : Internal error"),
+    (500, "<html>Bad gateway</html>", "HTTP 500 : <html>Bad gateway</html>"),
+    (403, {"error": {"code": 403, "message": "Input flagged",
+                     "metadata": {"flagged_input": "FLAG-MARKER", "raw": "RAW-MARKER", "reasons": ["x"]}}},
+     "HTTP 403 : Input flagged"),
+])
+def test_direct_http_errors(monkeypatch, status, body, expected):
+    """AC9e: fixed texts for 401/402 (no upstream body), JSON error.message for the others, raw text if not JSON."""
+    from app import runner
+    resp = (httpx.Response(status, json=body) if isinstance(body, dict) else httpx.Response(status, text=body))
+    _fake(monkeypatch, lambda req: resp)
+    with pytest.raises(RuntimeError) as err:
+        asyncio.run(runner.run_direct(OR_MODEL, "c", "p", S))
+    assert str(err.value) == expected
+    for marker in ("BALANCE-MARKER-123", "FLAG-MARKER", "RAW-MARKER"):
+        assert marker not in str(err.value)
