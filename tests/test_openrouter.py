@@ -581,7 +581,9 @@ class _Pieces(httpx.AsyncByteStream):
 
 
 def _or_sse(frames, keepalive=True, done=True) -> str:
-    text = "".join((KEEPALIVE + "\n\n" if keepalive else "") + f"data: {json.dumps(f)}\n\n" for f in frames)
+    """Frames as OpenRouter sends them: UTF-8 JSON (not \\u escapes), so a multi-byte character can be split."""
+    text = "".join((KEEPALIVE + "\n\n" if keepalive else "") + f"data: {json.dumps(f, ensure_ascii=False)}\n\n"
+                   for f in frames)
     return text + ("data: [DONE]\n\n" if done else "")
 
 
@@ -608,6 +610,16 @@ def test_direct_split_stream_with_keepalive(monkeypatch, size, keepalive):
     r = _direct(monkeypatch, lambda: _or_stream(OK_FRAMES, keepalive, size))
     assert (r.response, r.tokens_in, r.tokens_out, r.tokens_estimated) == ("Hello world", 120, 4, False)
     assert r.extra == {"finish_reason": "stop", "cost_usd": 0.0042}
+
+
+@pytest.mark.parametrize("size", [1, 2, 3, 5])
+def test_direct_stream_with_utf8_split_across_reads(monkeypatch, size):
+    """A multi-byte character (é: 2 bytes, 日本: 3 bytes each) cut between two reads is rebuilt, not replaced."""
+    frames = [{"choices": [{"delta": {"content": "Café "}}]}, {"choices": [{"delta": {"content": "日本"}}]},
+              {"choices": [{"delta": {}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 9, "completion_tokens": 2,
+                                                                         "cost": 0.001}}]
+    r = _direct(monkeypatch, lambda: _or_stream(frames, True, size))
+    assert r.response == "Café 日本" and r.extra["cost_usd"] == pytest.approx(0.001)
 
 
 @SPLITS
