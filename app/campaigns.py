@@ -327,9 +327,9 @@ class CampaignManager:
                                                ensure_ascii=False))
                       if harness["type"] != "direct" else None)
         passed = verdict(checks)
-        # The run's cost and tokens include what the failed attempts billed before this answer (paid all the same).
-        t_in = result.tokens_in + spent["in"] if spent["in"] and result.tokens_in is not None else result.tokens_in
-        t_out = result.tokens_out + spent["out"] if spent["out"] and result.tokens_out is not None else result.tokens_out
+        # The run's cost includes what the failed attempts billed before this answer (paid all the same). Its tokens
+        # stay those of the answer itself: they describe the answer (length, speed) in the statistics.
+        t_in, t_out = result.tokens_in, result.tokens_out
         cost = run_cost(model, result.tokens_in, result.tokens_out, result.extra.get("cost_usd")) + spent["cost"]
         self.db.execute(
             """UPDATE runs SET status='success', attempts=?, ended_at=?, latency_s=?, ttft_s=?, tokens_in=?,

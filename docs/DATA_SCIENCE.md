@@ -116,7 +116,9 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   fee, so `usage.cost_details.upstream_inference_cost` is added to it. A streamed call the harness cancels before
   the final usage frame reports no tokens and no cost, so it counts as $0 although the provider may bill it.
   A harness run sums its calls (`app/proxy.py`); a direct run has one call
-  (`app/runner.py`); a failed run stores the cost of every attempt (`run_cost` in `app/campaigns.py`).
+  (`app/runner.py`); a failed run stores the cost of every attempt (`run_cost` in `app/campaigns.py`); a run that succeeds after
+  a billed failed attempt adds that attempt's cost, while its tokens stay those of the answer (they feed the length
+  and speed statistics).
 - **Mixed upstreams:** OpenRouter can serve one model id from several upstream providers (quantization and price may
   differ), so two answers of the same id may not come from the same deployment. The catalog only curates models that
   accept `seed`, `max_tokens` and `temperature`; an entry can pin an upstream with `extra_body.provider.order`.

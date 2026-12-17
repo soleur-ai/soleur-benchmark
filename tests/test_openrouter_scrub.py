@@ -150,13 +150,14 @@ def _failed(msg: str, **usage) -> RuntimeError:
     return e
 
 
-def test_retry_keeps_the_cost_and_tokens_billed_by_the_failed_attempt(camp):
+def test_retry_keeps_the_cost_billed_by_the_failed_attempt(camp):
     """retries=1: attempt 1 fails mid-stream after billing $0.03, attempt 2 answers for $0.02: the run cost $0.05."""
     row = camp(_failed("upstream error: provider went away", **{"in": 100, "out": 800, "cost": 0.03}),
                RunResult("answer", 1.0, 0.1, 120, 40, False, {"cost_usd": 0.02}))
     assert row["status"] == "success" and row["attempts"] == 2
     assert row["cost_usd"] == pytest.approx(0.05)
-    assert (row["tokens_in"], row["tokens_out"]) == (220, 840)
+    # Tokens describe the answer itself (length and speed statistics), not the failed attempt.
+    assert (row["tokens_in"], row["tokens_out"]) == (120, 40)
 
 
 def test_retry_without_a_billed_failure_stores_the_answer_alone(camp):

@@ -794,6 +794,7 @@ window.I18N_FR = {
     "{0} list unreachable, try again": "liste {0} injoignable, réessayez",
     "{0} is already offered by {1}: a model id can come from one provider only": "{0} est déjà proposé par {1} : un identifiant de modèle ne peut venir que d'un seul fournisseur",
     "{0} is not among the models added from {1}": "{0} ne fait pas partie des modèles ajoutés depuis {1}",
-    "{0} list too large (over {1} MB)": "liste {0} trop grande (plus de {1} Mo)"
+    "{0} list too large (over {1} MB)": "liste {0} trop grande (plus de {1} Mo)",
+    "AI judges on OpenRouter are not supported yet (deferred decision \"Judges on OpenRouter\": judges stay on Scaleway until a data-residency ruling): change its base_url in config/judge.yaml": "Les juges IA sur OpenRouter ne sont pas encore pris en charge (décision reportée \"Judges on OpenRouter\" : les juges restent chez Scaleway en attendant une décision sur la localisation des données) : changez son base_url dans config/judge.yaml"
   }
 };
