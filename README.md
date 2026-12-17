@@ -54,7 +54,10 @@ asks OpenRouter (`data_collection: deny`) to route only to providers whose state
 on prompts: a routing preference, not a guarantee. The AI judge stays on Scaleway.
 Every teammate uses their own OpenRouter key and credits (each person is OpenRouter's customer). The search box lists
 OpenRouter's models and prices even without a key; `:free` and `:online` variants are not offered (rate-limited, or
-they change the test conditions). Costs are those OpenRouter reports for each call. The Codex harness (Responses API)
+they change the test conditions). Costs are those OpenRouter reports for each call (plus the upstream charge when
+you use your own provider keys); a call that reports none is priced at its tokens × the listed price. Set a credit
+limit on the key and turn off auto top-up in your OpenRouter settings: an agent run through a harness can read the
+key (see Security). The Codex harness (Responses API)
 is untested against OpenRouter. Scaleway gives 1 million free tokens in total; OpenRouter has no such allowance.
 
 ### Windows
@@ -361,7 +364,8 @@ sur Internet ; pour partager entre membres, passer par un VPN (ex. Tailscale) av
   confiance.
 - **API keys and harnesses**: a harness gets a fake key and an environment without any provider key
   (`SCW_SECRET_KEY`, `OPENROUTER_API_KEY`, judge keys, `UPSTREAM_API_KEY`); the app's proxy adds the real key. Residual
-  risk: an agent runs with your OS user account, so it can still read `.env` itself. A key value that reaches a run's
+  risk: an agent runs with your OS user account, so it can still read `.env` or the app's own environment. Give each
+  key a credit limit (OpenRouter: key settings, no auto top-up). A key value that reaches a run's
   answer or error is replaced by `[redacted key]` before it is stored or shared.
 - Les exports CSV neutralisent l'injection de formules.
 

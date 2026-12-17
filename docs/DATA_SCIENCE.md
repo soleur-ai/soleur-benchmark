@@ -112,7 +112,10 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
   a real, finite cost between 0 and 1,000 it is used as is (a cost of 0 is valid). Otherwise (Scaleway, Ollama, a
   Responses-API call, a malformed value) the call's cost is its tokens × the model's catalog price: € × `eur_to_usd`
   for Scaleway (`in_eur`/`out_eur`), $ for OpenRouter (`in_usd`/`out_usd`, or the snapshot taken when the model was
-  added from the live list). A harness run sums its calls (`app/proxy.py`); a direct run has one call
+  added from the live list). With your own upstream keys (OpenRouter BYOK), `usage.cost` is only OpenRouter's
+  fee, so `usage.cost_details.upstream_inference_cost` is added to it. A streamed call the harness cancels before
+  the final usage frame reports no tokens and no cost, so it counts as $0 although the provider may bill it.
+  A harness run sums its calls (`app/proxy.py`); a direct run has one call
   (`app/runner.py`); a failed run stores the cost of every attempt (`run_cost` in `app/campaigns.py`).
 - **Mixed upstreams:** OpenRouter can serve one model id from several upstream providers (quantization and price may
   differ), so two answers of the same id may not come from the same deployment. The catalog only curates models that
