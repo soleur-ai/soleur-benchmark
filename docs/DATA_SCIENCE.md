@@ -124,8 +124,9 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
 - **Local or cloud (leaderboard):** a model is local when one of its runs has VRAM/RAM data, when it is an `api: ollama`
   model of this PC, when its id starts with `hf.co/`, or when its id has a `:` (Ollama tag) and is unknown to the
   cloud catalogs. A namespaced id such as `user/model:tag` with no VRAM data and unknown to this PC reads as local
-  only when its `:` suffix is not an OpenRouter variant tag (`free`, `beta`, `thinking`, `nitro`, `floor`, `extended`,
-  `exacto`, `online`, `tee`, `batch`). Each row also names its provider (Scaleway, OpenRouter), so the same model on
+  only when its `:` suffix is not shaped like an OpenRouter variant tag: one lowercase word other than `latest`
+  (`free`, `beta`, `thinking`, `nitro`… and any future tag; `_CLOUD_VARIANT` in `app/api/leaderboard.py`). An Ollama
+  tag such as `q4_K_M` or `7b` (digits, `_`) stays local. Each row also names its provider (Scaleway, OpenRouter), so the same model on
   two providers reads as two rows.
 - **Limits:** today's price is applied to old answers; local models (Ollama) have no cost.
 

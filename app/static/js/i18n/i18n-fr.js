@@ -791,6 +791,9 @@ window.I18N_FR = {
     "{0} refused the API key (HTTP 401): check {1} in .env, then restart the app": "{0} a refusé la clé d'API (HTTP 401) : vérifiez {1} dans .env, puis relancez l'application",
     "no {0} credits left (HTTP 402): top up your account, then re-run the failed runs": "plus de crédits {0} (HTTP 402) : rechargez votre compte, puis relancez les essais en échec",
     "model {0} not found: removed from Ollama, config/models.yaml or the cloud models, or its API key is missing in .env": "modèle {0} introuvable : retiré d'Ollama, de config/models.yaml ou des modèles en ligne, ou sa clé d'API manque dans .env",
-    "{0} list unreachable, try again": "liste {0} injoignable, réessayez"
+    "{0} list unreachable, try again": "liste {0} injoignable, réessayez",
+    "{0} is already offered by {1}: a model id can come from one provider only": "{0} est déjà proposé par {1} : un identifiant de modèle ne peut venir que d'un seul fournisseur",
+    "{0} is not among the models added from {1}": "{0} ne fait pas partie des modèles ajoutés depuis {1}",
+    "{0} list too large (over {1} MB)": "liste {0} trop grande (plus de {1} Mo)"
   }
 };
