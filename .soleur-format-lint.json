@@ -1,0 +1,7 @@
+{
+  "_comment": "This repository has never had a formatter or a linter; CI runs only the pytest suite. Adopting ruff is tracked in #47, not in a feature PR.",
+  "exempt": {
+    "formatter": "No formatter adopted yet (#47: adopt ruff format repo-wide).",
+    "linter": "No linter adopted yet (#47: adopt ruff check repo-wide)."
+  }
+}
