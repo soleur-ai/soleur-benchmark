@@ -86,7 +86,7 @@ models:
     api_key: ${SCW_SECRET_KEY:-}
     price_in_per_mtok: 0.17    # 0,15 €
     price_out_per_mtok: 0.69   # 0,60 €
-  # Devstral 2 123B (code) existe aussi : id devstral-2-123b-instruct-2512 (prix non publié par Scaleway).
+  # Devstral 2 123B (code) also exists: id devstral-2-123b-instruct-2512 (€0.40 / €2.00 per Mtok, see config/cloud-catalog.yaml).
 
   # Exemple de modèle HORS Ollama (décommenter et adapter) : tout serveur compatible OpenAI convient
   # (LM Studio, llama.cpp `llama-server`, vLLM, API Mistral, OpenRouter...). Limites par rapport à Ollama :
