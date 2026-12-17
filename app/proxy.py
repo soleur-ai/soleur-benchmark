@@ -47,6 +47,13 @@ def strip_images(body: dict, responses: bool) -> int:
 CHAT_PATHS = ("chat/completions", "responses")
 _MODEL_PATH = re.compile(r"models/[A-Za-z0-9._:~/-]{1,200}")
 NOT_RELAYED = {"error": {"code": 404, "message": "path not relayed by the benchmark proxy"}}
+NOT_AN_OBJECT = {"error": {"code": 400, "message": "the request body must be a JSON object"}}
+
+
+def alias_entry(alias: str) -> dict:
+    """The model the harness was given (harness_model_id), as listed by GET models and answered for GET models/<alias>:
+    the upstream only knows the real id."""
+    return {"id": alias, "object": "model", "owned_by": "bench"}
 
 
 def relayed(method: str, path: str) -> bool:
@@ -92,16 +99,27 @@ def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
             return JSONResponse({"error": "run inconnu ou terminé"}, status_code=404)
         if not relayed(request.method, path):
             return JSONResponse(NOT_RELAYED, status_code=404)
+        alias = st.get("alias")
+        if alias and path == f"models/{alias}":
+            return JSONResponse(alias_entry(alias))
         up = st["upstream"]
         url = up["base_url"].rstrip("/") + "/" + path
         headers = {"Authorization": f"Bearer {up.get('api_key', '')}", "Content-Type": "application/json"}
-        raw = await request.body()
-        body = json.loads(raw) if raw else None
         # Appels au modèle : API Chat Completions (la plupart des harnais) ou Responses (Codex, accepté par Ollama).
         is_responses = path == "responses"
         is_chat = request.method == "POST"
-        streaming = bool(isinstance(body, dict) and body.get("stream"))
-        if is_chat and isinstance(body, dict):
+        body = None  # GET: no body relayed
+        if is_chat:
+            # Only an object can be forced onto the tested model and cleaned (strip_body, extra_body): anything else
+            # (array, scalar, invalid JSON) never reaches the provider with the paid key.
+            try:
+                body = json.loads(await request.body())
+            except ValueError:
+                body = None
+            if not isinstance(body, dict):
+                return JSONResponse(NOT_AN_OBJECT, status_code=400)
+        streaming = bool(is_chat and body.get("stream"))
+        if is_chat:
             body["model"] = up["id"]  # le harnais est forcé sur le modèle testé
             if streaming and not is_responses:
                 body["stream_options"] = {**body.get("stream_options", {}), "include_usage": True}
@@ -198,11 +216,10 @@ def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
                     out = rebuilt
                 elif seq not in st["outcomes"]:
                     record(seq, "ok")  # a complete non-streamed answer
-            alias = st.get("alias")
             if (path == "models" and alias and isinstance(out, dict) and isinstance(out.get("data"), list)
                     and alias not in {m.get("id") for m in out["data"] if isinstance(m, dict)}):
                 # A harness that checks its model name in the list finds the name it was given.
-                out["data"].append({"id": alias, "object": "model", "owned_by": "bench"})
+                out["data"].append(alias_entry(alias))
             return JSONResponse(out, status_code=r.status_code)
 
         # The upstream status is only known once the request is sent: an error (HTTP 400, 502...) is passed on

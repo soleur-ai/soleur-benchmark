@@ -302,8 +302,9 @@ def _proxy(monkeypatch, handler, upstream, alias=None):
 
 
 def _call(router, method, path, body=None):
-    """Calls the relay endpoint directly (no HTTP client): a streamed answer can be read frame by frame."""
-    raw = json.dumps(body).encode() if body is not None else b""
+    """Calls the relay endpoint directly (no HTTP client): a streamed answer can be read frame by frame. `body`:
+    sent as JSON, or as is when it is bytes."""
+    raw = body if isinstance(body, bytes) else json.dumps(body).encode() if body is not None else b""
 
     async def receive():
         return {"type": "http.request", "body": raw, "more_body": False}
@@ -371,14 +372,28 @@ def test_proxy_caps_a_harness_request_at_max_output(monkeypatch):
 
 
 def test_proxy_lists_the_alias(monkeypatch):
-    """AC9: GET models lists the alias the harness was given; GET models/<id> is relayed."""
+    """AC9: GET models lists the alias the harness was given; GET models/<alias> is answered by the proxy with that
+    same entry (the upstream does not know the alias); GET models/<any other id> is relayed."""
     router, col, got = _proxy(monkeypatch, lambda req: httpx.Response(200, json={"data": [{"id": OR_ID}]}),
                               _or_model(), alias=OR_ALIAS)
-    ids = [m["id"] for m in _body(asyncio.run(_call(router, "GET", "models")))["data"]]
-    assert ids == [OR_ID, OR_ALIAS]
-    assert asyncio.run(_call(router, "GET", f"models/{OR_ALIAS}")).status_code == 200
-    assert [str(r.url) for r in got] == ["http://up.test/v1/models", f"http://up.test/v1/models/{OR_ALIAS}"]
+    listed = _body(asyncio.run(_call(router, "GET", "models")))["data"]
+    assert [m["id"] for m in listed] == [OR_ID, OR_ALIAS]
+    r = asyncio.run(_call(router, "GET", f"models/{OR_ALIAS}"))
+    assert r.status_code == 200 and _body(r) == listed[1]
+    assert asyncio.run(_call(router, "GET", f"models/{OR_ID}")).status_code == 200
+    assert [str(r.url) for r in got] == ["http://up.test/v1/models", f"http://up.test/v1/models/{OR_ID}"]
     assert col.get("k")["outcomes"] == {} and col.get("k")["calls"] == 0  # GET models: not a model call
+
+
+@pytest.mark.parametrize("path", ["chat/completions", "responses"])
+@pytest.mark.parametrize("raw", [b"[1, 2]", b'"hi"', b"3", b"null", b"{not json", b"\xff\xfe", b""])
+def test_proxy_refuses_a_body_that_is_not_a_json_object(monkeypatch, path, raw):
+    """Security F6: a model call whose body is not a JSON object (array, scalar, invalid JSON, nothing) gets 400; it
+    never reaches the provider with the paid key, and is not counted as a model call."""
+    router, col, got = _proxy(monkeypatch, lambda req: httpx.Response(200, json={}), _or_model())
+    r = asyncio.run(_call(router, "POST", path, raw))
+    assert r.status_code == 400 and _body(r)["error"]["code"] == 400 and got == []
+    assert col.get("k")["calls"] == 0 and col.get("k")["outcomes"] == {}
 
 
 @pytest.mark.parametrize("method,path", [("POST", "completions"), ("GET", "key"), ("GET", "credits"),
@@ -475,6 +490,104 @@ def test_mid_stream_error_chunks_are_rebuilt(monkeypatch):
     out = asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions", {"stream": True}))))
     assert json.loads(out[0][5:])["error"] == {"code": 502, "message": "gone"} and "RAW-MARKER" not in "".join(out)
     assert col.get("k")["outcomes"] == {1: ("failed", FIXED_402), 2: ("failed", "gone")}
+
+
+# --- Realistic OpenRouter streams, direct path (run_direct) and proxy (test-design P3-3) ----------------------------------
+# OpenRouter sends `: OPENROUTER PROCESSING` SSE comments while it waits, its frames arrive in pieces of any size, the
+# usage (with `cost`) comes in the last data frame, and a mid-stream error may be the very last frame (no [DONE]),
+# carrying the usage billed so far or nothing at all.
+KEEPALIVE = ": OPENROUTER PROCESSING"
+OK_USAGE = {"prompt_tokens": 120, "completion_tokens": 4, "cost": 0.0042}
+OK_FRAMES = ([{"choices": [{"index": 0, "delta": {"role": "assistant", "content": ""}}]}]
+             + [{"choices": [{"index": 0, "delta": {"content": w}}]} for w in ("Hel", "lo ", "wor", "ld")]
+             + [{"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}, {"choices": [], "usage": OK_USAGE}])
+ERR_USAGE = {"prompt_tokens": 120, "completion_tokens": 2, "cost": 0.0031}
+_ERR = {"error": {"code": 502, "message": "provider died"},
+        "choices": [{"index": 0, "delta": {"content": ""}, "finish_reason": "error"}]}
+ERR_LAST = {"usage": [{**_ERR, "usage": ERR_USAGE}], "no-usage": [_ERR]}
+HEAD_FRAMES = [{"choices": [{"index": 0, "delta": {"content": w}}]} for w in ("Hel", "lo")]
+
+
+class _Pieces(httpx.AsyncByteStream):
+    """A response body read in `size`-byte pieces: a frame, even its JSON or its UTF-8, is split across reads."""
+
+    def __init__(self, data: bytes, size: int):
+        self.data, self.size = data, size
+
+    async def __aiter__(self):
+        for i in range(0, len(self.data), self.size):
+            yield self.data[i:i + self.size]
+
+
+def _or_sse(frames, keepalive=True, done=True) -> str:
+    text = "".join((KEEPALIVE + "\n\n" if keepalive else "") + f"data: {json.dumps(f)}\n\n" for f in frames)
+    return text + ("data: [DONE]\n\n" if done else "")
+
+
+def _or_stream(frames, keepalive=True, size=7, done=True) -> httpx.Response:
+    return httpx.Response(200, headers={"content-type": "text/event-stream"},
+                          stream=_Pieces(_or_sse(frames, keepalive, done).encode(), size))
+
+
+def _direct(monkeypatch, make):
+    from types import SimpleNamespace
+
+    from app import runner
+    monkeypatch.setattr(runner.httpx, "AsyncClient",
+                        lambda **kw: _REAL_CLIENT(transport=httpx.MockTransport(lambda req: make()), **kw))
+    return asyncio.run(runner.run_direct(_or_model(), "ctx", "prompt", SimpleNamespace(temperature=0, request_timeout=10)))
+
+
+SPLITS = pytest.mark.parametrize("size,keepalive", [(5, False), (1 << 16, True), (3, True)])
+
+
+@SPLITS
+def test_direct_split_stream_with_keepalive(monkeypatch, size, keepalive):
+    """(a) many small pieces, usage + cost in the last data frame; (b) keep-alive comments are ignored."""
+    r = _direct(monkeypatch, lambda: _or_stream(OK_FRAMES, keepalive, size))
+    assert (r.response, r.tokens_in, r.tokens_out, r.tokens_estimated) == ("Hello world", 120, 4, False)
+    assert r.extra == {"finish_reason": "stop", "cost_usd": 0.0042}
+
+
+@SPLITS
+def test_proxy_split_stream_with_keepalive(monkeypatch, size, keepalive):
+    """(a) + (b) through the proxy: every frame is passed on whole, the keep-alive comment too (SSE clients ignore
+    it); the measured cost and the outcome are recorded."""
+    router, col, _ = _proxy(monkeypatch, lambda req: _or_stream(OK_FRAMES, keepalive, size), _or_model())
+    out = asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions", {"stream": True, "messages": []}))))
+    assert [json.loads(x[5:]) for x in out if x.startswith("data:") and "[DONE]" not in x] == OK_FRAMES
+    assert out.count(KEEPALIVE + "\n") == (len(OK_FRAMES) if keepalive else 0)
+    st = col.get("k")
+    assert (st["cost"], st["in"], st["out"], st["chunks"]) == (pytest.approx(0.0042), 120, 4, 4)
+    assert st["outcomes"] == {1: ("ok", None)} and st["last_error"] is None
+
+
+@pytest.mark.parametrize("case", sorted(ERR_LAST))
+def test_direct_error_frame_last(monkeypatch, case):
+    """(c) the error frame ends the stream: the call fails, the text before it is dropped, the billed cost is kept
+    when the frame carries usage."""
+    with pytest.raises(RuntimeError) as err:
+        _direct(monkeypatch, lambda: _or_stream(HEAD_FRAMES + ERR_LAST[case], done=False))
+    assert str(err.value) == "upstream error: provider died"
+    if case == "usage":
+        assert err.value.usage == {"in": 120, "out": 2, "finish_reason": None, "cost": 0.0031}
+    else:
+        assert err.value.usage is None
+
+
+@pytest.mark.parametrize("case", sorted(ERR_LAST))
+def test_proxy_error_frame_last(monkeypatch, case):
+    """(c) through the proxy: the call is recorded failed before the rebuilt frame (code + message, no usage) is
+    passed on; the billed cost is counted when the frame carries usage."""
+    router, col, _ = _proxy(monkeypatch, lambda req: _or_stream(HEAD_FRAMES + ERR_LAST[case], done=False), _or_model())
+    out = asyncio.run(_read(asyncio.run(_call(router, "POST", "chat/completions", {"stream": True, "messages": []}))))
+    data = [json.loads(x[5:]) for x in out if x.startswith("data:")]
+    assert data[:-1] == HEAD_FRAMES and data[-1] == {
+        "error": {"code": 502, "message": "provider died"}, "choices": [{"index": 0, "delta": {}, "finish_reason": "error"}]}
+    st = col.get("k")
+    assert st["outcomes"] == {1: ("failed", "provider died")}
+    billed = (pytest.approx(0.0031), 120, 2, True) if case == "usage" else (0.0, 0, 0, False)
+    assert (st["cost"], st["in"], st["out"], st["seen_usage"]) == billed
 
 
 # --- Harness alias (AC9b) ---------------------------------------------------------------------------------------------
@@ -585,6 +698,10 @@ async def _up_chat(req: _Req):
             return JSONResponse({"error": {"code": status, "message": f"{MARK} can afford 1234 tokens"}}, status)
     if case == "http500":
         return JSONResponse({"error": {"code": 500, "message": f"{MARK} upstream down"}}, 500)
+    if case in ("split", "err-last-usage", "err-last-no-usage"):  # realistic shapes (see _or_sse), in 3-byte pieces
+        frames, done = (OK_FRAMES, True) if case == "split" else (HEAD_FRAMES + ERR_LAST[case[9:]], False)
+        text = _or_sse(frames, done=done).encode()
+        return StreamingResponse(iter([text[i:i + 3] for i in range(0, len(text), 3)]), media_type="text/event-stream")
     frames = [{"choices": [{"delta": {"content": "Hello"}}]}]
     if case == "err-chunk":
         frames.append({"error": {"code": 502, "message": "provider died"}, "choices": [{"finish_reason": "error"}]})
@@ -708,9 +825,26 @@ def test_harness_error_chunk_then_models_is_an_error(harness_server, monkeypatch
 
 
 def test_harness_trailing_404_on_models_is_a_success(harness_server, monkeypatch):
-    """AC9d (iii)."""
-    r = _run_harness(harness_server, monkeypatch, [_chat("ok"), {"method": "GET", "path": f"models/{OR_ALIAS}"}])
+    """AC9d (iii). (GET models/<alias> is answered by the proxy itself: the 404 comes from another id.)"""
+    r = _run_harness(harness_server, monkeypatch, [_chat("ok"), {"method": "GET", "path": f"models/{OR_ID}"}])
     assert r.response and r.extra["llm_calls"] == 1
+
+
+def test_harness_split_stream_with_keepalive(harness_server, monkeypatch):
+    """P3-3 (a) + (b) end to end: 3-byte pieces and keep-alive comments; the measured cost is the run's cost."""
+    r = _run_harness(harness_server, monkeypatch, [_chat("split")])
+    assert (r.tokens_in, r.tokens_out, r.extra["cost_usd"]) == (120, 4, pytest.approx(0.0042))
+
+
+@pytest.mark.parametrize("case", sorted(ERR_LAST))
+def test_harness_error_frame_last(harness_server, monkeypatch, case):
+    """P3-3 (c) end to end: the run fails on the error frame that ends the stream; its billed cost is kept when the
+    frame carries usage, and is unknown (None, not $0) when nothing was reported."""
+    with pytest.raises(RuntimeError) as err:
+        _run_harness(harness_server, monkeypatch, [_chat(f"err-last-{case}")])
+    assert str(err.value) == "the model's last call failed upstream: provider died"
+    billed = {"in": 120, "out": 2, "cost": pytest.approx(0.0031)} if case == "usage" else {"in": 0, "out": 0, "cost": None}
+    assert {k: err.value.usage[k] for k in billed} == billed
 
 
 def test_harness_early_failure_then_success(harness_server, monkeypatch):
