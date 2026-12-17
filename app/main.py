@@ -90,7 +90,7 @@ for area in (ollama, catalog, campaigns, team, compare, leaderboard, summaries, 
 app.include_router(proxy_router(collector, max(settings.request_timeout, settings.harness_timeout)))
 # Harness installer (config/harness-catalog.yaml).
 app.include_router(harness_router(settings.config_dir))
-# Cloud models search (Scaleway). The ids of config/models.yaml are already offered: neither added nor removed.
+# Cloud models search (Scaleway, OpenRouter). The ids of config/models.yaml are already offered: neither added nor removed.
 app.include_router(cloud_router(
     settings,
     lambda: [m["id"] for m in _load_yaml(settings.config_dir / "models.yaml").get("models", [])],

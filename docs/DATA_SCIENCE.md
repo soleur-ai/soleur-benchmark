@@ -103,11 +103,27 @@ graded on 2 departments out of 8 shows `Not evaluated: 6/8 domains`.
 
 ## 5. Time and cost per answer (Leaderboard, Analysis > By department)
 - **Time** = median of `latency_s` (one slow answer does not move it); **cost** = mean of `cost_usd` per answer, in $
-  (catalog prices in € × `eur_to_usd`). By department: the same, on that department's answers only
+  (see the cost source below). By department: the same, on that department's answers only
   (`domain_usage` in `app/api/leaderboard.py`).
 - **Price published later:** an answer stores its cost when it is made. A cloud model whose price was unknown then
   stored 0. When `config/cloud-catalog.yaml` now has its price, `_compare_row` (`app/api/compare.py`) recomputes
   that cost from the answer's tokens at read time. The shared files on `resultats` are never rewritten.
+- **Cost source, per model call:** OpenRouter reports the cost of each call in `usage.cost` ($); when a call reports
+  a real, finite cost between 0 and 1,000 it is used as is (a cost of 0 is valid). Otherwise (Scaleway, Ollama, a
+  Responses-API call, a malformed value) the call's cost is its tokens × the model's catalog price: € × `eur_to_usd`
+  for Scaleway (`in_eur`/`out_eur`), $ for OpenRouter (`in_usd`/`out_usd`, or the snapshot taken when the model was
+  added from the live list). A harness run sums its calls (`app/proxy.py`); a direct run has one call
+  (`app/runner.py`); a failed run stores the cost of every attempt (`run_cost` in `app/campaigns.py`).
+- **Mixed upstreams:** OpenRouter can serve one model id from several upstream providers (quantization and price may
+  differ), so two answers of the same id may not come from the same deployment. The catalog only curates models that
+  accept `seed`, `max_tokens` and `temperature`; an entry can pin an upstream with `extra_body.provider.order`.
+- **Backfill unchanged:** the read-time recomputation above still only fills a stored cost of 0 or empty.
+- **Local or cloud (leaderboard):** a model is local when one of its runs has VRAM/RAM data, when it is an `api: ollama`
+  model of this PC, when its id starts with `hf.co/`, or when its id has a `:` (Ollama tag) and is unknown to the
+  cloud catalogs. A namespaced id such as `user/model:tag` with no VRAM data and unknown to this PC reads as local
+  only when its `:` suffix is not an OpenRouter variant tag (`free`, `beta`, `thinking`, `nitro`, `floor`, `extended`,
+  `exacto`, `online`, `tee`, `batch`). Each row also names its provider (Scaleway, OpenRouter), so the same model on
+  two providers reads as two rows.
 - **Limits:** today's price is applied to old answers; local models (Ollama) have no cost.
 
 ## Ideas to develop
