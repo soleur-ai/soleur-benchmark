@@ -768,40 +768,40 @@ the change itself is copy, one tag, status lines and a price in existing rows)
 
 ## Acceptance Criteria
 
-- [ ] AC1 With `OPENROUTER_API_KEY` unset or blank, `load_models()` returns no model whose `provider` is `OpenRouter`;
+- [x] AC1 With `OPENROUTER_API_KEY` unset or blank, `load_models()` returns no model whose `provider` is `OpenRouter`;
       with it set, user-added OpenRouter models appear with `api: openai`, `base_url` = `OPENROUTER_BASE_URL` or
       `https://openrouter.ai/api/v1`, `api_key` = the env value (`tests/test_openrouter.py`). Hidden case: `SCW_SECRET_KEY` set, OpenRouter unset;
       shown case: `SCW_SECRET_KEY` deleted, OpenRouter set; `"  "` counts as unset; `OPENROUTER_BASE_URL` is always
       `delenv`-ed first.
-- [ ] AC2 `/api/cloud/search` without any key returns OpenRouter catalog + live items with `$` prices, sends the
+- [x] AC2 `/api/cloud/search` without any key returns OpenRouter catalog + live items with `$` prices, sends the
       OpenRouter `/models` request with NO `Authorization` header, makes NO request to the Scaleway URL, and reports one
       status per provider. `tests/test_cloud_models.py::test_search_catalog_without_key` is UPDATED to assert "no
       request to the Scaleway URL and no Authorization header on any request" (its old `calls == []` cannot hold), and
       `_client` routes the fake by URL: the OpenRouter fake serves ONE priced record (`vendor/live-x`), which must appear in
       `items` with `live: true`; exactly one request reaches the OpenRouter URL and none the Scaleway URL; any URL the
       fake does not route raises `AssertionError` (never a silent 401).
-- [ ] AC3 With the one-record-per-rule fixture of scenario 1, removing any single rejection rule (price check, each
+- [x] AC3 With the one-record-per-rule fixture of scenario 1, removing any single rejection rule (price check, each
       `exclude` entry, endpoint check, output-modality check, `_ID`) makes exactly one record reappear and the test
       fail; the kept records are the priced text chat model and the image-input model; a record (k) priced `"n/a"` and
       a record (l) priced `"1e400"` are dropped alone, the rest still parse; `/api/cloud/add` answers 400 for every
       rejected id and for `-x/y` and `--config=a`.
-- [ ] AC4 The stored snapshot of an added live-only model equals the server's cached record for that id; `CloudIn` has
+- [x] AC4 The stored snapshot of an added live-only model equals the server's cached record for that id; `CloudIn` has
       exactly the fields `{provider, id}` with no defaults (a body without `provider` → 422); `data/cloud-models.json`
       never contains the key; malformed snapshot fields are dropped on load; an entry without snapshot still loads with
       `price_unknown: true`; `model_labels()` returns the snapshot label; a POST to `/api/cloud/add` carrying extra
       `label`/`in_usd` fields stores the CACHED label and price, not the posted ones; the 503 case's fake raises
       `httpx.ConnectError`; a live label containing `\u202e` and a zero-width space is stored without them.
-- [ ] AC5 Direct run against a fake stream whose final chunk has `usage.cost = 0.0123` stores `runs.cost_usd =
+- [x] AC5 Direct run against a fake stream whose final chunk has `usage.cost = 0.0123` stores `runs.cost_usd =
       0.0123`; `cost: 0` stores 0.0; without `usage.cost`, or with `cost: "0.01"`, `cost: -1` or `cost: true`, it stores
       tokens × catalog price.
-- [ ] AC6 Harness run through the proxy against a fake upstream: two calls, only the first reports `cost` (0.01), the
+- [x] AC6 Harness run through the proxy against a fake upstream: two calls, only the first reports `cost` (0.01), the
       second reports tokens only → stored cost = 0.01 + tokens × price of the second; the upstream bodies received by
       the fake contain `provider: {data_collection: "deny"}` and the REAL id (`openai/gpt-oss-120b`), while the harness
       config files contain the alias (`openai_gpt-oss-120b`), seen through `fake_agent.py`'s `seen-config.txt` copy; a
       harness body carrying `provider: {data_collection: "allow", order: ["X"]}`, `models: ["a/b"]` and
       `plugins: [{id: "web"}]` reaches the upstream with exactly `provider: {data_collection: "deny"}` and none of the
       other keys.
-- [ ] AC7 A direct body for an OpenRouter model contains `provider: {data_collection: "deny"}`; an entry with
+- [x] AC7 A direct body for an OpenRouter model contains `provider: {data_collection: "deny"}`; an entry with
       `extra_body: {provider: {order: [x]}}` sends `provider: {data_collection: "deny", order: [x]}` (deep merge);
       `test_openrouter_entries_deny` asserts every OpenRouter entry's effective `extra_body` in the REAL catalog
       contains `data_collection: "deny"`; for a Scaleway catalog
@@ -810,18 +810,18 @@ the change itself is copy, one tag, status lines and a price in existing rows)
       dict built by `cloud.to_model` from the real catalog entries); after `to_model(entry_with_order)`,
       `to_model(plain_entry)["extra_body"] == {"provider": {"data_collection": "deny"}}` (no shared-dict mutation); a
       Scaleway-shaped upstream behind the proxy receives a body with no `provider` key.
-- [ ] AC8 Two fixtures, one with only a top-level `error` object, one with only `finish_reason: "error"`, each with
+- [x] AC8 Two fixtures, one with only a top-level `error` object, one with only `finish_reason: "error"`, each with
       `usage: {prompt_tokens: 10, completion_tokens: 3, cost: 0.002}` in the stream, make `run_direct` raise
       `upstream error: …` with exactly that `e.usage`, and `judge.call_api` raise `JudgeError`.
-- [ ] AC9 `GET /proxy/{run}/v1/models` for a run whose model has an alias lists the alias.
-- [ ] AC9b Rendering every harness of `config/harnesses.yaml` (command, `files:`, `env:`, judge variant) with an
+- [x] AC9 `GET /proxy/{run}/v1/models` for a run whose model has an alias lists the alias.
+- [x] AC9b Rendering every harness of `config/harnesses.yaml` (command, `files:`, `env:`, judge variant) with an
       OpenRouter model, through the single mapping function `run_cli` calls (`harness_mapping(model, base_url, workdir,
       prompt)`), gives per harness a number of alias occurrences equal to its number of `{model}` placeholders (≥ 1
       across command, files and env) and never the raw `vendor/model` id; an Ollama `hf.co/…` model and a Scaleway model
       render unchanged.
-- [ ] AC9c The harness warning in `app/static/js/ui/router.js` contains the CLO sentence; `i18n-fr.js` has the new full
+- [x] AC9c The harness warning in `app/static/js/ui/router.js` contains the CLO sentence; `i18n-fr.js` has the new full
       text and no longer has the old one.
-- [ ] AC9d Proxy outcomes (fake upstream + `fake_agent.py`, which prints every HTTP error body it receives):
+- [x] AC9d Proxy outcomes (fake upstream + `fake_agent.py`, which prints every HTTP error body it receives):
       (i) last chat call gets HTTP 402 whose body contains `BALANCE-MARKER-123` → run fails with the fixed "no
       OpenRouter credits left" text, and neither `runs.error` nor `runs.response` contains `BALANCE-MARKER-123`;
       (ii) last chat call streams an error chunk, then the harness's last request is `GET models` (200) → error;
@@ -836,42 +836,42 @@ the change itself is copy, one tag, status lines and a price in existing rows)
       assert message text / `status == "success"` and `error is None`. The outcome-shape table (Chat error-only,
       finish-reason-only, Responses `status: failed`, `type: error`, `response.failed`, normal terminal → ok,
       `response.incomplete` → ok, `GET models` → nothing) runs in-process against the proxy router.
-- [ ] AC9e Direct run: HTTP 401 → "OpenRouter refused the API key (HTTP 401): check OPENROUTER_API_KEY in .env, then
+- [x] AC9e Direct run: HTTP 401 → "OpenRouter refused the API key (HTTP 401): check OPENROUTER_API_KEY in .env, then
       restart the app", HTTP 402 → the fixed credits text, both with a marker in the fake body that must be absent; HTTP 500
       with JSON `error.message` → `HTTP 500 : <message>`; HTTP 500 with a non-JSON body → unchanged `HTTP 500 : <body>`;
       a 403 body with `metadata.flagged_input: "FLAG-MARKER"` and `metadata.raw: "RAW-MARKER"` leaves neither marker in
       `runs.error`, `runs.response` or the body the harness receives (direct and proxy paths).
-- [ ] AC9g Secrets: with `OPENROUTER_API_KEY=sk-or-v1-TESTMARKER…` and `SCW_SECRET_KEY=scw-TESTMARKER` set,
+- [x] AC9g Secrets: with `OPENROUTER_API_KEY=sk-or-v1-TESTMARKER…` and `SCW_SECRET_KEY=scw-TESTMARKER` set,
       `fake_agent.py`'s dump of its own environment contains neither marker; a fake agent that prints the key value
       yields a `runs.error`/`runs.response` and a `_share_payload` without it (`[redacted key]`);
       `POST /proxy/<run>/v1/completions` and `GET /proxy/<run>/v1/key` return 404 and the fake upstream receives
       nothing; a 302 from the fake upstream is not followed.
-- [ ] AC9f `/api/catalog` reports `hidden_cloud` for an added OpenRouter model when the key is unset; `/api/cloud/add`
+- [x] AC9f `/api/catalog` reports `hidden_cloud` for an added OpenRouter model when the key is unset; `/api/cloud/add`
       answers 503 for a live-only id when the live list is unreachable.
-- [ ] AC10 With the model built by `load_models` from a `cloud-models.json` snapshot: `max_output = 8192` → `max_tokens`
+- [x] AC10 With the model built by `load_models` from a `cloud-models.json` snapshot: `max_output = 8192` → `max_tokens`
       8192 (provider default 16384); `max_output = 65536` → 16384; the proxy caps a harness request of 32000 at 8192.
-- [ ] AC11 `/api/usage`: an OpenRouter model's row has `provider == "OpenRouter"`, a Scaleway row `"Scaleway"`, an
+- [x] AC11 `/api/usage`: an OpenRouter model's row has `provider == "OpenRouter"`, a Scaleway row `"Scaleway"`, an
       unknown paid id `None`; `eur_to_usd` is still returned (1.15) and `tests/test_usage.py:46` still passes.
-- [ ] AC12 Leaderboard (`tests/test_leaderboard.py`, every fixture run with `vram_mb`/`ram_model_mb` None as in its
+- [x] AC12 Leaderboard (`tests/test_leaderboard.py`, every fixture run with `vram_mb`/`ram_model_mb` None as in its
       `run()` helper): `vendor/model-x:tee` (in the test catalog) → `local: false`, `provider == "OpenRouter"`; a
       Scaleway id → `provider == "Scaleway"`; `qwen3.5:9b` and `hf.co/x/y:Q4` → `local: true`; `huihui_ai/x:8b` →
       `local: true`; `x/y:thinking` → `local: false`; `x/y:thinking` WITH VRAM data → `local: true`; `x/y:thinking` listed as an
       `api: ollama` model of the test's model set → `local: true`. AC11 and AC12 monkeypatch `cloud.provider_labels` and
       the set of Ollama ids, set `DISCOVER_OLLAMA_MODELS=0`, and never read `settings.config_dir` (order-independent).
-- [ ] AC13 On the unmodified tree, `test_catalog_ids_unique` and `test_duplicate_id_dropped` pass; applying each of
+- [x] AC13 On the unmodified tree, `test_catalog_ids_unique` and `test_duplicate_id_dropped` pass; applying each of
       Guard 1 mutation rows 1-4 to a scratch copy makes the named test fail; H1 makes `test_duplicate_id_dropped` fail.
-- [ ] AC14 (a) `grep -n Scaleway app/static/pages/new-run.html app/static/js/pages/new-run.js
+- [x] AC14 (a) `grep -n Scaleway app/static/pages/new-run.html app/static/js/pages/new-run.js
       app/static/pages/usage.html app/static/js/pages/usage.js` prints only: the `#judge-help` text, the New campaign
       intro sentence, the Usage costs-note sentence ("…Scaleway costs are estimated…"), and `//` or `/* */` comments; (b) `grep -nE 'T\("[^"]*Scaleway'
       app/static/js/pages/new-run.js app/static/js/pages/usage.js` prints nothing; (c) every new English `T()`/HTML
       string has an `i18n-fr.js` entry and `tests/test_i18n.py` + `tests/test_design_rules.py` pass.
-- [ ] AC15 `./test.sh` passes (CI's `test` check on the pushed head); when Docker is available,
+- [x] AC15 `./test.sh` passes (CI's `test` check on the pushed head); when Docker is available,
       `docker run --rm --network none soleur-bench-tests` also passes (loopback still serves the uvicorn fakes, so a
       real network call fails the suite; the image has no `git`).
-- [ ] AC16 `grep -c 'a routing preference, not a guarantee' README.md` = 1; `grep -c '^OPENROUTER_API_KEY=' .env.example`
+- [x] AC16 `grep -c 'a routing preference, not a guarantee' README.md` = 1; `grep -c '^OPENROUTER_API_KEY=' .env.example`
       = 1 and `grep -c '^OPENROUTER_BASE_URL=' .env.example` = 1; `awk '/^## 5\./{f=1;next} /^## /{f=0} f'
       docs/DATA_SCIENCE.md | grep -c 'usage.cost'` ≥ 1.
-- [ ] AC17 `git diff --name-only origin/main...HEAD` lists only the files of `## Files to Edit` and `## Files to
+- [x] AC17 `git diff --name-only origin/main...HEAD` lists only the files of `## Files to Edit` and `## Files to
       Create`, this plan, `knowledge-base/project/specs/feat-one-shot-openrouter-provider/{decision-challenges.md,
       session-state.md,tasks.md}`, and `knowledge-base/product/design/new-campaign/cloud-providers.pen` with its 5
       `screenshots/*.png` — nothing under `.soleur/`, no `.env`, nothing under `data/`.
