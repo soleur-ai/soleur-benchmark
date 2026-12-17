@@ -619,3 +619,96 @@ def test_failed_harness_grade_keeps_the_tokens_it_paid(env, monkeypatch):
     row = env["db"].one("SELECT * FROM judgments WHERE run_id=?", (rid,))
     assert "code de sortie 130" in row["error"] and (row["tokens_in"], row["llm_calls"]) == (12000, 1)
     assert row["cost_usd"] > 0
+
+
+@pytest.mark.parametrize("err_chunk", [
+    {"error": {"code": 502, "message": "provider went away"}},  # top-level error object only
+    {"choices": [{"delta": {}, "finish_reason": "error"}]},     # finish_reason only
+])
+def test_judge_mid_stream_error_is_a_failed_grade_with_its_tokens(monkeypatch, err_chunk):
+    """AC8: an error chunk after a 200 is a JudgeError (the text before it is not a grade), with the tokens billed."""
+    import httpx
+    chunks = [{"choices": [{"delta": {"content": '{"scores": {"x": 4}}'}}]}, err_chunk,
+              {"choices": [], "usage": {"prompt_tokens": 10, "completion_tokens": 3, "cost": 0.002}}]
+    body = "".join(f"data: {json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
+    real = httpx.AsyncClient
+    monkeypatch.setattr(J.httpx, "AsyncClient", lambda **kw: real(
+        transport=httpx.MockTransport(lambda req: httpx.Response(200, text=body)), **kw))
+    judge = {"id": "glm-5.3", "base_url": "http://fake/v1", "api_key": "k", "key_env": "SCW_SECRET_KEY"}
+    with pytest.raises(J.JudgeError) as err:
+        asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
+    assert str(err.value).startswith("judge upstream error: ")
+    assert (err.value.status, err.value.t_in, err.value.t_out) == (502, 10, 3)
+
+
+SECRET = "orkey-" + "9f8e7d6c5b4a" * 4  # the value of OPENROUTER_API_KEY in these tests (no prefix rule matches it)
+
+
+def _leaks(text: str, key: str = SECRET, n: int = 12) -> bool:
+    return any(key[i:i + n] in (text or "") for i in range(len(key) - n + 1))
+
+
+def test_judge_http_error_never_keeps_part_of_a_key(env, monkeypatch):
+    """The judge's error body is scrubbed BEFORE its 300-character cut: a key cut in two is never kept, even partly."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", SECRET)
+    REPLY.update(status=400, status_body="a" * 280 + SECRET, status_times=99)
+    rid = env["run"]()
+    r = env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 502 and not _leaks(r.json()["detail"])
+    g = env["db"].one("SELECT error FROM judgments WHERE run_id=?", (rid,))
+    assert g["error"].startswith("judge error HTTP 400") and not _leaks(g["error"])
+
+
+def test_stored_judge_error_is_scrubbed(env, monkeypatch):
+    """Whatever the failure, the error written to judgments.error never holds a key (it is shared with the team)."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", SECRET)
+
+    async def boom(*a, **kw):
+        raise J.JudgeError("x" * 980 + f" {SECRET} the judge printed a key")  # the 1000-character cut is in the key
+    monkeypatch.setattr(J, "call_api", boom)
+    rid = env["run"]()
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 502
+    g = env["db"].one("SELECT error FROM judgments WHERE run_id=?", (rid,))
+    assert g["error"].startswith("xxx") and not _leaks(g["error"]) and len(g["error"]) <= 1000
+
+
+def test_unparsable_judge_reply_is_scrubbed_before_its_cut(env, monkeypatch):
+    """A reply that is not JSON is quoted in the error (first 200 characters): the key that straddles the cut is
+    redacted on the whole reply first, so no piece of it is stored."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", SECRET)
+
+    async def reply(*a, **kw):
+        return "a" * 190 + SECRET + " not json", 10, 5
+    monkeypatch.setattr(J, "call_api", reply)
+    rid = env["run"]()
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 502
+    g = env["db"].one("SELECT error FROM judgments WHERE run_id=?", (rid,))
+    assert "Start of the reply: aaa" in g["error"] and not _leaks(g["error"])
+
+
+def test_judge_issues_are_scrubbed_before_their_cut(monkeypatch):
+    """Each issue of a judge's reply is cut to 500 characters, after its keys are redacted on the whole issue."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", SECRET)
+    crit = [{"id": "a"}]
+    p = J.parse_reply(json.dumps({"scores": {"a": 4}, "issues": ["b" * 490 + SECRET]}), crit)
+    assert p["issues"][0].startswith("bbb") and not _leaks(p["issues"][0]) and len(p["issues"][0]) <= 500
+
+
+@pytest.mark.parametrize("base_url", ["https://openrouter.ai/api/v1", "https://OpenRouter.ai/api/v1/",
+                                      "https://eu.openrouter.ai/api/v1", "https://openrouter.ai./api/v1"])
+def test_judge_on_openrouter_is_refused_until_the_deferred_decision(monkeypatch, base_url):
+    """Ruling "Judges on OpenRouter: deferred": such a judge is never called (it would run without the
+    data_collection deny); it shows as unavailable with the reason."""
+    def no_call(**kw):
+        raise AssertionError("an OpenRouter judge must never be called")
+    monkeypatch.setattr(J.httpx, "AsyncClient", no_call)
+    judge = {"id": "vendor/judge", "base_url": base_url, "api_key": "k"}
+    why = J.judge_ready(judge)
+    assert why and "OpenRouter" in why and "deferred" in why
+    with pytest.raises(J.JudgeError) as err:
+        asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
+    assert err.value.status == 409 and str(err.value) == why
+    with pytest.raises(J.JudgeError) as err:
+        asyncio.run(J.call_harness(judge, {"id": "h", "command": ["x"]}, "p", {}, None, UsageCollector(), "k"))
+    assert err.value.status == 409
+    assert J.judge_ready({**judge, "base_url": "https://notopenrouter.ai/v1"}) is None

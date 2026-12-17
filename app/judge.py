@@ -24,6 +24,7 @@ import re
 import shutil
 import time
 from datetime import datetime
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, HTTPException
@@ -33,7 +34,7 @@ from .config import Settings, _load_yaml, is_current, load_evaluation, load_harn
 from . import code_inspect
 from .db import DB
 from .harness_install import find_bin
-from .runner import UsageCollector, cost_usd, run_cli
+from .runner import UsageCollector, cost_usd, redact_cut, run_cli, stream_error, upstream_error
 
 # Longest answer sent to the judge (characters, ~50,000 tokens): a bigger answer is cut, and the cut is recorded.
 MAX_ANSWER_CHARS = 200_000
@@ -86,8 +87,24 @@ def get_judge(s: Settings, judge_id: str | None) -> dict | None:
     return next((j for j in load_judges(s)["judges"] if j["id"] == judge_id), None)
 
 
+# Ruling "Judges on OpenRouter: deferred" (feat-one-shot-openrouter-provider, decision-challenges.md): the judge path
+# sends no provider.data_collection deny, and an OpenRouter judge needs a data-residency ruling first.
+DEFERRED_JUDGE_HOSTS = ("openrouter.ai",)
+
+
+def deferred_host(j: dict) -> str | None:
+    """Why a judge on a host whose support is deferred (OpenRouter) is refused, None for any other judge."""
+    host = (urlparse(str(j.get("base_url") or "")).hostname or "").lower().rstrip(".")  # "openrouter.ai." too
+    if any(host == h or host.endswith("." + h) for h in DEFERRED_JUDGE_HOSTS):
+        return ("AI judges on OpenRouter are not supported yet (deferred decision \"Judges on OpenRouter\": judges "
+                "stay on Scaleway until a data-residency ruling): change its base_url in config/judge.yaml")
+    return None
+
+
 def judge_ready(j: dict) -> str | None:
     """None when the judge can be called, otherwise why not."""
+    if why := deferred_host(j):
+        return why
     env = j.get("key_env")
     if env and not os.environ.get(env, "").strip():
         return f"{env} is missing in .env"
@@ -248,7 +265,7 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
     given = [x["score"] for x in scores if x["score"] is not None]
     if not given:
         raise ValueError("the judge's reply has no usable score")
-    issues = [str(i)[:500] for i in (obj.get("issues") if isinstance(obj.get("issues"), list) else [])][:50]
+    issues = [redact_cut(i, 500) for i in (obj.get("issues") if isinstance(obj.get("issues"), list) else [])][:50]
     if by_number:  # "3: reason" -> "<id of criterion 3>: reason", so the reason shows next to its criterion
         issues = [re.sub(r"^\s*(\d+)\s*:", lambda m: f"{criteria[int(m.group(1)) - 1]['id']}:"
                          if 1 <= int(m.group(1)) <= len(criteria) else m.group(0), i) for i in issues]
@@ -270,6 +287,8 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
     """One streamed call to the judge (OpenAI-compatible API). Returns (text, tokens in, tokens out).
     Streamed because Scaleway's gateway cuts a long silent request (HTTP 500 / 502 after ~2-3 minutes of hidden
     reasoning, seen 01/12/2026): a stream keeps the connection alive until the judge has finished."""
+    if why := deferred_host(judge):  # also here: model_summary calls this function directly
+        raise JudgeError(why, 409)
     body = {"model": judge["id"], "messages": [{"role": "user", "content": prompt}],
             "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"],
             "stream": True, "stream_options": {"include_usage": True}}
@@ -278,6 +297,7 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
     url = judge["base_url"].rstrip("/") + "/chat/completions"
     headers = {"Authorization": f"Bearer {judge.get('api_key', '')}"}
     text, finish, usage = "", None, {}
+    failed: tuple[int | None, str] | None = None
     for attempt in range(1, TRIES + 1):
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
@@ -288,7 +308,8 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
                             await asyncio.sleep(RETRY_DELAY_S * attempt)
                             continue
                         tries = f" (tried {attempt} times)" if attempt > 1 else ""
-                        raise JudgeError(f"judge error HTTP {r.status_code}{tries}: {detail[:300]}")
+                        # Keys redacted on the whole body before the cut: a key cut in two would escape redaction.
+                        raise JudgeError(f"judge error HTTP {r.status_code}{tries}: {redact_cut(detail, 300)}")
                     async for line in r.aiter_lines():
                         if not line.startswith("data:") or line[5:].strip() == "[DONE]":
                             continue
@@ -296,7 +317,12 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
                             chunk = json.loads(line[5:])
                         except ValueError:
                             continue
+                        if not isinstance(chunk, dict):
+                            continue
                         usage = chunk.get("usage") or usage
+                        if failed is None and (err := stream_error(chunk)):
+                            failed = err  # read on: the usage billed so far may come after the error chunk
+                            continue
                         for c in chunk.get("choices") or []:
                             text += (c.get("delta") or {}).get("content") or ""
                             finish = c.get("finish_reason") or finish
@@ -311,6 +337,10 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
             raise JudgeError(f"the judge did not answer within {int(timeout)} s (timeout in config/judge.yaml)")
         except httpx.HTTPError as e:
             raise JudgeError(f"judge unreachable: {e}")
+    if failed is not None:  # error chunk after a 200: the text received before it is not a grade
+        code, msg = failed
+        raise JudgeError(f"judge upstream error: {upstream_error(judge, code) or msg}", 502,
+                         usage.get("prompt_tokens"), usage.get("completion_tokens"))
     if not text.strip():
         hint = " (it ran out of max_tokens, probably while reasoning)" if finish == "length" else ""
         # The tokens were billed all the same (a judge that reasoned up to max_tokens): kept with the error.
@@ -325,6 +355,8 @@ async def call_harness(judge: dict, harness: dict, prompt: str, files: dict[str,
     """The judge runs inside the harness (same proxy and isolation as a benchmark run): the judge prompt is
     AGENTS.md, the answer is in answer/. The proxy adds the API key: the judge's shell never sees it.
     Returns (reply, tokens in, tokens out, [[tokens in, tokens out] of each model call])."""
+    if why := deferred_host(judge):
+        raise JudgeError(why, 409)
     try:
         res = await run_cli(judge_variant(harness), {**judge, "api": "openai"}, prompt, task, s, run_key, collector,
                             extra_files=files)
@@ -411,6 +443,8 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
     t0 = time.perf_counter()
 
     def store(verdict, scores, issues, error, t_in=None, t_out=None, steps=None):
+        # judgments.error is shown and shared with the team: keys redacted on the whole text, then cut.
+        error = redact_cut(error, 1000) if error else error
         db.execute(
             "INSERT OR REPLACE INTO judgments (run_id, judge, mode, criteria_version, created_at, verdict, scores_json,"
             " issues_json, error, answer_cut, tokens_in, tokens_out, cost_usd, latency_s, llm_calls, steps_json)"
@@ -446,12 +480,13 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
         try:
             parsed = parse_reply(text, spec["criteria"])
         except ValueError as e:  # the calls were made and paid: their tokens are kept with the error
-            raise JudgeError(f"{e}. Start of the reply: {text[:200]}", 502, t_in, t_out, steps) from None
+            raise JudgeError(f"{e}. Start of the reply: {redact_cut(text, 200)}", 502, t_in, t_out,
+                             steps) from None
         store(parsed["verdict"], parsed["scores"], parsed["issues"], None, t_in, t_out, steps)
     except JudgeError as e:
         # A failed retry never erases a good grade; otherwise the failure is visible in the answer window.
         if not db.one("SELECT 1 FROM judgments WHERE run_id=? AND judge=? AND error IS NULL", key):
-            store("error", [], [], str(e)[:1000], e.t_in, e.t_out, e.steps)
+            store("error", [], [], str(e), e.t_in, e.t_out, e.steps)
         raise
     finally:
         _busy.discard(key)

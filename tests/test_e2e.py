@@ -137,6 +137,7 @@ def client(tmp_path_factory):
         f"  - {{id: good-model, base_url: 'http://127.0.0.1:{port}/v1', api_key: x, price_in_per_mtok: 1, price_out_per_mtok: 2}}\n"
         f"  - {{id: native-model, api: ollama, ollama_url: 'http://127.0.0.1:{port}', num_ctx: 4096, base_url: 'http://127.0.0.1:{port}/v1'}}\n"
         f"  - {{id: bad-model, base_url: 'http://127.0.0.1:{port}/v1', api_key: x}}\n")
+    old_config = os.environ.get("CONFIG_DIR")
     os.environ.update(DATA_DIR=str(tmp_path_factory.mktemp("data")), CONFIG_DIR=str(cfg),
                       PROMPTS_DIR=str(root / "prompts"), RETRIES="1", REQUEST_TIMEOUT="10",
                       AUTO_SHARE="0",  # jamais de push vers GitHub pendant les tests
@@ -145,6 +146,11 @@ def client(tmp_path_factory):
     with TestClient(app) as c:
         yield c
     server.should_exit = True
+    # Test modules run after this one read the real config (tests/test_cloud_models.py reads the real catalog).
+    if old_config is None:
+        os.environ.pop("CONFIG_DIR", None)
+    else:
+        os.environ["CONFIG_DIR"] = old_config
 
 
 def wait_done(client, cid, timeout=30):
@@ -1004,3 +1010,81 @@ def test_resume_judge_grades_only_answers_left(client, monkeypatch):
     nojudge = db.execute("INSERT INTO campaigns (name, created_at, status, prompts_version, config_json) "
                          "VALUES ('plain', '2026-12-04', 'done', 'v', '{}')")
     assert client.post(f"/api/campaigns/{nojudge}/judge").status_code == 400
+
+
+def test_run_cost_measured_wins():
+    """Scenario 9: the cost measured by the provider wins (0 included); None -> tokens x price."""
+    from app.campaigns import run_cost
+    m = {"price_in_per_mtok": 1, "price_out_per_mtok": 2}
+    assert run_cost(m, 100, 50, 0.0123) == 0.0123 and run_cost(m, 100, 50, 0.0) == 0.0
+    assert run_cost(m, 100, 50, None) == pytest.approx((100 + 100) / 1e6)
+
+
+OR_KEY = "sk-or-v1-" + "0123456789abcdef" * 4
+
+
+def _paid_run(db, cid):
+    return db.execute("INSERT INTO runs (campaign_id, model, harness, prompt_id, domain, repetition, status) "
+                      "VALUES (?, 'vendor/x', 'direct', 'support-ticket', 'support', 1, 'pending')", (cid,))
+
+
+def test_costs_stored_and_keys_scrubbed(client, monkeypatch):
+    """AC5/AC6 storage and scenario 9's failure path: a success stores its measured cost; failed attempts add up
+    their cost (measured, or estimated when an attempt has none); an API key printed in an answer or an error is
+    redacted before it is written, and again in the shared file."""
+    import app.campaigns as camp
+    from app.api.team import _share_payload
+    from app.runner import RunResult
+    from app.state import db, manager
+    monkeypatch.setenv("OPENROUTER_API_KEY", OR_KEY)
+    model = {"id": "vendor/x", "api": "openai", "price_in_per_mtok": 1.0, "price_out_per_mtok": 2.0}
+    cid = db.execute("INSERT INTO campaigns (name, created_at, status, prompts_version, config_json) "
+                     "VALUES ('paid', '2026-12-17', 'done', 'v', '{}')")
+    prompt, harness = {"id": "support-ticket", "prompt": "p", "checks": []}, {"id": "direct", "type": "direct"}
+    calls = iter([])
+
+    async def fake_direct(*a, **kw):
+        nxt = next(calls)
+        if isinstance(nxt, Exception):
+            raise nxt
+        return nxt
+    monkeypatch.setattr(camp, "run_direct", fake_direct)
+
+    def attempt(*outcomes):
+        nonlocal calls
+        calls = iter(outcomes)
+        rid = _paid_run(db, cid)
+        asyncio.run(manager._attempts({"id": rid, "repetition": 1}, rid, model, harness, prompt, "ctx", {}, lambda **u: None))
+        return db.one("SELECT * FROM runs WHERE id=?", (rid,))
+
+    ok = attempt(RunResult(f"answer {OR_KEY}", 1.0, 0.1, 100, 50, False, {"cost_usd": 0.0123}))
+    assert ok["status"] == "success" and ok["cost_usd"] == 0.0123
+    assert OR_KEY not in ok["response"] and "[redacted key]" in ok["response"]
+    e1 = RuntimeError(f"upstream error: boom {OR_KEY}")
+    e1.usage = {"in": 10, "out": 3, "cost": 0.002}
+    e2 = RuntimeError("upstream error: again")
+    e2.usage = {"in": 100, "out": 50}  # no measured cost: estimated
+    bad = attempt(e1, e2)
+    assert bad["status"] == "error" and bad["cost_usd"] == pytest.approx(0.002 + (100 + 100) / 1e6)
+    assert (bad["tokens_in"], bad["tokens_out"]) == (110, 53)
+    assert OR_KEY not in bad["error"] and "[redacted key]" in bad["error"]
+    # Rows written by an older version (not scrubbed) are scrubbed when shared.
+    db.execute("UPDATE runs SET response=? WHERE id=?", (f"old {OR_KEY}", ok["id"]))
+    db.execute("UPDATE runs SET error=? WHERE id=?", (f"old {OR_KEY}", bad["id"]))
+    shared = json.dumps(_share_payload(cid))
+    assert OR_KEY not in shared and shared.count("[redacted key]") >= 2
+
+
+def test_model_not_found_message_in_english(client):
+    from app.state import db
+    r = client.post("/api/campaigns", json={"models": ["good-model"], "harnesses": ["direct"],
+                                            "prompts": ["support-ticket"], "repetitions": 1})
+    cid = r.json()["id"]
+    wait_done(client, cid)
+    rid = db.execute("INSERT INTO runs (campaign_id, model, harness, prompt_id, domain, repetition, status) "
+                     "VALUES (?, 'gone/model', 'direct', 'support-ticket', 'support', 1, 'error')", (cid,))
+    assert client.post(f"/api/campaigns/{cid}/retry").json()["retried"] == 1
+    wait_done(client, cid)
+    err = db.one("SELECT error FROM runs WHERE id=?", (rid,))["error"]
+    assert err == ("model gone/model not found: removed from Ollama, config/models.yaml or the cloud models, "
+                   "or its API key is missing in .env")

@@ -6,9 +6,28 @@ import importlib
 import pytest
 
 
+def cloud():
+    """app/cloud.py, whose catalog readers the leaderboard reads through api/usage.py:cloud_providers."""
+    return importlib.import_module("app.cloud")
+
+
+_IDS = {"OpenRouter": "openrouter", "Scaleway": "scaleway"}
+
+
+def by_label(labels: dict):
+    """A fake cloud.provider_map from model id -> provider label (ids of the two real providers, None otherwise)."""
+    return lambda s, provs=None: {m: (_IDS.get(label), label) for m, label in labels.items()}
+
+
 @pytest.fixture
-def L():
-    return importlib.import_module("app.api.leaderboard")
+def L(monkeypatch):
+    """The module, with no provider map and no Ollama model by default: the tests never read the config folder."""
+    monkeypatch.setenv("DISCOVER_OLLAMA_MODELS", "0")
+    mod = importlib.import_module("app.api.leaderboard")
+    monkeypatch.setattr(cloud(), "provider_map", by_label({}))
+    monkeypatch.setattr(cloud(), "providers", lambda s: [])
+    monkeypatch.setattr(mod, "load_models", lambda s=None: [])
+    return mod
 
 PROMPTS = [{"id": "p1", "domain": "marketing"}, {"id": "p2", "domain": "marketing"}, {"id": "p3", "domain": "support"},
            {"id": "p4", "domain": "support"}]
@@ -70,3 +89,45 @@ def test_entries_carry_the_adjusted_score_and_the_coverage(L):
         assert 1 <= e["score"] <= 5 and e["raw_score"] in (4, 2)
         assert isinstance(e["tags"], list) and isinstance(e["domain_gaps"], dict)
         assert {m["id"] for m in e["missing"]} >= {"support"}  # no answer graded in that department: "not evaluated"
+
+
+def test_local_or_cloud_and_provider(L, monkeypatch):
+    """AC12: an Ollama tag (name:tag) is local; a cloud id with ":" (OpenRouter variant, or listed by a provider) is
+    not; memory data or an Ollama model of this PC wins. Every fixture run has vram_mb / ram_model_mb None."""
+    monkeypatch.setattr(cloud(), "provider_map", by_label({
+        "vendor/model-x:tee": "OpenRouter", "mistral-small-3.2-24b-instruct-2506": "Scaleway"}))
+    ids = ["vendor/model-x:tee", "mistral-small-3.2-24b-instruct-2506", "qwen3.5:9b", "hf.co/x/y:Q4",
+           "huihui_ai/x:8b", "x/y:thinking"]
+    es = {e["model"]: e for e in L._entries([run(m, "p1", {"a": grade(4)}) for m in ids], "a", PROMPTS)}
+    assert (es["vendor/model-x:tee"]["local"], es["vendor/model-x:tee"]["provider"]) == (False, "OpenRouter")
+    assert (es["mistral-small-3.2-24b-instruct-2506"]["local"],
+            es["mistral-small-3.2-24b-instruct-2506"]["provider"]) == (False, "Scaleway")
+    assert es["qwen3.5:9b"]["local"] and es["hf.co/x/y:Q4"]["local"] and es["huihui_ai/x:8b"]["local"]
+    assert es["qwen3.5:9b"]["provider"] is None
+    assert es["x/y:thinking"]["local"] is False  # OpenRouter variant tag, even unknown to this PC
+    with_vram = {**run("x/y:thinking", "p1", {"a": grade(4)}), "vram_mb": 5000}
+    assert L._entries([with_vram], "a", PROMPTS)[0]["local"] is True
+    monkeypatch.setattr(L, "load_models", lambda s=None: [{"id": "x/y:thinking", "api": "ollama"},
+                                                          {"id": "x/y:free", "api": "openai"}])
+    es = {e["model"]: e for e in L._entries([run(m, "p1", {"a": grade(4)}) for m in ("x/y:thinking", "x/y:free")],
+                                            "a", PROMPTS)}
+    assert es["x/y:thinking"]["local"] is True  # an Ollama model of this PC
+    assert es["x/y:free"]["local"] is False  # configured here, but not an Ollama model
+
+
+def test_provider_id_and_unknown_openrouter_variant(L, monkeypatch):
+    """Each row carries the provider id beside its label (the UI tests the id, never the label). A vendor/model:<word>
+    id unknown to this PC is an OpenRouter variant whatever the word (OpenRouter adds new ones): not local. A
+    namespaced Ollama tag (size, quantization, latest) stays local."""
+    monkeypatch.setattr(cloud(), "providers", lambda s: [{"id": "openrouter", "label": "OpenRouter", "models": []},
+                                                         {"id": "scaleway", "label": "Scaleway", "models": []}])
+    monkeypatch.setattr(cloud(), "provider_map", by_label({
+        "vendor/model-x": "OpenRouter", "mistral-small": "Scaleway", "custom": "Elsewhere"}))
+    ids = ["vendor/model-x", "mistral-small", "custom", "vendor/model-y:fast", "team/model:7b", "team/model:latest",
+           "team/model:q4_K_M"]
+    es = {e["model"]: e for e in L._entries([run(m, "p1", {"a": grade(4)}) for m in ids], "a", PROMPTS)}
+    assert (es["vendor/model-x"]["provider"], es["vendor/model-x"]["provider_id"]) == ("OpenRouter", "openrouter")
+    assert es["mistral-small"]["provider_id"] == "scaleway"
+    assert (es["custom"]["provider"], es["custom"]["provider_id"]) == ("Elsewhere", None)  # models.yaml label only
+    assert es["vendor/model-y:fast"]["local"] is False and es["vendor/model-y:fast"]["provider_id"] is None
+    assert es["team/model:7b"]["local"] and es["team/model:latest"]["local"] and es["team/model:q4_K_M"]["local"]

@@ -13,6 +13,7 @@ from .judge import (campaign_problem, expected_grade_s, judge_campaign, judge_du
                     uses_harness)
 from .resources import Sampler
 from .runner import UsageCollector, cost_usd, Unavailable, run_cli, run_direct, run_ollama
+from .share import scrub_secrets
 
 MIN_CTX, MAX_CTX = 512, 1_048_576
 
@@ -23,6 +24,12 @@ def effective_ctx(model: dict, num_ctx: int | None) -> int | None:
     if model.get("api") != "ollama":
         return None
     return num_ctx or int(model.get("num_ctx", 8192))
+
+
+def run_cost(model: dict, t_in: int | None, t_out: int | None, measured: float | None) -> float:
+    """Stored cost of a run: the cost measured by the provider (sum of the calls' usage.cost, see runner.call_cost)
+    when there is one, otherwise tokens x the model's prices."""
+    return measured if measured is not None else cost_usd(model, t_in, t_out)
 
 
 def now() -> str:
@@ -168,7 +175,7 @@ class CampaignManager:
         models = {m["id"]: m for m in load_models(self.s)}
         harn = {h["id"]: h for h in load_harnesses(self.s)}
         prompts = {p["id"]: p for p in pset["prompts"]}
-        runs = self.db.query("SELECT id,model,harness,prompt_id,repetition,num_ctx FROM runs WHERE campaign_id=? AND status='pending' ORDER BY id", (cid,))
+        runs = self.db.query("SELECT id,model,harness,prompt_id,repetition,num_ctx,tokens_in,tokens_out,cost_usd FROM runs WHERE campaign_id=? AND status='pending' ORDER BY id", (cid,))
         sem = asyncio.Semaphore(self.s.max_parallel)
         num_thread = json.loads(self.db.one("SELECT config_json FROM campaigns WHERE id=?", (cid,))["config_json"]).get("num_thread")
         # Chained prompts: one future per run, set to its answer (or None) when the run ends. A chained run waits for
@@ -217,7 +224,8 @@ class CampaignManager:
                 model = models.get(r["model"])
                 if model is None:
                     self.db.execute("UPDATE runs SET status='error', error=?, ended_at=? WHERE id=?",
-                                    (f"modèle {r['model']} introuvable (retiré d'Ollama ou de config/models.yaml)", now(), r["id"]))
+                                    (f"model {r['model']} not found: removed from Ollama, config/models.yaml or the "
+                                     "cloud models, or its API key is missing in .env", now(), r["id"]))
                     return
                 if r.get("num_ctx") and model.get("api") == "ollama":
                     model = {**model, "num_ctx": r["num_ctx"]}  # fenêtre choisie pour la campagne
@@ -268,7 +276,10 @@ class CampaignManager:
 
     async def _attempts(self, r, rid, model, harness, prompt, context, live, progress) -> None:
         error, result, attempts = "", None, 0
-        spent = {"in": 0, "out": 0, "finish_reason": None}  # tokens billed by failed attempts (no answer, still paid)
+        # tokens and $ billed by failed attempts (no answer, still paid). A failed run re-run ("re-run the failed
+        # runs") starts from what its earlier attempts recorded: that spend was billed too, and is never overwritten.
+        spent = {"in": r.get("tokens_in") or 0, "out": r.get("tokens_out") or 0, "cost": r.get("cost_usd") or 0.0,
+                 "finish_reason": None}
         for attempt in range(1, self.s.retries + 2):
             attempts = attempt
             live.update(attempt=attempt, tokens=0, gen_since=None)
@@ -285,24 +296,27 @@ class CampaignManager:
                 result.extra.update({k: v for k, v in sampler.result.items() if v is not None})
                 break
             except Exception as e:  # une erreur ne doit jamais arrêter la campagne
-                error = (error + f"\n[essai {attempt}] " if error else f"[essai {attempt}] ") + (str(e) or type(e).__name__)
+                # Scrubbed before it is written: a harness agent may print an API key it found (shared publicly).
+                error = (error + f"\n[essai {attempt}] " if error else f"[essai {attempt}] ") + \
+                    scrub_secrets(str(e) or type(e).__name__)
                 result = None
                 # Visible tout de suite (détail du run, suivi en direct), sans attendre la fin des nouveaux essais.
                 self.db.execute("UPDATE runs SET error=? WHERE id=?", (error, rid))
-                live["last_error"] = str(e) or type(e).__name__
+                live["last_error"] = scrub_secrets(str(e) or type(e).__name__)
                 u = getattr(e, "usage", None) or {}
                 spent["in"] += u.get("in") or 0
                 spent["out"] += u.get("out") or 0
+                spent["cost"] += run_cost(model, u.get("in"), u.get("out"), u.get("cost"))
                 spent["finish_reason"] = u.get("finish_reason") or spent["finish_reason"]
                 if isinstance(e, Unavailable):
                     break
         if result is None:
             # Tokens and cost of the failed attempts: they show in the Usage tab (what the run cost, answer or not).
-            paid = spent["in"] or spent["out"]
+            paid = spent["in"] or spent["out"] or spent["cost"]
             self.db.execute("UPDATE runs SET status='error', attempts=?, ended_at=?, error=?, tokens_in=?, tokens_out=?,"
                             " cost_usd=?, finish_reason=? WHERE id=?",
                             (attempts, now(), error, spent["in"] if paid else None, spent["out"] if paid else None,
-                             cost_usd(model, spent["in"], spent["out"]) if paid else None, spent["finish_reason"], rid))
+                             spent["cost"] if paid else None, spent["finish_reason"], rid))
             return
         progress(phase="checks")
         _plausible_memory(result.extra, model)
@@ -310,17 +324,21 @@ class CampaignManager:
         # Avec un harnais, `harness_checks` (s'il existe) remplace `checks` : contrôles pensés pour des fichiers.
         spec = prompt.get("harness_checks") if harness["type"] != "direct" and "harness_checks" in prompt else prompt.get("checks")
         checks = run_checks(result.response, spec or [], files)
-        files_json = (json.dumps({"files": files, "skipped": result.extra.get("files_skipped") or []}, ensure_ascii=False)
+        # Scrubbed like the answer: a harness agent has a shell and may write a key it found into a deliverable.
+        files_json = (scrub_secrets(json.dumps({"files": files, "skipped": result.extra.get("files_skipped") or []},
+                                               ensure_ascii=False))
                       if harness["type"] != "direct" else None)
         passed = verdict(checks)
+        # The run's cost includes what the failed attempts billed before this answer (paid all the same). Its tokens
+        # stay those of the answer itself: they describe the answer (length, speed) in the statistics.
+        cost = run_cost(model, result.tokens_in, result.tokens_out, result.extra.get("cost_usd")) + spent["cost"]
         self.db.execute(
             """UPDATE runs SET status='success', attempts=?, ended_at=?, latency_s=?, ttft_s=?, tokens_in=?,
                tokens_out=?, tokens_estimated=?, cost_usd=?, response=?, error=?, checks_json=?, passed=?,
                tokens_per_s=?, finish_reason=?, vram_mb=?, gpu_pct=?, files_json=?, llm_calls=?, cpu_pct=?,
                gpu_util_pct=?, vram_peak_mb=?, ram_model_mb=? WHERE id=?""",
-            (attempts, now(), result.latency_s, result.ttft_s, result.tokens_in, result.tokens_out,
-             int(result.tokens_estimated), cost_usd(model, result.tokens_in, result.tokens_out),
-             result.response, error or None, json.dumps(checks, ensure_ascii=False), passed,
+            (attempts, now(), result.latency_s, result.ttft_s, result.tokens_in, result.tokens_out, int(result.tokens_estimated), cost,
+             scrub_secrets(result.response), error or None, json.dumps(checks, ensure_ascii=False), passed,
              result.extra.get("tokens_per_s"), result.extra.get("finish_reason"),
              result.extra.get("vram_mb") or result.extra.get("model_vram_mb"),
              result.extra.get("gpu_pct") if result.extra.get("gpu_pct") is not None else result.extra.get("gpu_share_pct"),

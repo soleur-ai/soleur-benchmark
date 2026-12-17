@@ -40,11 +40,19 @@ function sizeBars(root) {
 }
 const scoreBar = v => bar(((v - 1) / 4) * 100); // 1 -> 0 %, 5 -> 100 %
 
+// Where a cloud model ran: its provider (Scaleway, OpenRouter…), so the same model on two providers reads as two
+// distinct rows; "Cloud API" when the provider is unknown. OpenRouter picks the upstream host for each request.
+function whereTxt(e) {
+  if (e.local) return esc(e.machines.join(", "));
+  if (!e.provider) return T("Cloud API");
+  const title = e.provider_id === "openrouter" ? ` title="${T("OpenRouter: the upstream host may differ between answers")}"` : "";
+  return `<span${title}>${esc(e.provider)}</span>`;
+}
 function modelCell(e) {
   const tags = e.harness !== "direct" ? `<span class="itag">${esc(e.harness)}</span>` : "";
   return (
     `<div class="lb-model">${brandLogo(e.maker || mname(e.model), familyLogo(e.model), true)}<div><b>${esc(mname(e.model))}</b>${tags}` +
-    `<span class="dim">${e.local ? esc(e.machines.join(", ")) : T("Cloud API")}</span></div></div>`
+    `<span class="dim">${whereTxt(e)}</span></div></div>`
   );
 }
 const costTxt = e =>
@@ -370,7 +378,7 @@ async function openDetails(e) {
     .sort((a, b) => (a.s == null) - (b.s == null) || (a.s ?? 0) - (b.s ?? 0));
   const kpi = (k, val, sub) => `<div class="kpi"><div class="k">${k}</div><div class="v">${val}</div><div class="s">${sub || ""}</div></div>`;
   $("#lb-d-body").innerHTML =
-    `<p class="panel-sub">${esc(e.local ? e.machines.join(", ") : T("Cloud API"))} · ${T`graded by ${e.judges.map(judgeShort).join(", ") || "–"}`}</p>` +
+    `<p class="panel-sub">${whereTxt(e)} · ${T`graded by ${e.judges.map(judgeShort).join(", ") || "–"}`}</p>` +
     `<div class="kpis mt-16">` +
     kpi(T("Rank"), e.rank ?? "–", e.provisional ? T("provisional") : "") +
     kpi(T("Score /5"), e.score == null ? "–" : nf(e.score, 2), e.raw_score != null ? T`raw mean ${nf(e.raw_score, 2)}` + (e.margin != null ? ` ± ${nf(e.margin, 2)}` : "") : "") +

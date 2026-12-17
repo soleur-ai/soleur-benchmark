@@ -69,8 +69,15 @@ p.nr-alert.nr-body.warn{margin:0 var(--nr-pad) var(--space-4)}
 .cres:first-child{border-top:0}
 .cres-body{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cres-body b{font-weight:500;color:var(--text-strong)}
-.cres-body code{font-size:11.5px;color:var(--text-3)}
+.cres-body code{font-size:11.5px;color:var(--text-3);overflow-wrap:anywhere}
 .cres-body span{font-size:12px;color:var(--text-3)}
+/* Name + provider tag (neutral: gold is reserved for the main action) */
+.cres-body .cres-name{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:inherit;color:inherit}
+.cres-body .tag{font-size:11.5px;color:var(--text-2)}
+/* One status line per provider: state word + colour, wrapping on narrow screens */
+#cloud-st div{overflow-wrap:anywhere}
+#cloud-st b{font-weight:500;color:var(--text-2)}
+#cloud-st .ok{color:var(--success)}
 
 /* Launch bar: footer of the card, at a fixed place at the end of the form (it does not follow the scroll) */
 .launch-bar{display:flex;align-items:center;gap:var(--space-5);padding:16px var(--nr-pad);border-top:1px solid var(--border);background:var(--surface-2)}

@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
+import logging
+import math
 import os
 import re
 import shutil
@@ -19,6 +22,9 @@ import httpx
 from .compat import harness_env, kill_tree, resolve_command
 from .config import Settings
 from .harness_install import find_bin
+from .share import scrub_secrets  # share imports runner lazily (inside scrub_secrets): no import cycle
+
+log = logging.getLogger(__name__)
 
 
 class Unavailable(RuntimeError):
@@ -53,35 +59,162 @@ def cost_usd(model: dict, tokens_in: int | None, tokens_out: int | None) -> floa
             + (tokens_out or 0) * float(model.get("price_out_per_mtok", 0))) / 1_000_000
 
 
+MAX_CALL_COST = 1000  # $; a reported cost above it (or negative, or not a number) is not trusted
+
+
+def _real_cost(c) -> float | None:
+    """c as a float when it is a real, finite number in [0, MAX_CALL_COST]; else None ("0.01" or true is not)."""
+    if isinstance(c, bool) or not isinstance(c, (int, float)):
+        return None
+    c = float(c)
+    return c if math.isfinite(c) and 0 <= c <= MAX_CALL_COST else None
+
+
+def measured_cost(usage) -> float | None:
+    """`usage.cost` reported by the provider (OpenRouter), when it is a real, finite number in [0, 1000]; else None.
+    A cost of 0 is a valid measured cost. Only when the call used the user's own upstream key (`usage.is_byok` is
+    true) is `usage.cost` just OpenRouter's fee: then `usage.cost_details.upstream_inference_cost` (the upstream
+    provider's charge) is added. Without BYOK that field is not added, whatever it holds: OpenRouter's own examples
+    show it equal to `cost` on a non-BYOK call, and adding it would double the cost."""
+    c = _real_cost(usage.get("cost")) if isinstance(usage, dict) else None
+    if c is None:
+        return None
+    if usage.get("is_byok") is not True:
+        return c
+    details = usage.get("cost_details")
+    upstream = _real_cost(details.get("upstream_inference_cost")) if isinstance(details, dict) else None
+    return c + (upstream or 0.0)
+
+
+def call_cost(model: dict, usage: dict) -> float:
+    """Cost of ONE model call: its measured cost when reported, otherwise its tokens x the model's prices (a call
+    without `cost`, e.g. a Responses-API call, is never counted as $0)."""
+    m = measured_cost(usage)
+    if m is not None:
+        return m
+    t_in = usage.get("prompt_tokens") or usage.get("input_tokens") or 0
+    t_out = usage.get("completion_tokens") or usage.get("output_tokens") or 0
+    return cost_usd(model, t_in, t_out)
+
+
+ACCOUNT_ERRORS = (401, 402)  # account errors: a failed model call with a fixed text (direct runs and the proxy)
+
+
+def upstream_error(model: dict, status: int | None) -> str | None:
+    """Fixed, body-free text for an account error (HTTP 401 / 402), None for any other status. The provider's own
+    text is never kept: OpenRouter's 402 tells how many tokens the account can still afford, and run errors are
+    shared publicly."""
+    provider = model.get("provider") or "the provider"
+    key_env = model.get("requires_env") or model.get("key_env") or "the API key"
+    if status == 401:
+        return f"{provider} refused the API key (HTTP 401): check {key_env} in .env, then restart the app"
+    if status == 402:
+        return f"no {provider} credits left (HTTP 402): top up your account, then re-run the failed runs"
+    return None
+
+
+_CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+MAX_ERROR_CHARS = 300
+
+
+def redact_cut(text, limit: int) -> str:
+    """Untrusted text kept for display or storage: control characters removed, API keys redacted on the WHOLE text
+    (a key cut by the limit would escape the redaction), then at most `limit` characters. The one way to shorten a
+    text that may hold a key."""
+    return scrub_secrets(_CONTROL.sub("", str(text)))[:limit]
+
+
+def clean_message(msg) -> str:
+    """Upstream error message: redact_cut to 300 characters."""
+    return redact_cut(msg, MAX_ERROR_CHARS)
+
+
+def json_error_message(raw: bytes | str) -> str | None:
+    """`error.message` of a JSON error body (OpenAI / OpenRouter shape), cleaned; None when the body is not that.
+    Every other key (OpenRouter `metadata`: flagged prompt excerpt, raw upstream error, headers) is dropped."""
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        return None
+    err = data.get("error") if isinstance(data, dict) else None
+    if isinstance(err, dict) and isinstance(err.get("message"), str):
+        return clean_message(err["message"])
+    return None
+
+
+def stream_error(d) -> tuple[int | None, str] | None:
+    """(numeric code or None, message) when a streamed frame reports a failure, else None.
+    Chat: a top-level `error` object or `finish_reason: "error"`. Responses: `response.status == "failed"`, or an
+    event of type `error` / `response.failed`."""
+    if not isinstance(d, dict):
+        return None
+    err = d.get("error")
+    resp = d.get("response") if isinstance(d.get("response"), dict) else {}
+    if not err and (d.get("type") in ("response.failed",) or resp.get("status") == "failed"):
+        err = resp.get("error") or "the response failed"
+    if not err and d.get("object") == "response" and d.get("status") == "failed":  # non-streamed Responses
+        err = "the response failed"
+    if not err and d.get("type") == "error":
+        err = {"code": d.get("code"), "message": d.get("message") or "error"}
+    if not err and any(isinstance(c, dict) and c.get("finish_reason") == "error" for c in d.get("choices") or []):
+        err = "finish_reason: error"
+    if not err:
+        return None
+    if isinstance(err, dict):
+        code = err.get("code")
+        code = code if isinstance(code, int) and not isinstance(code, bool) else None
+        return code, clean_message(err.get("message") or err.get("code") or "error")
+    return None, clean_message(err)
+
+
+def is_terminal(d) -> bool:
+    """A normal end-of-call frame: a finish_reason other than error (Chat), response.completed or
+    response.incomplete (a truncation, not an upstream failure: its usage is counted)."""
+    if not isinstance(d, dict):
+        return False
+    if d.get("type") in ("response.completed", "response.incomplete"):
+        return True
+    return any(isinstance(c, dict) and c.get("finish_reason") and c.get("finish_reason") != "error"
+               for c in d.get("choices") or [])
+
+
 async def run_direct(model: dict, context: str, prompt: str, s: Settings, seed: int | None = None,
                      progress: Progress = _noop) -> RunResult:
     """Appel streaming d'une API compatible OpenAI ; mesure la latence et le temps au 1er token."""
-    body = {
-        "model": model["id"],
-        "messages": [{"role": "system", "content": context}, {"role": "user", "content": prompt}],
-        "temperature": s.temperature,
-        "stream": True,
-        "stream_options": {"include_usage": True},
-    }
+    body = {"temperature": s.temperature}
     if seed is not None:
         body["seed"] = seed
     if model.get("max_tokens"):  # API en ligne : sinon limite par défaut du serveur (réponses longues coupées)
         body["max_tokens"] = int(model["max_tokens"])
     if model.get("reasoning_effort"):  # low | medium | high: less hidden reasoning (config/cloud-catalog.yaml)
         body["reasoning_effort"] = model["reasoning_effort"]
+    if model.get("extra_body"):  # provider fields (OpenRouter: provider.data_collection deny)
+        body.update(copy.deepcopy(model["extra_body"]))
+    body.update({  # set last: an extra_body never replaces the model, the messages, streaming or the usage report
+        "model": model["id"],
+        "messages": [{"role": "system", "content": context}, {"role": "user", "content": prompt}],
+        "stream": True,
+        "stream_options": {"include_usage": True},
+    })
     headers = {"Authorization": f"Bearer {model.get('api_key', '')}"}
     url = model["base_url"].rstrip("/") + "/chat/completions"
     parts: list[str] = []
     usage: dict | None = None
+    failed: tuple[int | None, str] | None = None
     ttft, finish, reasoned = None, None, False
     progress(phase="prompt")
     t0 = time.perf_counter()
     timeout = httpx.Timeout(s.request_timeout, connect=10)
-    async with httpx.AsyncClient(timeout=timeout) as client:
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
         async with client.stream("POST", url, json=body, headers=headers) as resp:
             if resp.status_code >= 400:
-                detail = (await resp.aread()).decode("utf-8", "replace")[:500]
-                raise RuntimeError(f"HTTP {resp.status_code} : {detail}")
+                raw = await resp.aread()
+                fixed = upstream_error(model, resp.status_code)
+                if fixed:
+                    raise RuntimeError(fixed)
+                detail = json_error_message(raw)
+                raise RuntimeError(f"HTTP {resp.status_code} : "
+                                   + (detail if detail is not None else clean_message(raw.decode("utf-8", "replace"))))
             async for line in resp.aiter_lines():
                 if not line.startswith("data:"):
                     continue
@@ -92,8 +225,15 @@ async def run_direct(model: dict, context: str, prompt: str, s: Settings, seed: 
                     chunk = json.loads(payload)
                 except ValueError:
                     continue
+                if not isinstance(chunk, dict):
+                    continue
                 if chunk.get("usage"):
                     usage = chunk["usage"]
+                if failed is None and (err := stream_error(chunk)):
+                    # Error chunk after a 200 (OpenRouter: upstream failed mid-generation). The rest of the stream
+                    # is still read: the usage billed so far may come after it.
+                    failed = err
+                    continue
                 for ch in chunk.get("choices") or []:
                     finish = ch.get("finish_reason") or finish
                     delta = ch.get("delta") or {}
@@ -108,16 +248,23 @@ async def run_direct(model: dict, context: str, prompt: str, s: Settings, seed: 
                         reasoned = True
                         progress(phase="think")
     latency = time.perf_counter() - t0
+    if failed is not None:  # the text received before the error is discarded: a cut answer is never stored
+        code, msg = failed
+        e = RuntimeError(f"upstream error: {upstream_error(model, code) or msg}")
+        e.usage = ({"in": usage.get("prompt_tokens"), "out": usage.get("completion_tokens"), "finish_reason": finish,
+                    "cost": call_cost(model, usage)} if usage else None)
+        raise e
     text = "".join(parts)
     if not text.strip():
-        raise empty_answer(usage, finish, reasoned)
+        raise empty_answer(usage, finish, reasoned, model)
     extra = {"finish_reason": finish}
     if usage:
+        extra["cost_usd"] = call_cost(model, usage)
         return RunResult(text, latency, ttft, usage.get("prompt_tokens"), usage.get("completion_tokens"), False, extra)
     return RunResult(text, latency, ttft, estimate_tokens(context + prompt), estimate_tokens(text), True, extra)
 
 
-def empty_answer(usage: dict | None, finish: str | None, reasoned: bool) -> RuntimeError:
+def empty_answer(usage: dict | None, finish: str | None, reasoned: bool, model: dict | None = None) -> RuntimeError:
     """Error for a direct call that streamed no text. It says why when the stream tells (a reasoning model that
     used up max_tokens before writing anything, seen with GLM 5.3 on eng-landing: 16,384 tokens of reasoning, no
     answer) and carries the tokens billed all the same (e.usage), so the campaign can record their cost."""
@@ -129,7 +276,8 @@ def empty_answer(usage: dict | None, finish: str | None, reasoned: bool) -> Runt
         e = RuntimeError(f"empty answer (finish_reason: {finish})")
     else:
         e = RuntimeError("réponse vide")
-    e.usage = {"in": usage.get("prompt_tokens"), "out": out, "finish_reason": finish} if usage else None
+    e.usage = ({"in": usage.get("prompt_tokens"), "out": out, "finish_reason": finish,
+                "cost": call_cost(model or {}, usage)} if usage else None)
     return e
 
 
@@ -165,7 +313,7 @@ async def run_ollama(model: dict, context: str, prompt: str, s: Settings, seed: 
         t0 = time.perf_counter()
         async with client.stream("POST", root + "/api/chat", json=body) as resp:
             if resp.status_code >= 400:
-                detail = (await resp.aread()).decode("utf-8", "replace")[:500]
+                detail = redact_cut((await resp.aread()).decode("utf-8", "replace"), 500)
                 raise RuntimeError(f"HTTP {resp.status_code} : {detail}")
             async for line in resp.aiter_lines():
                 if not line.strip():
@@ -233,18 +381,28 @@ class UsageCollector:
     def __init__(self):
         self._d: dict[str, dict] = {}
 
-    def start(self, run_key: str, upstream: dict) -> None:
+    def start(self, run_key: str, upstream: dict, alias: str | None = None) -> None:
         # active : requêtes au modèle en cours ; cut : réponses coupées par la fenêtre de contexte ;
         # chunks : morceaux générés (≈ tokens), comptés même quand la requête n'est pas terminée.
+        # cost: $ of the calls that reported usage (measured cost, else tokens x price); alias: model name the harness
+        # knows (harness_model_id), listed by GET models; calls_seq / outcomes: number of each model call when sent ->
+        # ("ok" | "failed", message), recorded when its terminal frame is read; last_error: last failure message.
         self._d[run_key] = {"upstream": upstream, "in": 0, "out": 0, "calls": 0, "active": 0, "cut": 0, "chunks": 0,
                             "first_byte": None, "seen_usage": False, "num_ctx": upstream.get("num_ctx"),
-                            "steps": []}  # [tokens in, tokens out] of each model call, in order
+                            "steps": [],  # [tokens in, tokens out] of each model call, in order
+                            "cost": 0.0, "alias": alias, "calls_seq": 0, "outcomes": {}, "last_error": None}
 
     def get(self, run_key: str) -> dict | None:
         return self._d.get(run_key)
 
     def pop(self, run_key: str) -> dict | None:
         return self._d.pop(run_key, None)
+
+
+def last_outcome(st: dict) -> tuple[str, str | None] | None:
+    """Outcome of the highest-numbered model call that has one (calls cut by a client disconnect have none)."""
+    outcomes = st.get("outcomes") or {}
+    return outcomes[max(outcomes)] if outcomes else None
 
 
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -443,6 +601,74 @@ def _render(obj, mapping: dict):
     return obj
 
 
+_ALIAS = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$")
+
+
+def harness_model_id(model: dict) -> str:
+    """Model name written into the harness's command, files and env. Ollama ids are kept as they are (hf.co/…);
+    other ids get every character outside [A-Za-z0-9._:-] replaced by "_" (OpenRouter "vendor/model" ->
+    "vendor_model"), safe in every JSON / TOML / YAML / env template and never read as an option. The proxy forces
+    the real id upstream; runs, the database and shared files keep the real id."""
+    mid = str(model["id"])
+    if model.get("api") == "ollama":
+        return mid
+    alias = re.sub(r"[^A-Za-z0-9._:-]", "_", mid)
+    if not _ALIAS.fullmatch(alias):
+        raise Unavailable(f"model id {mid!r} cannot be given to a harness (unsafe characters or too long)")
+    return alias
+
+
+def harness_mapping(model: dict, base_url: str, workdir: Path, prompt: str) -> dict[str, str]:
+    """Values of the {placeholders} of config/harnesses.yaml (command, files:, env:) for one run."""
+    return {"prompt": prompt, "model": harness_model_id(model), "base_url": base_url, "workdir": str(workdir),
+            "num_ctx": str(model.get("num_ctx") or "")}
+
+
+# Key variables also removed when the config folder has no catalog (tests, partial installs).
+_KEY_ENVS = ("SCW_SECRET_KEY", "OPENROUTER_API_KEY", "UPSTREAM_API_KEY")
+_CATALOG_WARNED: list[bool] = []
+_MIN_SECRET_CHARS = 8
+
+
+def secret_env_names(s: Settings | None = None) -> set[str]:
+    """Names of the variables that hold paid API keys: every provider key_env of config/cloud-catalog.yaml, every
+    requires_env / key_env of config/models.yaml and config/judge.yaml, and UPSTREAM_API_KEY."""
+    from .config import _load_yaml, get_settings
+    s = s or get_settings()
+    names = set(_KEY_ENVS)
+    try:
+        from .cloud import providers
+        names |= {str(p["key_env"]) for p in providers(s) if p.get("key_env")}
+    except Exception as e:  # noqa: BLE001 — a broken catalog must not stop a run: the fixed names still apply
+        if not _CATALOG_WARNED:  # called on every redaction: said once per process, not on every error
+            _CATALOG_WARNED.append(True)
+            log.warning("cloud-catalog.yaml could not be read (%s): only %s are removed from harness environments "
+                        "and redacted", e, ", ".join(_KEY_ENVS))
+    for fname, key in (("models.yaml", "models"), ("judge.yaml", "judges")):
+        try:
+            items = _load_yaml(s.config_dir / fname).get(key) or []
+        except Exception:  # noqa: BLE001 — missing or unreadable file
+            items = []
+        for m in items:
+            if isinstance(m, dict):
+                names |= {str(m[k]) for k in ("requires_env", "key_env") if m.get(k)}
+    return names
+
+
+def secret_values(s: Settings | None = None, names: set[str] | None = None) -> set[str]:
+    """Values (8+ characters) of the key variables set in this process."""
+    vals = {os.environ.get(n, "").strip() for n in (names if names is not None else secret_env_names(s))}
+    return {v for v in vals if len(v) >= _MIN_SECRET_CHARS}
+
+
+def child_env(s: Settings | None = None) -> dict[str, str]:
+    """os.environ without any API key: the agent has a shell, it must never see SCW_SECRET_KEY, OPENROUTER_API_KEY…
+    (the proxy adds the real key). Also removes any other variable holding the same value as a key."""
+    names = secret_env_names(s)
+    values = secret_values(s, names)
+    return {k: v for k, v in os.environ.items() if k not in names and v.strip() not in values}
+
+
 async def run_cli(harness: dict, model: dict, context: str, prompt: str, s: Settings,
                   run_key: str, collector: UsageCollector, progress: Progress = _noop,
                   extra_files: dict[str, str] | None = None) -> RunResult:
@@ -453,8 +679,7 @@ async def run_cli(harness: dict, model: dict, context: str, prompt: str, s: Sett
         (workdir / "AGENTS.md").write_text(context, encoding="utf-8")
         (workdir / ".config").mkdir()  # configuration utilisateur vide : harnais « nu » (voir harnesses.yaml, env)
         base_url = f"{s.proxy_public_url}/proxy/{run_key}/v1"
-        mapping = {"prompt": prompt, "model": model["id"], "base_url": base_url, "workdir": str(workdir),
-                   "num_ctx": str(model.get("num_ctx") or "")}
+        mapping = harness_mapping(model, base_url, workdir, prompt)
         for name, tpl in (harness.get("files") or {}).items():
             (workdir / name).parent.mkdir(parents=True, exist_ok=True)  # ex. .home/.vibe/config.toml
             (workdir / name).write_text(_render(tpl, mapping), encoding="utf-8")
@@ -471,10 +696,11 @@ async def run_cli(harness: dict, model: dict, context: str, prompt: str, s: Sett
             raise Unavailable(f"harnais pas installé sur ce PC : {cmd[0]} introuvable (onglet Harnais pour l'installer)")
         cmd = resolve_command(cmd)  # Windows : raccourci npm .cmd -> node script.js (prompt multiligne intact)
         progress(phase="prepare")
-        collector.start(run_key, await ensure_ctx_model(model, s.request_timeout))
+        collector.start(run_key, await ensure_ctx_model(model, s.request_timeout),
+                        alias=mapping["model"] if mapping["model"] != model["id"] else None)
         progress(phase="harness", run_key=run_key)  # appels et tokens lus en direct dans le collecteur
         env = harness_env({
-            **os.environ, "OPENAI_BASE_URL": base_url, "OPENAI_API_BASE": base_url,
+            **child_env(s), "OPENAI_BASE_URL": base_url, "OPENAI_API_BASE": base_url,
             # Fausse clé : le proxy ajoute la vraie (API payante) ; l'agent, qui a un shell, ne la voit jamais.
             "OPENAI_API_KEY": "x", "CI": "1", "NO_COLOR": "1",
             # PWD hérité = dossier de l'app : OpenCode s'en sert comme dossier du projet (vérifié). Il ignorait alors
@@ -496,13 +722,16 @@ async def run_cli(harness: dict, model: dict, context: str, prompt: str, s: Sett
             raise
         latency = time.perf_counter() - t0
         text = _ANSI.sub("", out.decode("utf-8", "replace")).strip()
+        # Keys are redacted on the WHOLE output before a tail is kept: a key cut by the tail would escape redaction.
         if proc.returncode != 0:
-            raise RuntimeError(f"code de sortie {proc.returncode} : {text[-500:]}" + _cut_hint(collector.get(run_key) or {}))
+            raise RuntimeError(f"code de sortie {proc.returncode} : {scrub_secrets(text)[-500:]}"
+                               + _cut_hint(collector.get(run_key) or {}))
         files, skipped = collect_files(workdir, ours)
         if harness.get("output") and harness["output"] != "text":
             parsed = parse_output(harness["output"], text)
             if parsed is None and not files:
-                raise RuntimeError(f"sortie du harnais illisible (format attendu : {harness['output']}) : " + text[-300:])
+                raise RuntimeError(f"sortie du harnais illisible (format attendu : {harness['output']}) : "
+                                   + scrub_secrets(text)[-300:])
             # Pas de texte final mais un livrable écrit dans un fichier (vu le 24/11 : Qwen + OpenCode écrit la landing
             # page dans index.html sans rien répondre) : l'essai est gardé et les contrôles portent sur les fichiers.
             text = parsed or ""
@@ -514,17 +743,29 @@ async def run_cli(harness: dict, model: dict, context: str, prompt: str, s: Sett
             # avec un autre modèle) : la réponse ne mesure pas ce modèle, on la refuse.
             raise RuntimeError("le harnais n'a jamais appelé le modèle choisi (il a utilisé un autre modèle ou "
                                "un service déjà lancé) : réponse ignorée")
+        last = last_outcome(u)
+        if last and last[0] == "failed":
+            # The harness printed (or wrote) what it had when its last model call failed upstream (error chunk,
+            # no credits): a cut-off answer, never stored or shared as a success.
+            e = RuntimeError(f"the model's last call failed upstream: {last[1]}")
+            e.upstream_noted = True
+            raise e
         # Réponse coupée par le contexte : signalée comme pour un appel direct (« coupée (contexte trop petit) »).
         extra = {"llm_calls": u["calls"], "steps": u.get("steps") or [], "files": files, "files_skipped": skipped,
                  "finish_reason": "length" if u.get("cut") else None}
         if u.get("seen_usage"):
+            extra["cost_usd"] = u.get("cost") or 0.0
             ttft = (u["first_byte"] - t0) if u.get("first_byte") else None
             return RunResult(text, latency, ttft, u["in"], u["out"], False, extra)
         return RunResult(text, latency, None, estimate_tokens(context + prompt), estimate_tokens(text), True, extra)
     except Exception as e:
         # The calls made before the failure are paid all the same: the caller can record them (e.usage).
         u = collector.get(run_key) or {}
-        e.usage = {"in": u.get("in"), "out": u.get("out"), "steps": list(u.get("steps") or [])} if u.get("calls") else None
+        if (u.get("last_error") and not getattr(e, "upstream_noted", False) and len(e.args) == 1
+                and isinstance(e.args[0], str)):
+            e.args = (f"{e.args[0]}; last upstream error: {u['last_error']}",)
+        e.usage = ({"in": u.get("in"), "out": u.get("out"), "steps": list(u.get("steps") or []),
+                    "cost": u.get("cost") if u.get("seen_usage") else None} if u.get("calls") else None)
         raise
     finally:
         collector.pop(run_key)

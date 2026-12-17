@@ -23,11 +23,12 @@ from statistics import mean, median, pstdev
 from fastapi import APIRouter
 
 from .. import strengths
-from ..config import load_evaluation, load_prompts
+from ..config import load_evaluation, load_models, load_prompts
 from ..judge import load_judges
 from ..state import settings
 from .archive import _archive_merged
 from .compare import _compare_runs, model_meta
+from .usage import cloud_providers
 
 router = APIRouter()
 
@@ -55,6 +56,35 @@ def _base_runs() -> list[dict]:
             and not (arch.get(r.get("arch_key") or "") or {}).get("archived")]
 
 
+# OpenRouter ids are vendor/model with an optional ":variant" that is one word (free, thinking, nitro, exacto…).
+# OpenRouter adds variants over time, so the grammar is checked, not a list. Most Ollama tags carry a size or a
+# quantization (8b, q4_K_M) or are "latest"; a namespaced Ollama model with a one-word tag (user/model:instruct)
+# reads as cloud here unless a run recorded its memory or it is an Ollama model of this PC (docs/DATA_SCIENCE.md).
+_CLOUD_VARIANT = re.compile(r"[a-z]+")
+
+
+def _ollama_ids() -> set[str]:
+    """Ids of the `api: ollama` models of this PC (config/models.yaml and, when enabled, the ones found in Ollama)."""
+    try:
+        return {str(m["id"]) for m in load_models(settings) if m.get("api") == "ollama"}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def is_local(model: str, rs: list[dict], providers: dict, ollama: set[str]) -> bool:
+    """Run by Ollama on a team PC: a run reported the model's memory, or the id is an Ollama model of this PC, a
+    Hugging Face link, or an Ollama tag (name:tag) that is neither a known cloud id nor an OpenRouter variant
+    (vendor/model:<one word>, see _CLOUD_VARIANT)."""
+    if any(r.get("vram_mb") is not None or r.get("ram_model_mb") is not None for r in rs):
+        return True
+    if model in ollama or model.startswith("hf.co/"):
+        return True
+    if ":" not in model or model in providers:
+        return False
+    name, tag = model.rsplit(":", 1)
+    return not ("/" in name and tag != "latest" and _CLOUD_VARIANT.fullmatch(tag))
+
+
 def _grade(r: dict, judge: str) -> dict | None:
     """{score, verdict(s), scores by criterion} of one answer for one judge, or merged over every judge (ALL)."""
     gs = r.get("grades") or {}
@@ -79,14 +109,17 @@ def _r2(x):
     return round(x, 2) if x is not None else None
 
 
-def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[str] | None = None) -> list[dict]:
-    """One row per model × harness, ranked on the judge score (see the module docstring)."""
+def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[str] | None = None,
+             where: tuple[dict, set[str]] | None = None) -> list[dict]:
+    """One row per model × harness, ranked on the judge score (see the module docstring). `where` = (model id ->
+    (provider id, label), Ollama ids of this PC), read once per request by the caller; read here when not given."""
     domain_of = {p["id"]: p["domain"] for p in prompts}
     common = [c["id"] for c in _common_criteria()]
     groups: dict[tuple, list[dict]] = {}
     for r in runs:
         groups.setdefault((r["model"], r["harness"]), []).append(r)
     out = []
+    providers, ollama = where or (cloud_providers()[1], _ollama_ids())
     pool = []  # graded answers, for the adjusted score and the tags (app/strengths.py)
     for (model, harness), rs in groups.items():
         graded = [(r, g) for r in rs if (g := _grade(r, judge)) and (common_ids is None or r["prompt_id"] in common_ids)]
@@ -115,7 +148,7 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             dc = [r["cost_usd"] for r in drs if r.get("cost_usd") is not None]
             usage[d] = {"latency_s": _r2(median(dl)) if dl else None,
                         "cost_usd": round(mean(dc), 5) if dc and any(dc) else None}
-        meta = model_meta(model)
+        meta, provider = model_meta(model), providers.get(model, (None, None))
         out.append({
             "model": model, "harness": harness, "answers": len(rs), "graded": len(graded),
             "machines": sorted({r["machine"] or r["pc"] for r in rs}),
@@ -130,9 +163,11 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             "domain_usage": usage,
             "latency_s": _r2(median(lats)) if lats else None,
             "cost_usd": round(mean(costs), 5) if costs and any(costs) else None,
-            # Local = run by Ollama on a team PC (it reports the model's memory); else a paid API in the cloud,
-            # where the machine that sent the request does not matter and a cost of 0 means "price not known".
-            "local": ":" in model or any(r.get("vram_mb") is not None or r.get("ram_model_mb") is not None for r in rs),
+            # Local = run by Ollama on a team PC (see is_local); else a paid API in the cloud, where the machine that
+            # sent the request does not matter and a cost of 0 means "price not known".
+            "local": is_local(model, rs, providers, ollama),
+            # cloud provider: id (what code tests) and label (what is shown), None when unknown
+            "provider_id": provider[0], "provider": provider[1],
             "origin": meta.get("origin"), "maker": meta.get("maker"),
         })
     sizes: dict[str, int] = {}
@@ -195,13 +230,14 @@ def leaderboard(judge: str | None = None, common: int = 0):
     used = [j for j in judges if any(j in (r.get("grades") or {}) for r in runs)]
     if judge != ALL and judge not in used:
         judge = max(used, key=lambda j: sum(1 for r in runs if j in (r.get("grades") or {}))) if used else ALL
-    full = _entries(runs, judge, prompts)
+    where = (cloud_providers()[1], _ollama_ids())
+    full = _entries(runs, judge, prompts, where=where)
     common_ids = None
     if common:
         # Prompts graded for every model that is not provisional (a model with 2 prompts would leave none).
         ranked = [e for e in full if e["score"] is not None and not e["provisional"]]
         common_ids = set.intersection(*(set(e["by_prompt"]) for e in ranked)) if ranked else set()
-    entries = _entries(runs, judge, prompts, common_ids) if common else full
+    entries = _entries(runs, judge, prompts, common_ids, where) if common else full
     # Hardest prompts: mean score of every model on the prompt, and the best model on it.
     hard = []
     for p in prompts:
@@ -224,7 +260,7 @@ def leaderboard(judge: str | None = None, common: int = 0):
         "domains": list(dict.fromkeys(p["domain"] for p in prompts)),
         "entries": entries,
         # Analysis: the same ranking judge by judge, and how far the judges agree.
-        "by_judge": {j: _entries(runs, j, prompts) for j in used},
+        "by_judge": {j: _entries(runs, j, prompts, where=where) for j in used},
         "agreement": [_agreement(runs, a, b) for i, a in enumerate(used) for b in used[i + 1:]],
         "hardest": hard,
     }
