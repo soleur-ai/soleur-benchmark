@@ -1,6 +1,6 @@
 // Page addresses: #/new-run, #/campaigns, #/compare… Reloading keeps the open page and the browser Back button works.
 import { state } from "../state.js";
-import { $, $$ } from "../core.js";
+import { $, $$, note } from "../core.js";
 import { loadBench } from "../pages/bench.js";
 import { loadCampaigns, openDetail } from "../pages/campaigns.js";
 import { cTab, showCompareTab } from "../pages/compare-simple.js";
@@ -31,6 +31,18 @@ export const navLabel = t => {
   return b ? b.textContent.trim() : "";
 };
 
+// Shown each time the New campaign page opens: a harness is an agent that runs on this PC with the user's rights
+// (app/runner.py run_cli starts it in a temporary folder, but nothing confines it there).
+function harnessWarning() {
+  if ($("#ask").open) return;
+  note(
+    T("Warning: harnesses can access your files"),
+    T(
+      "A harness (OpenCode, Codex, Vibe…) runs on this computer with your user account. It starts in a temporary folder, but nothing stops the model from reading, changing or deleting your other files, whether it runs locally or in the cloud. A model alone (\"direct\", no harness) has no access to your files. Only run harnesses on a computer where that is acceptable."
+    )
+  );
+}
+
 // Shows one tab and loads its data. Called by show() below, which also updates the address.
 export function showTab(t) {
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
@@ -40,6 +52,9 @@ export function showTab(t) {
   state.curTab = t;
   if (t === "overview") {
     loadOverview();
+  }
+  if (t === "new") {
+    harnessWarning();
   }
   if (t === "campaigns") {
     loadCampaigns().then(() => {
