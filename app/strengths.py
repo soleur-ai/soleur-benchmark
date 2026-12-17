@@ -63,9 +63,18 @@ def _kind(g: dict | None) -> str | None:
     return "strength" if g["rel"] > 0 else "weakness"
 
 
-def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
+def _need(domain_sizes: dict | None, d: str) -> int:
+    """Graded answers needed for a department to count as evaluated: MIN_RUNS, but never more than the number of
+    prompts of that department (a department with 2 prompts must not need 3 answers, or a model that did every
+    prompt once would stay "not evaluated" there for ever)."""
+    size = (domain_sizes or {}).get(d)
+    return max(1, min(MIN_RUNS, size)) if size else MIN_RUNS
+
+
+def compute(runs: list[dict], domains: list[str], skills: list[dict], domain_sizes: dict | None = None) -> dict:
     """runs: successful answers with `config` (model|harness, every PC pooled), `domain`, `prompt_id` and
-    `judge.scores` ({criterion id: score}). skills: the common criteria [{id, label}].
+    `judge.scores` ({criterion id: score}). skills: the common criteria [{id, label}]. domain_sizes: {department:
+    number of prompts of the benchmark in it}, to lower the answers needed in a small department (see `_need`).
     Returns {config: {"domains": {d: gap}, "skills": {id: gap}, "tags": [...], "score", "answers", "prompts",
     "missing": [{id, n}]}} where gap = {gap, rel, n, t, kind}."""
     skill_ids = {s["id"] for s in skills}
@@ -106,7 +115,8 @@ def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
             for i in ids:
                 g = _gap(vals[config].get(i, []), lv)
                 if g:
-                    res[axis][i] = {**g, "kind": _kind(g)}
+                    need = _need(domain_sizes, i) if axis == "domains" else MIN_RUNS
+                    res[axis][i] = {**g, "kind": _kind(g), "ok": g["n"] >= need}
         cand = [{"axis": a[:-1], "id": i, "label": labels.get(i, i), **g}
                 for a in ("domains", "skills") for i, g in res[a].items() if g["kind"]]
         cand.sort(key=lambda x: -abs(x["rel"]))
@@ -114,6 +124,6 @@ def compute(runs: list[dict], domains: list[str], skills: list[dict]) -> dict:
         res["candidates"] = cand  # every tag that passed the guards: the AI judge may only pick among them
         # Domains with no (or too few) graded answers: the model is "not evaluated" there, whatever its score.
         res["missing"] = [{"id": d, "n": res["domains"].get(d, {}).get("n", 0)} for d in domains
-                          if res["domains"].get(d, {}).get("n", 0) < MIN_RUNS]
+                          if res["domains"].get(d, {}).get("n", 0) < _need(domain_sizes, d)]
         out[config] = res
     return out

@@ -126,7 +126,11 @@ def _entries(runs: list[dict], judge: str, prompts: list[dict], common_ids: set[
             "local": ":" in model or any(r.get("vram_mb") is not None or r.get("ram_model_mb") is not None for r in rs),
             "origin": meta.get("origin"), "maker": meta.get("maker"),
         })
-    adj = strengths.compute(pool, list(dict.fromkeys(p["domain"] for p in prompts)), _common_criteria())
+    sizes: dict[str, int] = {}
+    for p in prompts:
+        if common_ids is None or p["id"] in common_ids:
+            sizes[p["domain"]] = sizes.get(p["domain"], 0) + 1
+    adj = strengths.compute(pool, list(dict.fromkeys(p["domain"] for p in prompts)), _common_criteria(), sizes)
     for e in out:
         a = adj.get(f"{e['model']}|{e['harness']}")
         e["raw_score"] = e["score"]

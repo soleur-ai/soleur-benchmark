@@ -73,3 +73,12 @@ def test_departments_without_enough_answers_are_listed_as_not_evaluated():
     assert [m["id"] for m in res["A"]["missing"]] == ["legal"] and res["A"]["missing"][0]["n"] == 0
     res = compute(data(1), DOMAINS, SKILLS)
     assert {m["id"] for m in res["A"]["missing"]} == set(DOMAINS)  # 1 answer each: too few
+
+
+def test_small_department_needs_only_as_many_answers_as_it_has_prompts():
+    # Finance has 2 prompts: a model that answered both once is evaluated there, although 2 < MIN_RUNS.
+    rows = [run(c, f"f{i}", "finance", s, s) for c, s in (("A", 5), ("B", 3)) for i in range(2)]
+    res = compute(rows, ["finance"], SKILLS, {"finance": 2})
+    assert res["A"]["missing"] == [] and res["A"]["domains"]["finance"]["ok"]
+    res = compute(rows, ["finance"], SKILLS)  # size unknown: the usual MIN_RUNS applies
+    assert res["A"]["missing"] == [{"id": "finance", "n": 2}] and not res["A"]["domains"]["finance"]["ok"]
